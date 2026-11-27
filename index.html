@@ -1,0 +1,2671 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TVE // UODT — Topological Vacuum Electrodynamics &amp; Foundations of Physics</title>
+  <meta name="description" content="Topological Vacuum Electrodynamics (TVE) & Unified Ontological Dependency Theory (UODT) by Truth Vector. Zero-axiom Standard Model, Master Action, Lean 4 formalizations, and Zenodo preprints." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              950: '#04060c',
+              900: '#090e1a',
+              800: '#101829',
+              700: '#1c2840'
+            }
+          },
+          fontFamily: {
+            sans: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for Native LaTeX Physics Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #04060c;
+      color: #e2e8f0;
+      background-image:
+        radial-gradient(circle at 16% 10%, rgba(229, 169, 60, 0.08), transparent 36%),
+        radial-gradient(circle at 84% 14%, rgba(56, 189, 248, 0.09), transparent 38%),
+        radial-gradient(circle at 50% 46%, rgba(232, 76, 255, 0.06), transparent 44%);
+      overflow-x: hidden;
+    }
+
+    /* Subtle coordinate lattice */
+    .bg-tech-grid {
+      background-size: 44px 44px;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.038) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.038) 1px, transparent 1px);
+    }
+
+    /* Obsidian Surface Cards */
+    .card-obsidian {
+      background: linear-gradient(180deg, rgba(12, 19, 34, 0.93) 0%, rgba(7, 11, 22, 0.97) 100%);
+      border: 1px solid rgba(51, 65, 85, 0.58);
+      box-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.85);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.2s ease;
+    }
+    .card-obsidian:hover {
+      border-color: rgba(56, 189, 248, 0.44);
+      box-shadow: 0 16px 42px -12px rgba(14, 165, 233, 0.15), 0 0 24px -8px rgba(232, 76, 255, 0.14);
+    }
+
+    .card-synthesis {
+      background: linear-gradient(145deg, rgba(22, 17, 11, 0.93) 0%, rgba(9, 14, 26, 0.97) 52%, rgba(8, 21, 35, 0.95) 100%);
+      border: 1px solid rgba(229, 169, 60, 0.55);
+      box-shadow: 0 0 38px -10px rgba(229, 169, 60, 0.24), inset 0 1px 0 rgba(251, 191, 36, 0.22);
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #04060c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #e84cff;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.35rem 0;
+      margin: 0.45rem 0 !important;
+    }
+
+    /* ================= VERTICAL ODG SCHEMATIC NODES & CHERENKOV PLASMA PALETTE ================= */
+    .dag-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(180deg, rgba(11, 17, 31, 0.96) 0%, rgba(6, 10, 20, 0.98) 100%);
+      border: 1.4px solid rgba(71, 85, 105, 0.68);
+      border-radius: 0.75rem;
+      padding: 0.5rem 0.72rem;
+      text-align: left;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.22s ease, opacity 0.22s ease, background 0.22s ease;
+      z-index: 10;
+    }
+    .dag-node:hover {
+      transform: translate(-50%, -52%);
+      border-color: rgba(232, 76, 255, 0.72);
+      box-shadow: 0 10px 26px -8px rgba(232, 76, 255, 0.35);
+      z-index: 20;
+    }
+
+    /* Selected Node: Luminous Cherenkov Plasma Purple/Pink */
+    .dag-node.is-selected {
+      background: linear-gradient(145deg, rgba(50, 12, 64, 0.97) 0%, rgba(26, 10, 40, 0.98) 58%, rgba(44, 10, 38, 0.96) 100%);
+      border: 2px solid #e84cff;
+      box-shadow:
+        0 0 30px rgba(232, 76, 255, 0.62),
+        0 0 12px rgba(255, 77, 184, 0.48),
+        inset 0 1px 0 rgba(255, 163, 245, 0.4);
+      z-index: 30;
+    }
+    .dag-node.is-selected .dag-node-title {
+      color: #fdf2ff;
+    }
+    .dag-node.is-selected .dag-node-tag {
+      color: #ff7ae5;
+    }
+
+    /* Upstream Prerequisite Lineage: Warm Gold */
+    .dag-node.is-upstream {
+      background: linear-gradient(160deg, rgba(31, 22, 10, 0.96) 0%, rgba(11, 16, 28, 0.98) 100%);
+      border: 1.7px solid #e5a93c;
+      box-shadow: 0 0 20px -3px rgba(229, 169, 60, 0.42);
+      z-index: 22;
+    }
+    .dag-node.is-upstream .dag-node-tag {
+      color: #fbbf24;
+    }
+
+    /* Downstream Derived Lineage: Electric Cyan */
+    .dag-node.is-downstream {
+      background: linear-gradient(160deg, rgba(8, 25, 42, 0.96) 0%, rgba(9, 15, 29, 0.98) 100%);
+      border: 1.7px solid #38bdf8;
+      box-shadow: 0 0 20px -3px rgba(56, 189, 248, 0.42);
+      z-index: 22;
+    }
+    .dag-node.is-downstream .dag-node-tag {
+      color: #7dd3fc;
+    }
+
+    /* Highlight Lens Match: Cherenkov Plasma Purple/Pink */
+    .dag-node.is-lens-match {
+      border: 1.9px solid #ff4db8;
+      box-shadow:
+        0 0 24px rgba(232, 76, 255, 0.52),
+        0 0 8px rgba(255, 77, 184, 0.42);
+      background: linear-gradient(145deg, rgba(42, 11, 54, 0.95) 0%, rgba(14, 15, 30, 0.98) 100%);
+      z-index: 25;
+    }
+    .dag-node.is-lens-match .dag-node-tag {
+      color: #ff85df;
+    }
+
+    .dag-node.is-dimmed {
+      opacity: 0.24;
+    }
+
+    /* Lens Filter Button Active State (Cherenkov Plasma Purple/Pink) */
+    .lens-btn-active {
+      background: linear-gradient(135deg, rgba(232, 76, 255, 0.22), rgba(255, 77, 184, 0.18));
+      border-color: #e84cff !important;
+      color: #fae8ff !important;
+      box-shadow: 0 0 18px rgba(232, 76, 255, 0.4);
+    }
+
+    /* SVG Edges */
+    .odg-edge {
+      fill: none;
+      transition: stroke 0.22s ease, stroke-opacity 0.22s ease, stroke-width 0.22s ease;
+    }
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+    .odg-edge-animated {
+      stroke-dasharray: 7 5;
+      animation: flowDash 1.3s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-fuchsia-500/30 selection:text-fuchsia-100 bg-tech-grid">
+
+  <!-- Non-blocking Toast Notification -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-obsidian-900/95 border border-fuchsia-400/50 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+    <span class="h-2.5 w-2.5 rounded-full bg-[#e84cff] shadow-[0_0_12px_#e84cff]"></span>
+    <span id="toastMessage" class="text-sm font-medium">Copied to clipboard</span>
+  </div>
+
+  <!-- ================= 1. STICKY HEADER ================= -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-obsidian-950/85 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand Identity -->
+        <a href="#core-synthesis" class="flex items-center gap-3 group shrink-0">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500/25 via-obsidian-900 to-sky-500/25 border border-amber-400/50 flex items-center justify-center shadow-[0_0_15px_rgba(229,169,60,0.25)] group-hover:border-[#e84cff] transition-colors">
+            <svg class="w-5 h-5 text-amber-400 group-hover:text-fuchsia-300 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="9" stroke-opacity="0.45" />
+              <path d="M8.5 14.5c-2-2.5-.5-6.5 3.5-6.5s5.5 4 3.5 6.5c-1.8 2.2-5.2 2.2-7 0Z" />
+              <path d="M9.5 9.5c2.5-2 6.5-.5 6.5 3.5s-4 5.5-6.5 3.5c-2.2-1.8-2.2-5.2 0-7Z" stroke="#38bdf8" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold tracking-tight text-slate-50 text-base">Topological Vacuum Electrodynamics</span>
+              <span class="text-amber-400 font-mono text-xs">//</span>
+              <span class="font-bold tracking-tight text-sky-400 text-base">TVE</span>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-none hidden sm:block">Physics from First Principles</p>
+          </div>
+        </a>
+
+        <!-- Primary Navigation -->
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-300">
+          <a href="#core-synthesis" class="px-3.5 py-1.5 rounded-lg hover:text-amber-300 hover:bg-slate-800/60 transition-colors">Core Synthesis &amp; 3D Topologies</a>
+          <a href="#ontological-dag" class="px-3.5 py-1.5 rounded-lg hover:text-fuchsia-300 hover:bg-slate-800/60 transition-colors">Ontological Dependency Graph</a>
+          <a href="#flagship-ledger" class="px-3.5 py-1.5 rounded-lg hover:text-sky-300 hover:bg-slate-800/60 transition-colors">Empirical &amp; Discovery Ledger</a>
+        </nav>
+
+        <!-- Verification Badge & External Links -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <a href="https://github.com/TruthXVector/TVE-Formalization" target="_blank" rel="noopener noreferrer"
+             class="hidden md:inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-emerald-950/60 border border-emerald-400/40 text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.16)] hover:border-emerald-300 transition-colors">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Lean 4 • Zero-Axiom Kernel
+          </a>
+
+          <a href="https://github.com/TruthXVector/TVE-Formalization" target="_blank" rel="noopener noreferrer" title="GitHub: TVE-Formalization"
+             class="p-2 rounded-lg bg-obsidian-900 border border-slate-700/80 text-slate-200 hover:text-sky-300 hover:border-sky-400/60 transition-colors">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          </a>
+
+          <a href="https://x.com/TruthXVector" target="_blank" rel="noopener noreferrer" title="X: @TruthXVector"
+             class="p-2 rounded-lg bg-obsidian-900 border border-slate-700/80 text-slate-200 hover:text-amber-300 hover:border-amber-400/60 transition-colors">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+
+          <a href="mailto:TruthXVector@pm.me" title="Email: TruthXVector@pm.me"
+             class="p-2 rounded-lg bg-obsidian-900 border border-slate-700/80 text-slate-200 hover:text-sky-300 hover:border-sky-400/60 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          </a>
+
+          <button id="mobileMenuBtn" aria-label="Toggle Navigation" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-700 text-slate-200 hover:border-fuchsia-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <div id="mobileMenu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-800/80 space-y-1.5 text-sm">
+        <a href="#core-synthesis" class="block px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-800/60">Core Synthesis &amp; 3D Topologies</a>
+        <a href="#ontological-dag" class="block px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-800/60">Ontological Dependency Graph</a>
+        <a href="#flagship-ledger" class="block px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-800/60">Empirical &amp; Discovery Ledger</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= 2. HERO SECTION & 3D BELTRAMI SOLITON STAGE ================= -->
+    <section id="core-synthesis" class="relative pt-8 pb-16 lg:pt-12 lg:pb-24 border-b border-slate-800/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Program Orientation Strip -->
+        <div class="mb-7 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-obsidian-900/90 border border-slate-800 text-xs text-slate-300">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 font-mono font-semibold">UNIFIED ONTOLOGICAL DEPENDENCY THEORY</span>
+            <span>Tracing first-principles through the <strong class="text-slate-100">Zero-Axiom TVE Standard Model &amp; Master Action</strong> into condensed matter, biophysics, superconducting, cosmology, and more.</span>
+          </div>
+          <a href="#ontological-dag" class="text-fuchsia-300 hover:text-fuchsia-200 font-mono underline underline-offset-4 shrink-0">Explore 10-Level Vertical ODG ↓</a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <!-- LEFT COLUMN: Core Synthesis Thesis & Master Action -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/40 text-amber-300 text-xs font-mono tracking-wide">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              CORE SYNTHESIS • ZENODO 10.5281/zenodo.23164873
+            </div>
+
+            <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-slate-50 leading-[1.12] tracking-tight">
+              Topological Vacuum Electrodynamics:
+              <span class="block mt-1 bg-gradient-to-r from-amber-300 via-fuchsia-200 to-sky-300 bg-clip-text text-transparent">
+                The Standard Model as Cuts on One Sheet
+              </span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+              Particles are self-sustaining Miller–Turner force-free magnetic flux tubes cut from one continuous stochastic electromagnetic sheet above the minor-radius cutoff $\omega_c = c/a$. <strong class="text-slate-50 font-semibold">No particle mass is an input</strong>—leptons, hadrons, confinement, flavor mixing, $W/Z$ bosons, elemental Curie points, superconducting domes, and cosmological scales follow from the mode count and knot topology inside a constructive zero-axiom Lean 4 kernel.
+            </p>
+
+            <!-- Master Action & Mode Count KaTeX Display -->
+            <div class="card-synthesis rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-2.5">
+                <span class="text-xs font-mono uppercase tracking-wider text-amber-300 font-semibold">TVE Master Action &amp; Geometric Mode Capacity</span>
+                <span class="text-[11px] font-mono text-emerald-300 bg-emerald-950/60 border border-emerald-400/30 px-2 py-0.5 rounded">Zero-Axiom Kernel [] • TVE.Vacuum &amp; TVE.Action</span>
+              </div>
+              <div class="text-slate-100 text-xs sm:text-sm overflow-x-auto py-1">
+                $$S_{\mathrm{TVE}} = \int_{\mathcal{M}}\!\left[-\frac{1}{2}\!\left(\frac{\mathbf{B}^2}{K\mu_0} - K\varepsilon_0\mathbf{E}^2\right) + \boldsymbol{\lambda}\cdot(\nabla\times\mathbf{B} - \alpha(\rho)\mathbf{B}) - \frac{c^4}{32\pi\kappa K^2}\!\left((\nabla K)^2 - \frac{K^2}{c^2}(\partial_t K)^2\right)\right]d^4x$$
+              </div>
+              <div class="border-t border-slate-800/90 pt-2.5 text-slate-100 text-xs sm:text-sm overflow-x-auto">
+                $$\alpha_0^{-1} = 4\pi^3 + \pi^2 + \pi \qquad \alpha_1^{-1} = \alpha_0^{-1} - \frac{1}{24\alpha_0^{-1}} \approx 137.0359997 \qquad \kappa = \frac{G}{2}$$
+              </div>
+            </div>
+
+            <!-- Primary CTA Buttons -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href="https://doi.org/10.5281/zenodo.23164873" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm bg-gradient-to-r from-amber-500 to-orange-500 text-obsidian-950 shadow-[0_0_25px_rgba(245,158,11,0.38)] hover:from-amber-400 hover:to-orange-400 transition-all">
+                <span>Read Standard Model Paper (DOI)</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </a>
+
+              <a href="#ontological-dag"
+                 class="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm bg-fuchsia-500/15 border border-[#e84cff]/60 text-fuchsia-100 shadow-[0_0_22px_rgba(232,76,255,0.25)] hover:bg-fuchsia-500/25 transition-all">
+                <span>Inspect Vertical ODG</span>
+              </a>
+
+              <a href="https://github.com/TruthXVector/TVE-Formalization/tree/main/TVE" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-mono text-xs sm:text-sm bg-obsidian-900 border border-slate-700 text-slate-200 hover:border-sky-400/60 hover:text-sky-200 transition-all">
+                <span>GitHub: TVE-Formalization</span>
+                <span class="text-slate-400">↗</span>
+              </a>
+            </div>
+
+            <!-- Audited Program Metrics -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+              <div class="card-obsidian rounded-xl p-3.5">
+                <div class="text-2xl font-bold text-emerald-400 font-mono">0</div>
+                <div class="text-xs text-slate-400 mt-0.5">Custom Axioms / sorrys</div>
+              </div>
+              <div class="card-obsidian rounded-xl p-3.5">
+                <div class="text-2xl font-bold text-sky-300 font-mono">23</div>
+                <div class="text-xs text-slate-400 mt-0.5">Active Physics .lean Files</div>
+              </div>
+              <div class="card-obsidian rounded-xl p-3.5">
+                <div class="text-2xl font-bold text-amber-400 font-mono">13</div>
+                <div class="text-xs text-slate-400 mt-0.5">Zenodo Physics Preprints</div>
+              </div>
+              <div class="card-obsidian rounded-xl p-3.5">
+                <div class="text-2xl font-bold text-fuchsia-300 font-mono">28+</div>
+                <div class="text-xs text-slate-400 mt-0.5">Zero-Knob Lab Matches</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Interactive 3D Glowing Flux-Tube & Engraved Bronze Ring Canvas -->
+          <div class="lg:col-span-5">
+            <div class="card-obsidian rounded-2xl p-4 sm:p-5 border-slate-700/80 relative overflow-hidden">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div>
+                  <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400 block">Interactive 3D Beltrami Flux-Tube Stage</span>
+                  <h2 id="knotTitle" class="text-lg font-bold text-slate-50">Proton T₃,₂ Trefoil Knot</h2>
+                </div>
+                <button id="toggleOrbitBtn" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-obsidian-950 border border-slate-700 text-sky-300 hover:border-sky-400 transition-colors">
+                  Pause Orbit
+                </button>
+              </div>
+
+              <!-- 3D Canvas -->
+              <div class="relative w-full aspect-square max-h-[405px] mx-auto rounded-xl bg-[#03050a] border border-slate-800/90 overflow-hidden shadow-inner">
+                <canvas id="fluxKnotCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+                <div class="pointer-events-none absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-slate-400/90">
+                  <span>Drag to rotate • ZPF cutoff ring</span>
+                  <span id="knotScaleTag" class="text-amber-300/95">U = 2/3 • Wr = +3</span>
+                </div>
+              </div>
+
+              <!-- 5 Topology Buttons -->
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-1.5" id="knotSelectorGroup">
+                <button data-knot="trefoil" class="knot-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition-all bg-amber-500/20 border-amber-400 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.25)]">
+                  1. Proton T₃,₂
+                </button>
+                <button data-knot="borromean" class="knot-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition-all bg-obsidian-950/90 border-slate-800 text-slate-300 hover:border-sky-400/50">
+                  2. Borromean Link
+                </button>
+                <button data-knot="unknot" class="knot-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition-all bg-obsidian-950/90 border-slate-800 text-slate-300 hover:border-sky-400/50">
+                  3. Electron Unknot
+                </button>
+                <button data-knot="hopf" class="knot-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition-all bg-obsidian-950/90 border-slate-800 text-slate-300 hover:border-sky-400/50">
+                  4. Pion Hopf Link
+                </button>
+                <button data-knot="neutrino" class="knot-btn col-span-2 sm:col-span-2 px-2.5 py-2 rounded-lg text-xs font-medium border transition-all bg-obsidian-950/90 border-slate-800 text-slate-300 hover:border-sky-400/50">
+                  5. Neutrino Planar Loop (Wr = 0)
+                </button>
+              </div>
+
+              <!-- Live Topological Invariants Readout -->
+              <div class="mt-3.5 pt-3.5 border-t border-slate-800/90 space-y-2.5 text-xs">
+                <div class="grid grid-cols-4 gap-2 text-center">
+                  <div class="bg-obsidian-950/90 border border-slate-800 rounded-lg p-2">
+                    <div class="text-[10px] font-mono text-slate-400">(p, q)</div>
+                    <div id="invPQ" class="font-mono font-semibold text-slate-100 mt-0.5">(3, 2)</div>
+                  </div>
+                  <div class="bg-obsidian-950/90 border border-slate-800 rounded-lg p-2">
+                    <div class="text-[10px] font-mono text-slate-400">Writhe Wr</div>
+                    <div id="invWr" class="font-mono font-semibold text-amber-300 mt-0.5">+3</div>
+                  </div>
+                  <div class="bg-obsidian-950/90 border border-slate-800 rounded-lg p-2">
+                    <div class="text-[10px] font-mono text-slate-400">h_total</div>
+                    <div id="invH" class="font-mono font-semibold text-sky-300 mt-0.5">1</div>
+                  </div>
+                  <div class="bg-obsidian-950/90 border border-slate-800 rounded-lg p-2">
+                    <div class="text-[10px] font-mono text-slate-400">Genus g</div>
+                    <div id="invGenus" class="font-mono font-semibold text-slate-100 mt-0.5">1</div>
+                  </div>
+                </div>
+
+                <div class="bg-obsidian-950/90 border border-slate-800 rounded-lg p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-mono uppercase text-slate-400 block">Derived TVE Identity</span>
+                    <div id="invFormula" class="text-slate-100 text-xs mt-0.5"></div>
+                  </div>
+                  <a id="invLeanLink" href="https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/Spectrum.lean" target="_blank" rel="noopener noreferrer"
+                     class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-500/10 border border-sky-400/30 font-mono text-[11px] text-sky-300 hover:border-sky-300">
+                    <span id="invTheorem">rest_energy_proton</span>
+                    <span>↗</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. VERTICAL TOP-TO-BOTTOM ONTOLOGICAL DEPENDENCY GRAPH (ODG) ================= -->
+    <section id="ontological-dag" class="py-16 lg:py-24 border-b border-slate-800/70">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-[#ff7ae5]">10-Level Vertical Ontological Dependency Graph (30 Audited Nodes)</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-50 mt-1">Program Architecture &amp; Formal Dependency Flow</h2>
+            <p class="text-sm sm:text-base text-slate-400 mt-1 max-w-3xl">
+              Starting on <span class="text-fuchsia-300 font-medium">TVE: The Standard Model as Cuts on One Sheet</span> (Level 2), click any node to highlight its <span class="text-[#e84cff] font-medium">active selection</span> in Cherenkov plasma purple/pink, trace <span class="text-amber-300 font-medium">upstream prerequisites</span> in gold, and illuminate <span class="text-sky-300 font-medium">downstream derivations</span> in cyan.
+            </p>
+          </div>
+
+          <!-- Highlight Lens Buttons (Active uses Cherenkov Plasma Purple/Pink) -->
+          <div class="flex flex-wrap items-center gap-1.5" id="odgLensBar">
+            <button data-lens="none" class="odg-lens-btn lens-btn-active px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-700 bg-obsidian-900 text-slate-300 transition-all">
+              Lineage Explorer (Default)
+            </button>
+            <button data-lens="experiment" class="odg-lens-btn px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-700 bg-obsidian-900 text-slate-300 hover:border-[#e84cff]/60 transition-all">
+              Matches Experiment
+            </button>
+            <button data-lens="beyond" class="odg-lens-btn px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-700 bg-obsidian-900 text-slate-300 hover:border-[#e84cff]/60 transition-all">
+              Solved Beyond Standard Physics
+            </button>
+            <button data-lens="falsifiable" class="odg-lens-btn px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-700 bg-obsidian-900 text-slate-300 hover:border-[#e84cff]/60 transition-all">
+              Falsifiable Predictions
+            </button>
+          </div>
+        </div>
+
+        <!-- ODG Viewport + Sticky Inspector Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- LEFT: Pan-and-Zoom Vertical Schematic Viewport -->
+          <div class="lg:col-span-8 card-obsidian rounded-2xl overflow-hidden flex flex-col h-[700px] sm:h-[820px] relative border-slate-700/80">
+            <!-- Top Schematic Legend & Controls -->
+            <div class="px-4 py-2.5 bg-obsidian-950/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs z-20">
+              <div class="flex flex-wrap items-center gap-3.5 font-mono text-[11px]">
+                <span class="inline-flex items-center gap-1.5 text-fuchsia-200">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#e84cff] shadow-[0_0_10px_#e84cff] inline-block"></span>
+                  Selected / Highlight
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-amber-300">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#e5a93c] shadow-[0_0_8px_#e5a93c] inline-block"></span>
+                  Upstream Prerequisites
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-sky-300">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8] inline-block"></span>
+                  Downstream Derivations
+                </span>
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-slate-400">
+                  <span class="w-4 border-t-2 border-slate-400 inline-block"></span> .lean import
+                  <span class="w-4 border-t-2 border-dashed border-slate-400 inline-block ml-1"></span> paper / handoff
+                </span>
+              </div>
+
+              <div class="flex items-center gap-1.5 font-mono">
+                <button id="odgZoomIn" class="px-2.5 py-1 rounded bg-obsidian-900 border border-slate-700 text-slate-200 hover:border-[#e84cff]" title="Zoom In">+</button>
+                <button id="odgZoomOut" class="px-2.5 py-1 rounded bg-obsidian-900 border border-slate-700 text-slate-200 hover:border-[#e84cff]" title="Zoom Out">−</button>
+                <button id="odgFocusSelected" class="px-2.5 py-1 rounded bg-obsidian-900 border border-slate-700 text-fuchsia-300 hover:border-[#e84cff]">Center Selected</button>
+                <button id="odgFitScreen" class="px-2.5 py-1 rounded bg-obsidian-900 border border-slate-700 text-slate-300 hover:border-sky-400">Fit All</button>
+              </div>
+            </div>
+
+            <!-- Interactive Pan/Zoom Stage (1480 x 1290 Coordinate World) -->
+            <div id="odgViewport" class="relative flex-1 bg-[#03060d] overflow-hidden cursor-grab active:cursor-grabbing select-none">
+              <div id="odgWorld" class="absolute top-0 left-0 origin-top-left" style="width: 1480px; height: 1290px;">
+                <!-- Level Guide Bands & SVG Edges -->
+                <svg id="odgSvg" width="1480" height="1290" viewBox="0 0 1480 1290" class="absolute inset-0 pointer-events-none">
+                  <defs>
+                    <filter id="edgeGlowPlasma" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="3.2" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <g id="odgBandsLayer"></g>
+                  <g id="odgEdgesLayer"></g>
+                </svg>
+
+                <!-- HTML Card Nodes Layer -->
+                <div id="odgNodesLayer" class="absolute inset-0"></div>
+              </div>
+
+              <div class="pointer-events-none absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between text-[11px] font-mono text-slate-500">
+                <span>Scroll to zoom • Drag canvas to pan • Click any node to inspect</span>
+                <span id="odgZoomReadout" class="text-slate-400">100%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Sticky Node Inspector Drawer -->
+          <aside class="lg:col-span-4 lg:sticky lg:top-20 card-obsidian rounded-2xl p-5 space-y-4 border-slate-700/90 max-h-[820px] overflow-y-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <span id="inspLevelBadge" class="px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-fuchsia-500/20 text-fuchsia-200 border border-[#e84cff]/50">
+                LEVEL 2 • CORE SYNTHESIS
+              </span>
+              <span id="inspAxiomBadge" class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950/70 border border-emerald-400/40 text-emerald-300">
+                Zero-Axiom Kernel []
+              </span>
+            </div>
+
+            <div>
+              <h3 id="inspTitle" class="font-serif text-xl sm:text-2xl font-semibold text-slate-50 leading-snug">
+                TVE: The Standard Model as Cuts on One Sheet
+              </h3>
+              <p id="inspHeadline" class="text-xs font-mono text-fuchsia-300 mt-1"></p>
+              <p id="inspSummary" class="text-sm text-slate-300 mt-2.5 leading-relaxed"></p>
+            </div>
+
+            <!-- Governing Equation -->
+            <div class="bg-obsidian-950/95 border border-slate-800 rounded-xl p-3.5">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block mb-1.5">Governing Relation / Certified Bound</span>
+              <div id="inspEquation" class="text-xs sm:text-sm text-slate-100 overflow-x-auto"></div>
+            </div>
+
+            <!-- Key Certified Theorems / Results -->
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-wider text-emerald-400 block mb-1.5">Key Establishments &amp; Theorems</span>
+              <ul id="inspHighlights" class="space-y-1 text-xs text-slate-300 list-disc list-inside"></ul>
+            </div>
+
+            <!-- Direct Source Links: Lean 4 & Zenodo -->
+            <div class="space-y-2.5 pt-1">
+              <div>
+                <span class="text-[10px] font-mono uppercase tracking-wider text-sky-300 block mb-1.5">GitHub Lean 4 Source(s)</span>
+                <div id="inspLeanLinks" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div id="inspPaperWrap">
+                <span class="text-[10px] font-mono uppercase tracking-wider text-amber-300 block mb-1.5">Zenodo Preprint DOI(s)</span>
+                <div id="inspPaperLinks" class="space-y-1.5"></div>
+              </div>
+            </div>
+
+            <!-- Interactive Parent / Child Lineage Chips -->
+            <div class="grid grid-cols-2 gap-2.5 text-xs pt-2 border-t border-slate-800">
+              <div class="bg-obsidian-950/80 border border-slate-800/90 rounded-xl p-2.5">
+                <span class="text-[10px] font-mono uppercase text-amber-400 block mb-1.5">Upstream Parents</span>
+                <div id="inspParents" class="flex flex-wrap gap-1"></div>
+              </div>
+              <div class="bg-obsidian-950/80 border border-slate-800/90 rounded-xl p-2.5">
+                <span class="text-[10px] font-mono uppercase text-sky-400 block mb-1.5">Downstream Children</span>
+                <div id="inspChildren" class="flex flex-wrap gap-1"></div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
+              <span>Strict DAG • No circularity</span>
+              <button id="resetToTvePaperBtn" class="text-fuchsia-300 hover:text-fuchsia-200 underline underline-offset-4">
+                Return to TVE Standard Model
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. THREE-TAB FLAGSHIP EMPIRICAL, CONCEPTUAL & FALSIFIABILITY LEDGER ================= -->
+    <section id="flagship-ledger" class="py-16 lg:py-24 border-b border-slate-800/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-sky-400">Audited Across All 23 Physics Modules &amp; 13 Preprints</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-50 mt-1">Empirical Matches, Conceptual Resolutions &amp; Falsifiable Predictions</h2>
+            <p class="text-sm sm:text-base text-slate-400 mt-1 max-w-3xl">
+              Every entry below links directly to its certifying Lean 4 module on GitHub and focuses its exact node inside the vertical Ontological Dependency Graph above.
+            </p>
+          </div>
+
+          <!-- 3 Ledger Tabs -->
+          <div class="flex flex-wrap gap-2" id="ledgerTabBar">
+            <button data-ledger-tab="matches" class="ledger-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold border bg-fuchsia-500/20 border-[#e84cff] text-fuchsia-100 shadow-[0_0_18px_rgba(232,76,255,0.3)] transition-all">
+              1. Experimental Matches (28)
+            </button>
+            <button data-ledger-tab="beyond" class="ledger-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold border bg-obsidian-900 border-slate-700 text-slate-300 hover:border-amber-400/60 transition-all">
+              2. Solved Beyond Canonical Physics (10)
+            </button>
+            <button data-ledger-tab="predictions" class="ledger-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold border bg-obsidian-900 border-slate-700 text-slate-300 hover:border-sky-400/60 transition-all">
+              3. Falsifiable Predictions (7)
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 1: ZERO-PARAMETER EXPERIMENTAL MATCHES -->
+        <div id="ledgerPanelMatches" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5" id="matchDomainBar">
+              <button data-match-domain="ALL" class="match-domain-btn px-3 py-1 rounded-lg text-xs font-mono border bg-sky-500/20 border-sky-400 text-sky-200">All Domains (28)</button>
+              <button data-match-domain="Particles & Flavor" class="match-domain-btn px-3 py-1 rounded-lg text-xs font-mono border bg-obsidian-900 border-slate-800 text-slate-300 hover:border-slate-600">Particles &amp; Flavor</button>
+              <button data-match-domain="Gravity & Cosmology" class="match-domain-btn px-3 py-1 rounded-lg text-xs font-mono border bg-obsidian-900 border-slate-800 text-slate-300 hover:border-slate-600">Gravity &amp; Cosmology</button>
+              <button data-match-domain="Condensed Matter & SC" class="match-domain-btn px-3 py-1 rounded-lg text-xs font-mono border bg-obsidian-900 border-slate-800 text-slate-300 hover:border-slate-600">Ferromagnetism &amp; Supercond.</button>
+              <button data-match-domain="Biophysics" class="match-domain-btn px-3 py-1 rounded-lg text-xs font-mono border bg-obsidian-900 border-slate-800 text-slate-300 hover:border-slate-600">Biophysics</button>
+            </div>
+            <span class="text-xs font-mono text-slate-400">Zero free dimensionless fitting parameters</span>
+          </div>
+
+          <div class="card-obsidian rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-obsidian-950/95 border-b border-slate-800 text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                    <th class="py-3.5 px-4">Observable</th>
+                    <th class="py-3.5 px-4">TVE Formula / Certified Interval</th>
+                    <th class="py-3.5 px-4">Experimental Benchmark</th>
+                    <th class="py-3.5 px-4">Lean 4 Source &amp; ODG Node</th>
+                  </tr>
+                </thead>
+                <tbody id="matchesTableBody" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 2: SOLVED BEYOND CANONICAL PHYSICS -->
+        <div id="ledgerPanelBeyond" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+        <!-- TAB PANEL 3: FALSIFIABLE PREDICTIONS & DISCOVERY ISLANDS -->
+        <div id="ledgerPanelPredictions" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 5. FOOTER & GITHUB PAGES DEPLOYMENT GUIDE ================= -->
+  <footer class="bg-obsidian-950 py-12 lg:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <details class="card-obsidian rounded-2xl p-5 group">
+        <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-mono bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">$0/mo GitHub Pages</span>
+            <span class="font-semibold text-slate-100 text-sm sm:text-base">Quick-Deploy Commands for TruthXVector.github.io</span>
+          </div>
+          <span class="text-xs font-mono text-sky-400 group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="mt-4 pt-4 border-t border-slate-800 space-y-3 text-xs sm:text-sm text-slate-300">
+          <p>
+            Save this file as <code class="font-mono text-amber-300">index.html</code> in <code class="font-mono text-sky-300">TruthXVector.github.io</code> (or enable GitHub Pages on <code class="font-mono text-sky-300">TVE-Formalization</code>) for permanent, zero-fee static hosting with native KaTeX and interactive 3D/SVG visuals.
+          </p>
+          <div class="relative bg-[#030509] border border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-200 overflow-x-auto">
+            <button id="copyGitCommandsBtn" class="absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-fuchsia-500/20 border border-[#e84cff]/50 text-fuchsia-200 hover:bg-fuchsia-500/30 transition-colors">
+              Copy Commands
+            </button>
+<pre id="gitCommandsBlock" class="leading-relaxed pr-28">git init && git branch -M main
+git add index.html
+git commit -m "Deploy TVE // UODT Foundations of Physics Portal"
+git remote add origin https://github.com/TruthXVector/TruthXVector.github.io.git
+git push -u origin main</pre>
+          </div>
+        </div>
+      </details>
+
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pt-4 border-t border-slate-800/80 text-xs text-slate-400">
+        <div class="space-y-1">
+          <div class="text-slate-200 font-semibold">
+            © 2026 Truth Vector — Engineer &amp; Independent Researcher, United States
+          </div>
+          <div>
+            Zenodo Preprints licensed under <span class="text-slate-300">CC BY 4.0</span> • Lean 4 Formalizations (<code class="font-mono text-sky-400">TVE-Formalization</code>) licensed under <span class="text-slate-300">Apache 2.0</span>.
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 font-mono">
+          <a href="https://github.com/TruthXVector/TVE-Formalization" target="_blank" rel="noopener noreferrer" class="hover:text-sky-300 transition-colors">GitHub: TVE-Formalization ↗</a>
+          <a href="https://x.com/TruthXVector" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition-colors">X: @TruthXVector ↗</a>
+          <a href="mailto:TruthXVector@pm.me" class="hover:text-fuchsia-300 transition-colors">TruthXVector@pm.me</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= APPLICATION DATA & INTERACTIVE SCRIPTS ================= -->
+  <script>
+    // ---------------------------------------------------------------------------
+    // UTILITIES: Toast Notification, Clipboard Copy & KaTeX Renderer
+    // ---------------------------------------------------------------------------
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('opacity-0', 'translate-y-3');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', 'translate-y-3');
+      }, 2600);
+    }
+
+    function copyTextSafe(str, label) {
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label || 'Copied to clipboard');
+      } catch (_) {
+        showToast('Unable to copy automatically');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderMathString(latex, el, displayMode = false) {
+      if (!el) return;
+      if (window.katex) {
+        try {
+          window.katex.render(latex, el, { throwOnError: false, displayMode });
+          return;
+        } catch (_) {}
+      }
+      el.textContent = latex;
+    }
+
+    // ---------------------------------------------------------------------------
+    // 1. INTERACTIVE 3D BELTRAMI FLUX-TUBE STAGE (5 TOPOLOGIES)
+    // ---------------------------------------------------------------------------
+    const KNOT_CONFIGS = {
+      trefoil: {
+        title: 'Proton T₃,₂ Trefoil Knot',
+        scaleTag: 'U = 2/3 • Wr = +3',
+        pq: '(3, 2)',
+        wr: '+3',
+        h: '1',
+        genus: '1',
+        formulaLatex: 'm_p = \\frac{7}{\\pi}\\sqrt{\\sigma} - \\sigma_s = \\frac{94}{7}\\alpha^{-1}m_e',
+        theorem: 'rest_energy_proton',
+        leanUrl: 'https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/Spectrum.lean',
+        buildComponents: () => {
+          const pts = [];
+          const N = 260;
+          for (let i = 0; i < N; i++) {
+            const t = (i / N) * Math.PI * 2;
+            const r = 0.68 + 0.28 * Math.cos(3 * t);
+            pts.push({
+              x: r * Math.cos(2 * t),
+              y: r * Math.sin(2 * t),
+              z: 0.36 * Math.sin(3 * t)
+            });
+          }
+          return [{ pts, tubeRadius: 0.145, palette: 'dual', twist: 6 }];
+        }
+      },
+      borromean: {
+        title: 'Borromean / Miller–Turner Triad',
+        scaleTag: 'Lk_ij = 0 • μ̄₁₂₃ = 1',
+        pq: '3×(1,1)',
+        wr: '0 (pair)',
+        h: 'μ̄₁₂₃ = 1',
+        genus: '1 (Σ)',
+        formulaLatex: 'B = [g_1, g_2] \\in U_3(\\mathbb{Z}),\\quad \\mathrm{Lk}_{12}=\\mathrm{Lk}_{23}=0,\\; \\bar{\\mu}_{123}=1',
+        theorem: 'postnikov_massey_three_stage_helicity_filtration',
+        leanUrl: 'https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/HigherOrderTopology.lean',
+        buildComponents: () => {
+          const N = 180;
+          const a = 0.86, b = 0.52, bul = 0.16;
+          const ringA = [], ringB = [], ringC = [];
+          for (let i = 0; i < N; i++) {
+            const t = (i / N) * Math.PI * 2;
+            ringA.push({ x: a * Math.cos(t), y: b * Math.sin(t), z: bul * Math.sin(2 * t) });
+            ringB.push({ x: bul * Math.sin(2 * t), y: a * Math.cos(t), z: b * Math.sin(t) });
+            ringC.push({ x: b * Math.sin(t), y: bul * Math.sin(2 * t), z: a * Math.cos(t) });
+          }
+          return [
+            { pts: ringA, tubeRadius: 0.105, palette: 'amber', twist: 4 },
+            { pts: ringB, tubeRadius: 0.105, palette: 'cyan', twist: 4 },
+            { pts: ringC, tubeRadius: 0.105, palette: 'dual', twist: 4 }
+          ];
+        }
+      },
+      unknot: {
+        title: 'Electron (1,1) Ground Unknot',
+        scaleTag: 'n = 1 • U = R/a = 2',
+        pq: '(1, 1)',
+        wr: '0',
+        h: '1',
+        genus: '0',
+        formulaLatex: 'm_e = \\alpha^{-1}\\frac{\\hbar}{a_B c},\\quad S_z = \\frac{\\hbar}{U} = \\frac{\\hbar}{2}',
+        theorem: 'electron_unknot_constructive_invariants',
+        leanUrl: 'https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/Topologies.lean',
+        buildComponents: () => {
+          const pts = [];
+          const N = 200;
+          for (let i = 0; i < N; i++) {
+            const t = (i / N) * Math.PI * 2;
+            pts.push({ x: 0.72 * Math.cos(t), y: 0.72 * Math.sin(t), z: 0.05 * Math.sin(2 * t) });
+          }
+          return [{ pts, tubeRadius: 0.24, palette: 'cyan', twist: 5 }];
+        }
+      },
+      hopf: {
+        title: 'Pion & Cooper-Pair Hopf Link',
+        scaleTag: 'Wr = 2 • h_tot = 0 • N_CWF = 4',
+        pq: '2×(1,1)',
+        wr: '+2',
+        h: '0',
+        genus: '0',
+        formulaLatex: 'm_\\pi = \\frac{\\sqrt{\\sigma}}{\\pi} = 2\\alpha^{-1}m_e,\\quad A_{\\mathrm{eff}}(4) = A_1 + \\frac{2}{\\pi}',
+        theorem: 'rest_energy_pion',
+        leanUrl: 'https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/Spectrum.lean',
+        buildComponents: () => {
+          const N = 170;
+          const c1 = [], c2 = [];
+          for (let i = 0; i < N; i++) {
+            const t = (i / N) * Math.PI * 2;
+            c1.push({ x: -0.26 + 0.62 * Math.cos(t), y: 0.62 * Math.sin(t), z: 0.08 * Math.sin(t) });
+            c2.push({ x: 0.26 + 0.62 * Math.cos(t), y: 0.08 * Math.sin(t), z: 0.62 * Math.sin(t) });
+          }
+          return [
+            { pts: c1, tubeRadius: 0.115, palette: 'cyan', twist: 4 },
+            { pts: c2, tubeRadius: 0.115, palette: 'amber', twist: -4 }
+          ];
+        }
+      },
+      neutrino: {
+        title: 'Neutrino Untwisted Planar Loop',
+        scaleTag: 'Wr = 0 • h_tot = 0',
+        pq: '(1, 0)',
+        wr: '0',
+        h: '0',
+        genus: '0',
+        formulaLatex: 'm_\\nu = m_e \\alpha^3',
+        theorem: 'rest_energy_neutrino',
+        leanUrl: 'https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/Spectrum.lean',
+        buildComponents: () => {
+          const pts = [];
+          const N = 180;
+          for (let i = 0; i < N; i++) {
+            const t = (i / N) * Math.PI * 2;
+            pts.push({ x: 0.78 * Math.cos(t), y: 0.78 * Math.sin(t), z: 0 });
+          }
+          return [{ pts, tubeRadius: 0.075, palette: 'cyan', twist: 0 }];
+        }
+      }
+    };
+
+    function initFluxKnotCanvas() {
+      const canvas = document.getElementById('fluxKnotCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let activeKey = 'trefoil';
+      let components = KNOT_CONFIGS[activeKey].buildComponents();
+      let rotX = 0.52;
+      let rotY = -0.35;
+      let phase = 0;
+      let isOrbiting = true;
+      let isDragging = false;
+      let lastX = 0, lastY = 0;
+
+      function updateMetadata(key) {
+        const cfg = KNOT_CONFIGS[key];
+        document.getElementById('knotTitle').textContent = cfg.title;
+        document.getElementById('knotScaleTag').textContent = cfg.scaleTag;
+        document.getElementById('invPQ').textContent = cfg.pq;
+        document.getElementById('invWr').textContent = cfg.wr;
+        document.getElementById('invH').textContent = cfg.h;
+        document.getElementById('invGenus').textContent = cfg.genus;
+        document.getElementById('invTheorem').textContent = cfg.theorem;
+        document.getElementById('invLeanLink').href = cfg.leanUrl;
+        renderMathString(cfg.formulaLatex, document.getElementById('invFormula'), false);
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(280, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(280, Math.floor(rect.height * dpr));
+      }
+
+      function rotate3D(p, rx, ry) {
+        const cy = Math.cos(ry), sy = Math.sin(ry);
+        const x1 = p.x * cy + p.z * sy;
+        const z1 = -p.x * sy + p.z * cy;
+        const cx = Math.cos(rx), sx = Math.sin(rx);
+        const y2 = p.y * cx - z1 * sx;
+        const z2 = p.y * sx + z1 * cx;
+        return { x: x1, y: y2, z: z2 };
+      }
+
+      function drawScene() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const scale = Math.min(w, h) * 0.36;
+
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#03050a';
+        ctx.fillRect(0, 0, w, h);
+
+        const bgGrad = ctx.createRadialGradient(cx, cy, scale * 0.05, cx, cy, scale * 1.35);
+        bgGrad.addColorStop(0, 'rgba(56, 189, 248, 0.11)');
+        bgGrad.addColorStop(0.5, 'rgba(245, 158, 11, 0.06)');
+        bgGrad.addColorStop(1, 'rgba(3, 5, 10, 0)');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Engraved Bronze ZPF Cutoff Ring
+        const ringTicks = 72;
+        const ringR = 1.16;
+        ctx.save();
+        for (let pass = 0; pass < 2; pass++) {
+          const rad = ringR + pass * 0.055;
+          ctx.beginPath();
+          for (let i = 0; i <= 120; i++) {
+            const a = (i / 120) * Math.PI * 2;
+            const rp = rotate3D({ x: rad * Math.cos(a), y: rad * Math.sin(a), z: 0 }, rotX * 0.65, rotY * 0.65);
+            const persp = 3.2 / (3.2 - rp.z * 0.55);
+            const sx = cx + rp.x * scale * persp;
+            const sy = cy + rp.y * scale * persp;
+            if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          }
+          ctx.strokeStyle = pass === 0 ? 'rgba(245, 158, 11, 0.55)' : 'rgba(217, 119, 6, 0.28)';
+          ctx.lineWidth = pass === 0 ? Math.max(1.5, w * 0.004) : Math.max(1, w * 0.002);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.42)';
+        ctx.lineWidth = Math.max(1, w * 0.0022);
+        for (let i = 0; i < ringTicks; i++) {
+          const a = (i / ringTicks) * Math.PI * 2 + phase * 0.08;
+          const inner = ringR + 0.008;
+          const outer = ringR + (i % 6 === 0 ? 0.052 : 0.028);
+          const p1 = rotate3D({ x: inner * Math.cos(a), y: inner * Math.sin(a), z: 0 }, rotX * 0.65, rotY * 0.65);
+          const p2 = rotate3D({ x: outer * Math.cos(a), y: outer * Math.sin(a), z: 0 }, rotX * 0.65, rotY * 0.65);
+          const k1 = 3.2 / (3.2 - p1.z * 0.55);
+          const k2 = 3.2 / (3.2 - p2.z * 0.55);
+          ctx.beginPath();
+          ctx.moveTo(cx + p1.x * scale * k1, cy + p1.y * scale * k1);
+          ctx.lineTo(cx + p2.x * scale * k2, cy + p2.y * scale * k2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Depth-sorted flux-tube segments
+        const segments = [];
+        components.forEach((comp) => {
+          const pts = comp.pts;
+          const len = pts.length;
+          for (let i = 0; i < len; i++) {
+            const r0 = rotate3D(pts[i], rotX, rotY);
+            const r1 = rotate3D(pts[(i + 1) % len], rotX, rotY);
+            segments.push({
+              r0, r1, zAvg: (r0.z + r1.z) * 0.5,
+              idx: i, len,
+              tubeRadius: comp.tubeRadius,
+              palette: comp.palette,
+              twist: comp.twist
+            });
+          }
+        });
+
+        segments.sort((a, b) => a.zAvg - b.zAvg);
+
+        segments.forEach((seg) => {
+          const k0 = 3.1 / (3.1 - seg.r0.z * 0.75);
+          const k1 = 3.1 / (3.1 - seg.r1.z * 0.75);
+          const x0 = cx + seg.r0.x * scale * k0;
+          const y0 = cy + seg.r0.y * scale * k0;
+          const x1 = cx + seg.r1.x * scale * k1;
+          const y1 = cy + seg.r1.y * scale * k1;
+
+          const depthFactor = Math.max(0.32, Math.min(1.15, (seg.zAvg + 1.1) / 2.0));
+          const widthPx = seg.tubeRadius * scale * ((k0 + k1) * 0.5);
+          const u = seg.idx / seg.len;
+          const wave = Math.sin(u * Math.PI * 2 * Math.max(1, Math.abs(seg.twist)) - phase * 2.2);
+
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = 'rgba(7, 11, 22, 0.94)';
+          ctx.lineWidth = widthPx * 1.18;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+
+          ctx.globalCompositeOperation = 'lighter';
+          let primaryCol, secondaryCol;
+          if (seg.palette === 'amber') {
+            primaryCol = `rgba(245, 158, 11, ${0.34 * depthFactor})`;
+            secondaryCol = `rgba(251, 191, 36, ${0.48 * depthFactor})`;
+          } else if (seg.palette === 'cyan') {
+            primaryCol = `rgba(14, 165, 233, ${0.34 * depthFactor})`;
+            secondaryCol = `rgba(125, 211, 252, ${0.5 * depthFactor})`;
+          } else {
+            const mix = 0.5 + 0.5 * wave;
+            primaryCol = mix > 0.5
+              ? `rgba(245, 158, 11, ${0.34 * depthFactor})`
+              : `rgba(56, 189, 248, ${0.34 * depthFactor})`;
+            secondaryCol = mix > 0.5
+              ? `rgba(253, 186, 116, ${0.52 * depthFactor})`
+              : `rgba(125, 211, 252, ${0.52 * depthFactor})`;
+          }
+
+          ctx.strokeStyle = primaryCol;
+          ctx.lineWidth = widthPx * 0.92;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+
+          const dx = x1 - x0, dy = y1 - y0;
+          const dLen = Math.hypot(dx, dy) || 1;
+          const nx = -dy / dLen, ny = dx / dLen;
+          const strandOffset = wave * widthPx * 0.28;
+
+          ctx.strokeStyle = secondaryCol;
+          ctx.lineWidth = Math.max(1.4, widthPx * 0.26);
+          ctx.beginPath();
+          ctx.moveTo(x0 + nx * strandOffset, y0 + ny * strandOffset);
+          ctx.lineTo(x1 + nx * strandOffset, y1 + ny * strandOffset);
+          ctx.stroke();
+
+          if (wave > 0.55) {
+            ctx.strokeStyle = `rgba(255, 250, 235, ${0.42 * depthFactor})`;
+            ctx.lineWidth = Math.max(1, widthPx * 0.11);
+            ctx.beginPath();
+            ctx.moveTo(x0 - nx * strandOffset * 0.5, y0 - ny * strandOffset * 0.5);
+            ctx.lineTo(x1 - nx * strandOffset * 0.5, y1 - ny * strandOffset * 0.5);
+            ctx.stroke();
+          }
+        });
+
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      function tick() {
+        if (isOrbiting && !isDragging) {
+          rotY += 0.0065;
+          rotX = 0.52 + 0.12 * Math.sin(phase * 0.35);
+        }
+        phase += 0.025;
+        drawScene();
+        requestAnimationFrame(tick);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        rotY += (e.clientX - lastX) * 0.009;
+        rotX = Math.max(-1.45, Math.min(1.45, rotX + (e.clientY - lastY) * 0.009));
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      canvas.addEventListener('pointerup', () => { isDragging = false; });
+      canvas.addEventListener('pointercancel', () => { isDragging = false; });
+
+      document.getElementById('toggleOrbitBtn').addEventListener('click', (e) => {
+        isOrbiting = !isOrbiting;
+        e.currentTarget.textContent = isOrbiting ? 'Pause Orbit' : 'Resume Orbit';
+      });
+
+      document.querySelectorAll('.knot-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-knot');
+          if (!KNOT_CONFIGS[key]) return;
+          activeKey = key;
+          components = KNOT_CONFIGS[key].buildComponents();
+          updateMetadata(key);
+          document.querySelectorAll('.knot-btn').forEach((b) => {
+            b.className = 'knot-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition-all bg-obsidian-950/90 border-slate-800 text-slate-300 hover:border-sky-400/50' + (b.getAttribute('data-knot') === 'neutrino' ? ' col-span-2 sm:col-span-2' : '');
+          });
+          btn.className = 'knot-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition-all bg-amber-500/20 border-amber-400 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.25)]' + (key === 'neutrino' ? ' col-span-2 sm:col-span-2' : '');
+        });
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      updateMetadata(activeKey);
+      tick();
+    }
+
+    // ---------------------------------------------------------------------------
+    // 2. VERTICAL TOP-TO-BOTTOM ODG DATA (10 LEVELS, 30 AUDITED NODES, 1480x1290)
+    // ---------------------------------------------------------------------------
+    const LEVEL_BANDS = [
+      { level: 0, y: 66,  h: 82, label: 'LEVEL 0 • ONTOLOGICAL FIRST PRINCIPLES' },
+      { level: 1, y: 194, h: 80, label: 'LEVEL 1 • UPSTREAM VACUUM, TRIAD & METRIC PRECURSORS' },
+      { level: 2, y: 322, h: 84, label: 'LEVEL 2 • CORE SYNTHESIS — THE STANDARD MODEL AS CUTS ON ONE SHEET' },
+      { level: 3, y: 456, h: 82, label: 'LEVEL 3 • ORDER-0 CONSTRUCTIVE LEAN 4 SPINE (K = 1)' },
+      { level: 4, y: 590, h: 80, label: 'LEVEL 4 • CANONICAL FIELD SUBSUMPTIONS & FLAVOR MIXING' },
+      { level: 5, y: 720, h: 82, label: 'LEVEL 5 • ORDER-1 POLARIZABLE-VACUUM DRESSING HUB (δK = 2φ > 0)' },
+      { level: 6, y: 852, h: 80, label: 'LEVEL 6 • SCALE UNIFICATION & ELEMENTAL FERROMAGNETISM' },
+      { level: 7, y: 984, h: 80, label: 'LEVEL 7 • SUPERCONDUCTIVITY & BIOPHYSICAL DIODES' },
+      { level: 8, y: 1114, h: 80, label: 'LEVEL 8 • HIGHER-ORDER COHOMOLOGY, HOMOLOGY SPHERE & COMPACT/COSMIC GRAVITY' },
+      { level: 9, y: 1236, h: 80, label: 'LEVEL 9 • ABIOTIC BENCHTOP & LIGO RINGDOWN SIGNATURES' }
+    ];
+
+    const ODG_NODES = [
+      // LEVEL 0: SOLO TOP ROW
+      {
+        id: 'axiomatic_observer',
+        level: 0, x: 740, y: 66, w: 360, h: 66,
+        title: 'The Axiomatic Observer',
+        tag: 'Level 0–6 First-Principles ODG • Zenodo',
+        axiomTier: 'Foundational ODG Preprint',
+        lenses: ['beyond', 'falsifiable'],
+        summary: 'Establishes the root Ontological Dependency Graph (Levels 0–6) from set bijections, combinatorics, and Kolmogorov probability spaces through Stochastic Electrodynamics (ZPF drag) and the Wheeler–Feynman handshake to Landauer biological consciousness.',
+        equation: '\\tau_{\\mathrm{collapse}} \\approx \\frac{\\hbar}{\\Delta E_{\\mathrm{ZPF}}},\\qquad \\frac{dS_{\\mathrm{macro}}}{dt} > 0',
+        highlights: [
+          'Derives Liouville phase-space conservation & time symmetry from pure bijections (Level 0 → Level 1)',
+          'Resolves Loschmidt’s Paradox via ZPF phase-space discretization h³ and coarse-graining',
+          'Models neural microtubules as Landauer thermodynamic diodes bounded by Gran Sasso R₀ ≥ 0.54 Å'
+        ],
+        leanFiles: [],
+        papers: [
+          { title: 'The Axiomatic Observer (10.5281/zenodo.21959330)', url: 'https://doi.org/10.5281/zenodo.21959330' }
+        ],
+        parents: []
+      },
+
+      // LEVEL 1: UPSTREAM PRECURSORS (3 NODES)
+      {
+        id: 'miller_turner_triad',
+        level: 1, x: 330, y: 194, w: 280, h: 62,
+        title: 'Miller–Turner Toroid Triad',
+        tag: '3 Helicity Compression Preprints',
+        axiomTier: 'Upstream MHD & Topology Series',
+        lenses: ['beyond'],
+        summary: 'Establishes composite magnetic helicity, equilateral three-toroid interactions, prescribed inward compression runs, and third-order topological Massey invariants on force-free Miller–Turner configurations.',
+        equation: 'H_{\\mathrm{comp}} = \\sum_i H_i + 2\\sum_{i<j}\\mathrm{Lk}_{ij}\\Phi_i\\Phi_j + \\bar{\\mu}_{123}\\Phi_1\\Phi_2\\Phi_3',
+        highlights: [
+          'Separates pairwise Gauss linking Lk_ij from 3-body Brunnian/Massey helicity storage',
+          'Quantifies helicity compression under inward radial convergence of three force-free toroids'
+        ],
+        leanFiles: [],
+        papers: [
+          { title: 'Residual Helical EM: Three-Source Triad (22243762)', url: 'https://doi.org/10.5281/zenodo.22243762' },
+          { title: 'Composite Magnetic Helicity on Equilateral Triangle (22165264)', url: 'https://doi.org/10.5281/zenodo.22165264' },
+          { title: 'Helicity Compression Under Inward Run (22165633)', url: 'https://doi.org/10.5281/zenodo.22165633' }
+        ],
+        parents: [{ id: 'axiomatic_observer', style: 'dashed' }]
+      },
+      {
+        id: 'parametric_and_unified_tve',
+        level: 1, x: 740, y: 194, w: 300, h: 62,
+        title: 'Prior TVE & Vacuum Invariant',
+        tag: 'Lundquist Equilibrium & Cross-Scale Invariant',
+        axiomTier: 'Upstream TVE Preprints',
+        lenses: ['experiment', 'beyond'],
+        summary: 'Establishes the resistive MHD runs separating Hopf-link rupture from trefoil confinement, the 4π spin reading, Lundquist Bessel profiles, and the parametric invariant for vacuum amplification across scales.',
+        equation: '\\alpha_{ff} = \\frac{j_{0,1}}{a},\\qquad H = j_{0,1} a R \\Phi^2',
+        highlights: [
+          'Fixes Woltjer–Taylor force-free eigenvalue α_ff = j_{0,1}/a at fixed magnetic helicity',
+          'Defines the cross-scale parametric invariant linking laboratory, biological, and cosmic cavities'
+        ],
+        leanFiles: [],
+        papers: [
+          { title: 'TVE: Unified Framework for Mass, Forces & Spectra (22287994)', url: 'https://doi.org/10.5281/zenodo.22287994' },
+          { title: 'Parametric Invariant for Vacuum Amplification (22211941)', url: 'https://doi.org/10.5281/zenodo.22211941' }
+        ],
+        parents: [{ id: 'axiomatic_observer', style: 'dashed' }]
+      },
+      {
+        id: 'spacetime_translation',
+        level: 1, x: 1150, y: 194, w: 280, h: 62,
+        title: 'ZPF Spacetime Bridge',
+        tag: 'Polarizable-Vacuum Metric Precursor',
+        axiomTier: 'Upstream PV Metric Study',
+        lenses: ['beyond'],
+        summary: 'Investigates polarizable-vacuum refractive index modulation K(x) and horizonless Einstein–Rosen throat stability under ZPF electromagnetic stress-energy.',
+        equation: 'ds^2 = -\\frac{c^2}{K}dt^2 + K\\,d\\mathbf{x}^2,\\qquad \\kappa = \\frac{G}{2}',
+        highlights: [
+          'Establishes refractive-index metric mechanics feeding the TVE Master Action floor κ = G/2',
+          'Precursor to exponential-PV horizon regularity and minimum-area unknot throats'
+        ],
+        leanFiles: [],
+        papers: [
+          { title: 'Macroscopic Spacetime Translation via ZPF Bridge (22166247)', url: 'https://doi.org/10.5281/zenodo.22166247' }
+        ],
+        parents: [{ id: 'axiomatic_observer', style: 'dashed' }]
+      },
+
+      // LEVEL 2: SOLO CORE SYNTHESIS ROW
+      {
+        id: 'tve_standard_model_paper',
+        level: 2, x: 740, y: 322, w: 400, h: 68,
+        title: 'TVE: The Standard Model as Cuts on One Sheet',
+        tag: 'Core Zero-Axiom Synthesis • Zenodo 23164873',
+        axiomTier: 'Zero-Axiom Kernel [] + Continuum ℝ',
+        lenses: ['experiment', 'beyond'],
+        summary: 'Central synthesis of the research program. Models all Standard Model particles as quantized force-free flux-tube cuts on one stochastic electromagnetic sheet above ω_c = c/a. Derives α⁻¹, 3-generation leptons, proton/neutron/pion masses, 1.05 fm confinement radius, Cabibbo angle, and W/Z bosons with zero mass inputs.',
+        equation: '\\alpha^{-1} = 4\\pi^3 + \\pi^2 + \\pi,\\quad m_p = \\frac{94}{7}\\alpha^{-1}m_e,\\quad a = \\sqrt{\\frac{\\xi}{\\sigma}} \\approx 1.05\\,\\mathrm{fm}',
+        highlights: [
+          'Single Master Action uniting PV electromagnetism, Beltrami multiplier λ, and refractive floor κ = G/2',
+          'Identifies electron unknot (n=1,2,3 walls), proton T_{3,2} trefoil, pion Hopf link, and neutrino planar loop',
+          'Directly formalized across the 6-module Order-0 constructive Lean 4 spine below'
+        ],
+        leanFiles: ['Vacuum.lean', 'CircularKernel.lean', 'Action.lean', 'Topologies.lean', 'Spectrum.lean', 'Forces.lean'],
+        papers: [
+          { title: 'TVE: The Standard Model as Cuts on One Sheet (23164873)', url: 'https://doi.org/10.5281/zenodo.23164873' }
+        ],
+        parents: [
+          { id: 'axiomatic_observer', style: 'dashed' },
+          { id: 'miller_turner_triad', style: 'dashed' },
+          { id: 'parametric_and_unified_tve', style: 'dashed' },
+          { id: 'spacetime_translation', style: 'dashed' }
+        ]
+      },
+
+      // LEVEL 3: ORDER-0 CONSTRUCTIVE LEAN 4 SPINE (6 NODES)
+      {
+        id: 'vacuum_substrate',
+        level: 3, x: 140, y: 456, w: 216, h: 62,
+        title: 'Vacuum Substrate',
+        tag: 'PosRat & α⁻¹ ∈ (137, 137.04)',
+        axiomTier: 'Zero-Axiom Kernel []',
+        lenses: ['experiment', 'beyond'],
+        summary: 'Constructs division-by-zero-free rationals (PosRat / NzPosRat) with pure-Nat GMP GCD reduction, explicit degree-3 Steiner differentiation, Archimedes/Zu Chongzhi rational bracketing of 4x³ + x² + x, U = 2h = 2 fixed point, and 13/12 trace ratio.',
+        equation: '\\alpha_0^{-1}(x) = 4x^3 + x^2 + x \\in (137,\\; 137.04),\\quad \\frac{6U+h}{6U} = \\frac{13}{12}',
+        highlights: [
+          'posRat_equivalence_and_division_soundness (0 axioms)',
+          'polyDeg3_steiner_jet_and_fourth_deriv_vanishing (0 axioms)',
+          'alphaInv_archimedes_convergent_bounds & vacuum_unknot_fixed_point (0 axioms)'
+        ],
+        leanFiles: ['Vacuum.lean'],
+        papers: [{ title: 'TVE: The Standard Model as Cuts on One Sheet (23164873)', url: 'https://doi.org/10.5281/zenodo.23164873' }],
+        parents: [{ id: 'tve_standard_model_paper', style: 'dashed' }]
+      },
+      {
+        id: 'circular_kernel',
+        level: 3, x: 380, y: 456, w: 216, h: 62,
+        title: 'Circular Kernel',
+        tag: '1D–4D Folding & π Isolation',
+        axiomTier: 'Zero-Axiom Kernel [] + Continuum ℝ/ℂ',
+        lenses: ['beyond'],
+        summary: 'Unifies Gaussian-integer norm floors, Dalzell 22/7 polynomial division, 4D Sophie Germain parity twins, discrete determinant-sandwich collapse, and unconditional Real.pi dyadic spike isolation (ν < 5/2).',
+        equation: '(y^4 - 10y^2 + 41)(y^4 + 6y^2 + 25) = (1-y^2)^4 + 1024',
+        highlights: [
+          'dalzell_and_tve_division_exact & midpoint_folding_and_113_norm_int (0 axioms)',
+          'determinant_sandwich_inflation_classification (ν ≤ 2 + σ)',
+          'flint_hills_real_pi_dyadic_isolation_and_spike_threshold'
+        ],
+        leanFiles: ['CircularKernel.lean'],
+        papers: [{ title: 'TVE: The Standard Model as Cuts on One Sheet (23164873)', url: 'https://doi.org/10.5281/zenodo.23164873' }],
+        parents: [
+          { id: 'tve_standard_model_paper', style: 'dashed' },
+          { id: 'vacuum_substrate', style: 'solid' },
+          { id: 'flux_topologies', style: 'solid' }
+        ]
+      },
+      {
+        id: 'master_action',
+        level: 3, x: 620, y: 456, w: 216, h: 62,
+        title: 'Master Action',
+        tag: 'S_TVE = 79/36 > 0 & Field Eqs 1–3',
+        axiomTier: 'Zero-Axiom Kernel [] + Continuum ℝ',
+        lenses: ['beyond'],
+        summary: 'Formalizes the non-vanishing TVE Master Action (79/36 > 0), discrete summation-by-parts, bidirectional Fundamental Lemma of Variations, unconditional Leibniz √K chain rule, Euler–Lagrange Field Eqs 1–3, and Einstein–Bohm unification.',
+        equation: '\\nabla^2\\sqrt{K} = -\\frac{\\sqrt{K}}{4\\lambda_{\\mathrm{PV}}}\\!\\left(\\mathcal{E}_{\\mathrm{EM}} - \\frac{\\lambda_{\\mathrm{PV}}}{K^2}(\\nabla K)^2\\right)',
+        highlights: [
+          'constructive_tve_master_action_and_gateaux_variations (79/36 > 0, 0 axioms)',
+          'posRat_pv_cavity_euler_lagrange_and_qg_unification (T_PV = 353/81, 0 axioms)',
+          'leibniz_index_equation_unconditional'
+        ],
+        leanFiles: ['Action.lean'],
+        papers: [{ title: 'TVE: The Standard Model as Cuts on One Sheet (23164873)', url: 'https://doi.org/10.5281/zenodo.23164873' }],
+        parents: [
+          { id: 'tve_standard_model_paper', style: 'dashed' },
+          { id: 'vacuum_substrate', style: 'solid' }
+        ]
+      },
+      {
+        id: 'flux_topologies',
+        level: 3, x: 860, y: 456, w: 216, h: 62,
+        title: 'Flux-Tube Topologies',
+        tag: 'CWF Helicity & Seifert Genus',
+        axiomTier: 'Zero-Axiom Kernel []',
+        lenses: ['beyond'],
+        summary: 'Formalizes quantized (p,q) torus-knot and link invariants, Seifert genus, Călugăreanu–White–Fuller helicity superselection (h = Wr + Tw + 2Lk), unknot-trefoil (13, 12) trace duality, and bag vs. string confinement.',
+        equation: 'h_{\\mathrm{total}} = \\mathrm{Wr} + \\mathrm{Tw} + 2\\,\\mathrm{Lk},\\qquad g = \\frac{(p-1)(q-1)}{2}',
+        highlights: [
+          'proton_trefoil_constructive_invariants (U = 2/3, Wr = 3, g = 1, 0 axioms)',
+          'unknot_trefoil_winding_trace_duality ((13, 12) match, 0 axioms)',
+          'helicity_confinement superselection theorem (0 axioms)'
+        ],
+        leanFiles: ['Topologies.lean'],
+        papers: [{ title: 'TVE: The Standard Model as Cuts on One Sheet (23164873)', url: 'https://doi.org/10.5281/zenodo.23164873' }],
+        parents: [
+          { id: 'tve_standard_model_paper', style: 'dashed' },
+          { id: 'master_action', style: 'solid' }
+        ]
+      },
+      {
+        id: 'particle_spectrum',
+        level: 3, x: 1100, y: 456, w: 216, h: 62,
+        title: 'Particle Mass Spectrum',
+        tag: '3-Gen Closure & Mass Ordering',
+        axiomTier: 'Zero-Axiom Kernel [] + Continuum ℝ',
+        lenses: ['experiment', 'beyond'],
+        summary: 'Derives 3-generation lepton closure (P^(4)(0) = 0 for walls n ≥ 4), 50/50 Lundquist wall energy partition, bare 14α⁻¹m_e vs. strange-subtracted proton mass (94/7)α⁻¹m_e, and strict rational mass ordering across [333/106, 355/113].',
+        equation: '0 < m_\\nu < m_e < m_\\mu < m_\\pi < m_p < m_n < m_{p,\\mathrm{bare}} < m_\\tau',
+        highlights: [
+          'three_generation_steiner_wall_closure (vanishes for n ≥ 4, 0 axioms)',
+          'exact_rational_spectrum_ordering across [333/106, 355/113] (0 axioms)',
+          'lundquist_wall_equal_energy_partition (50% axial J₀² / 50% azimuthal J₁²)'
+        ],
+        leanFiles: ['Spectrum.lean'],
+        papers: [{ title: 'TVE: The Standard Model as Cuts on One Sheet (23164873)', url: 'https://doi.org/10.5281/zenodo.23164873' }],
+        parents: [
+          { id: 'tve_standard_model_paper', style: 'dashed' },
+          { id: 'flux_topologies', style: 'solid' }
+        ]
+      },
+      {
+        id: 'unified_forces',
+        level: 3, x: 1340, y: 456, w: 216, h: 62,
+        title: 'Unified Forces & VEV',
+        tag: 'Confinement & W/Z Hierarchy',
+        axiomTier: 'Zero-Axiom Kernel [] + Continuum ℝ',
+        lenses: ['experiment', 'beyond'],
+        summary: 'Proves Derrick–Bogomolny radial pressure balance (P = ξ/a⁴), propagates subtracted proton mass into the 7-canceled electroweak VEV polynomial v/m_e = (2/5)A(66A − 235), and certifies the exact Weinberg W/Z identity.',
+        equation: '\\frac{v}{m_e} = \\frac{2}{5}\\alpha^{-1}(66\\alpha^{-1} - 235),\\quad 11(1+\\alpha)m_W = 10(1-3\\alpha)m_Z',
+        highlights: [
+          'bogomolny_confinement_pressure_balance (strict minimum at a_eq, 0 axioms)',
+          'electroweak_vev_and_boson_hierarchy (m_p < m_W < m_Z < v, 0 axioms)',
+          'continuum_vev_polynomial_reduction'
+        ],
+        leanFiles: ['Forces.lean'],
+        papers: [{ title: 'TVE: The Standard Model as Cuts on One Sheet (23164873)', url: 'https://doi.org/10.5281/zenodo.23164873' }],
+        parents: [
+          { id: 'tve_standard_model_paper', style: 'dashed' },
+          { id: 'particle_spectrum', style: 'solid' }
+        ]
+      },
+
+      // LEVEL 4: CANONICAL SUBSUMPTIONS & FLAVOR (4 NODES)
+      {
+        id: 'quantum_subsumption',
+        level: 4, x: 250, y: 590, w: 270, h: 62,
+        title: 'Quantum Mechanics Subsumption',
+        tag: 'Madelung–Bohm, Spin-1/2 & CHSH = 8',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment', 'beyond'],
+        summary: 'Derives [a, a†] = I ⟹ [X, P] = 2iI, Heisenberg uncertainty, Madelung–Schrödinger dynamics from Field Eq. 3, spin-1/2 projection S_z = ħ/U = ħ/2, and linked-singlet Bell–CHSH violation S² = 8 > 4.',
+        equation: 'Q_{\\mathrm{Bohm}} = -\\frac{\\hbar^2}{2m\\sqrt{K}}\\nabla^2\\sqrt{K},\\qquad S_{\\mathrm{CHSH}}^2(\\Psi^-) = 8 > 4',
+        highlights: [
+          'qm_fock_ladder_ccr_and_linked_bell_violation (S² = 2 separable vs. S² = 8 linked, 0 axioms)',
+          'qm_master_quantum_subsumption_constructive (6-pillar synthesis, 0 axioms)',
+          'schrodinger_madelung_subsumed_by_tve_action'
+        ],
+        leanFiles: ['QuantumSubsumption.lean'],
+        papers: [],
+        parents: [{ id: 'particle_spectrum', style: 'solid' }]
+      },
+      {
+        id: 'gr_subsumption',
+        level: 4, x: 577, y: 590, w: 270, h: 62,
+        title: 'General Relativity Subsumption',
+        tag: 'PV Metric, Spin-2 TT & QG Identity',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment', 'beyond'],
+        summary: 'Proves dτ·dℓ = dt·dr phase-space invariance, PPN γ = 1 light bending (4Φ_N), exponential horizon regularity g_00 = -e^{-2u} < 0, Plebanski–Tamm Spin-2 TT polarizations + frame dragging, and the Grand Quantum–Gravity Identity.',
+        equation: '8 m \\lambda_{\\mathrm{PV}} Q_{\\mathrm{Bohm}} = \\hbar^2 G_{\\mathrm{Ein}} = \\hbar^2 T_{\\mathrm{PV}}',
+        highlights: [
+          'gr_master_relativity_and_qg_unification_constructive (0 axioms)',
+          'gr_plebanski_tamm_spin2_and_frame_dragging (spin-0/1/2 helicity split, 0 axioms)',
+          'exponential_metric_horizon_regularity (-1 ≤ -e^{-2u} < 0 everywhere)'
+        ],
+        leanFiles: ['GeneralRelativitySubsumption.lean'],
+        papers: [{ title: 'Macroscopic Spacetime Translation via ZPF Bridge (22166247)', url: 'https://doi.org/10.5281/zenodo.22166247' }],
+        parents: [
+          { id: 'quantum_subsumption', style: 'solid' },
+          { id: 'spacetime_translation', style: 'dashed' }
+        ]
+      },
+      {
+        id: 'qft_subsumption',
+        level: 4, x: 903, y: 590, w: 270, h: 62,
+        title: 'QFT, QCD & QED Subsumption',
+        tag: 'Artin B₃, Gell-Mann su(3) & √σ·a_e = m_e',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment', 'beyond'],
+        summary: 'Formalizes infinite-order Artin B₃ → SL(3,ℤ) braids, the full 8-generator Hermitian Gell-Mann su(3)_c Lie algebra (C₂ = 4/3), chiral anomaly cancellation (-3+3=0), ABJ pion normalization (=1), Fock CCR/CAR, and √σ·a_e = m_e.',
+        equation: '\\sqrt{\\sigma}\\cdot a_e = m_e,\\qquad C_2(\\mathbf{3}) = \\frac{4}{3},\\qquad a_e = \\frac{\\alpha}{2\\pi}',
+        highlights: [
+          'qcd_full_gell_mann_su3_lie_algebra (8×8 Killing orthogonality + Jacobi, 0 axioms)',
+          'qcd_infinite_order_b3_braid_representation (0 axioms)',
+          'qft_posRat_schwinger_and_color_dielectric_reciprocity (0 axioms)'
+        ],
+        leanFiles: ['QFTSubsumption.lean'],
+        papers: [],
+        parents: [{ id: 'unified_forces', style: 'solid' }]
+      },
+      {
+        id: 'flavor_mixing',
+        level: 4, x: 1230, y: 590, w: 270, h: 62,
+        title: 'CKM & PMNS Flavor Mixing',
+        tag: 'Yang–Baxter cos φ = 1/3 & Mixing Angles',
+        axiomTier: 'No Custom Axioms (Mathlib ℝ/ℂ)',
+        lenses: ['experiment', 'beyond', 'falsifiable'],
+        summary: 'Derives quark CKM elements, Jarlskog CP invariant, and Borromean PMNS neutrino angles from 3-strand unitary reflection braids on ℂ³. Proves spin-1/2 double-cover (30°) forces cos φ = 1/3 (δ_CKM ≈ 70.53°), whereas 60° bosons forbid CP violation.',
+        equation: '\\cos\\phi = \\frac{1}{3},\\quad |V_{us}| = \\frac{1}{\\sqrt{2}\\pi},\\quad \\sin^2\\theta_{13} = \\frac{2}{9\\pi^2},\\quad \\sin^2\\theta_{23} > \\frac{1}{2}',
+        highlights: [
+          'fermionic_spinor_braid_cp_phase vs. bosonic_vector_braid_no_cp',
+          'ckm_and_jarlskog_brackets: |V_us| ∈ (0.2250, 0.2251), J_CKM ∈ (3.08, 3.12)×10⁻⁵',
+          'pmns_mixing_brackets: sin²θ₁₂ ∈ (0.3108, 0.3109), upper-octant sin²θ₂₃ ∈ (0.5225, 0.5226)'
+        ],
+        leanFiles: ['StandardModel/FlavorMixing.lean'],
+        papers: [],
+        parents: [{ id: 'qft_subsumption', style: 'dashed' }]
+      },
+
+      // LEVEL 5: SOLO ORDER-1 POLARIZABLE-VACUUM HUB
+      {
+        id: 'vacuum_polarization',
+        level: 5, x: 740, y: 720, w: 340, h: 66,
+        title: 'Order-1 Vacuum Polarization',
+        tag: 'Shared δK = 2φ > 0 Dressing Hub • A₁ & A_eff(N)',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment', 'beyond'],
+        summary: 'Shared Order-1 polarizable-vacuum self-relaxation hub downstream of the Order-0 rigid core. Certifies Machin π bounds, spinor Casimir shift A₁ = A₀ − 1/(24A₀), unsigned CWF channel count N_CWF, dressed hadron/VEV ratios, and N-channel screened coupling A_eff(N) = A₁ + N/(2π).',
+        equation: 'A_1 = A_0 - \\frac{1}{24 A_0} \\in (137.0359995,\\; 137.0359999),\\quad A_{\\mathrm{eff}}(N) = A_1 + \\frac{N}{2\\pi}',
+        highlights: [
+          'vp_order1_casimir_alpha_and_cwf_dressing_hierarchy (m_π/m_e ∈ 273.121–273.122, m_p/m_e ∈ 1835.938–1835.939, 0 axioms)',
+          'vp_ring4_rayleigh_ritz_universal (ΔE^(1) = -4λ_PV ∑|∇φ|² < 0 strictly)',
+          'Exports vpEffectiveAlphaInvLoNz / HiNz to all atomic, magnetic, SC, bio, and cosmic modules'
+        ],
+        leanFiles: ['VacuumPolarization.lean'],
+        papers: [],
+        parents: [
+          { id: 'qft_subsumption', style: 'solid' },
+          { id: 'unified_forces', style: 'solid' }
+        ]
+      },
+
+      // LEVEL 6: SCALE UNIFICATION & 4 ELEMENTAL FERROMAGNETS (5 NODES)
+      {
+        id: 'scale_unification',
+        level: 6, x: 172, y: 852, w: 252, h: 62,
+        title: 'Electro-Gravitational Scale Unification',
+        tag: 'Cavendish G, Ω_Λ = 37/54 & Λℓ_P²',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment', 'beyond'],
+        summary: 'Unifies Compton, Cavendish/Planck, and Hubble scales from A₀, A_eff, and (3,2) trefoil invariants (13, 12) using only 3 SI unit rulers. Certifies G^(1), Ω_Λ = 37/54, early/late H₀ (13/12 split), and pure-π Λℓ_P² ~ 2.8×10⁻¹²².',
+        equation: 'G^{(1)} \\in (6.677, 6.678)\\!\\times\\!10^{-11},\\quad \\Omega_\\Lambda^{(1)} = \\frac{37}{54},\\quad \\Lambda\\ell_P^2 \\approx 2.80\\!\\times\\!10^{-122}',
+        highlights: [
+          'casimir_beltrami_instanton_alphaG_and_cavendish_bounds (+0.045% vs. CODATA G, 0 axioms)',
+          'pion_trefoil_hubble_scales_and_planck_cosmological_constant (H₀: 66.72 vs. 72.28 km/s/Mpc, 0 axioms)',
+          'friedmann_master_action_G_cancellation_and_trefoil_partition'
+        ],
+        leanFiles: ['ScaleUnification.lean'],
+        papers: [{ title: 'Parametric Invariant for Vacuum Amplification (22211941)', url: 'https://doi.org/10.5281/zenodo.22211941' }],
+        parents: [
+          { id: 'vacuum_polarization', style: 'solid' },
+          { id: 'parametric_and_unified_tve', style: 'dashed' }
+        ]
+      },
+      {
+        id: 'iron_ferromagnetism',
+        level: 6, x: 456, y: 852, w: 252, h: 62,
+        title: 'BCC α-Iron Ferromagnetism',
+        tag: '14-Face Kelvin Cell • T_C ∈ 1042.9–1043.1 K',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment', 'beyond'],
+        summary: 'Parameter-free derivation of BCC α-Fe Curie transition across Kelvin’s 14-face truncated octahedron (w₂/w₁ = 1/3), Lundquist Bessel root j_{0,1}, Watson–Legendre resolvent I(η_TVE), and Order-1 relaxation onto NIST 1043.2 K.',
+        equation: 'T_C^{(1)}(\\alpha\\text{-Fe}) \\in (1042.9,\\; 1043.1)\\,\\mathrm{K}\\quad (\\text{NIST } 1043.2\\,\\mathrm{K})',
+        highlights: [
+          'kelvin_wigner_seitz_14_face_hodge_partition (w₁/a₀ = 3/8, w₂/a₀ = 1/8, 0 axioms)',
+          'tve_iron_order1_polarizable_vacuum_curie_bounds & bcc_watson_legendre_resolvent_curie_certification (0 axioms)',
+          'bethe_slater_lundquist_phase_flip_alpha_vs_gamma_fe & homothetic dT_C/dP ≈ 0'
+        ],
+        leanFiles: ['CondensedMatter/IronFerromagnetism.lean'],
+        papers: [],
+        parents: [{ id: 'vacuum_polarization', style: 'solid' }]
+      },
+      {
+        id: 'cobalt_ferromagnetism',
+        level: 6, x: 740, y: 852, w: 252, h: 62,
+        title: 'FCC β-Cobalt Ferromagnetism',
+        tag: 'Joyce Modulus W_FCC • T_C ∈ 1394.3–1394.4 K',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment'],
+        summary: 'Derives FCC β-Co (S = 1) Curie point on the 12-face rhombic dodecahedron (w₂ = 0), certifying Watson’s W_FCC ∈ (1.34465, 1.34467) and η_pack = √(27/32) from Joyce’s singular modulus m₃ = (2−√3)/4.',
+        equation: 'T_C^{(1)}(\\beta\\text{-Co}) \\in (1394.3,\\; 1394.4)\\,\\mathrm{K}\\quad (\\text{Exp. } 1394.15\\,\\mathrm{K})',
+        highlights: [
+          'watson_fcc_singular_modulus_and_packing_bounds (0 axioms)',
+          'tve_cobalt_order0_and_order1_curie_bounds (T_C^(1) < T_C^(0), 0 axioms)',
+          'Exports certified 3D close-packed Watson bounds to Superconductivity modules'
+        ],
+        leanFiles: ['CondensedMatter/CobaltFerromagnetism.lean'],
+        papers: [],
+        parents: [{ id: 'vacuum_polarization', style: 'solid' }]
+      },
+      {
+        id: 'nickel_ferromagnetism',
+        level: 6, x: 1024, y: 852, w: 252, h: 62,
+        title: 'FCC Nickel Ferromagnetism',
+        tag: '[110] 35/32 Hole • T_C ∈ 625.5–630.6 K',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment', 'beyond'],
+        summary: 'Formalizes single-hole (S = 1/2) [110] conductance partition (3/4 t_{2g} : 1/4 e_g), two-site Unsöld second-moment factor (35/32)² = 1225/1024, Curie bounds matching 627–631 K, and resolves the Rhodes–Wohlfarth paradox.',
+        equation: 'G_{\\mathrm{pair}}([110]) = \\frac{1225}{1024},\\qquad T_C^{(1)}(\\mathrm{Ni}) \\in (625.5,\\; 630.6)\\,\\mathrm{K}',
+        highlights: [
+          'fcc_nickel_single_hole_110_harmonic_selection (0 axioms)',
+          'tve_nickel_order0_and_order1_curie_bounds (0 axioms)',
+          'fcc_nickel_rhodes_wohlfarth_and_watson_cancellation (S₀(S₀+1) < 3/4 for 0 < S₀ < 1/2)'
+        ],
+        leanFiles: ['CondensedMatter/NickelFerromagnetism.lean'],
+        papers: [],
+        parents: [{ id: 'vacuum_polarization', style: 'solid' }]
+      },
+      {
+        id: 'gadolinium_ferromagnetism',
+        level: 6, x: 1308, y: 852, w: 252, h: 62,
+        title: 'HCP Gadolinium Ferromagnetism',
+        tag: '4f⁷ Unsöld & Horiguchi • T_C ∈ 294.1–294.2 K',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment', 'beyond'],
+        summary: 'Proves trapezo-rhombic dodecahedron Hodge equality (w_rhomb = w_trap = a₀/4), 7-orbital 4f Unsöld isotropy, heavy-lanthanide de Gennes ordering (Gd > Tb > Dy > Ho > Er > Tm), Horiguchi W_HCP = W_FCC, and room-temperature Gd T_C.',
+        equation: 'T_C^{(1)}(\\mathrm{Gd}) \\in (294.1,\\; 294.2)\\,\\mathrm{K}\\quad (\\text{Exp. } 292.7\\text{–}293.2\\,\\mathrm{K})',
+        highlights: [
+          'hcp_trapezo_rhombic_dodecahedron_12_face_hodge_geometry (0 axioms)',
+          'hcp_gadolinium_4f_unsold_and_de_gennes_hierarchy (0 axioms)',
+          'tve_gadolinium_order0_and_order1_curie_bounds & hcp_abab_equals_fcc_abc_brillouin_resolvent_identity'
+        ],
+        leanFiles: ['CondensedMatter/GadoliniumFerromagnetism.lean'],
+        papers: [],
+        parents: [{ id: 'vacuum_polarization', style: 'solid' }]
+      },
+
+      // LEVEL 7: SUPERCONDUCTIVITY & BIOPHYSICAL DIODES (3 NODES)
+      {
+        id: 'unconventional_sc',
+        level: 7, x: 340, y: 984, w: 300, h: 62,
+        title: 'Hopf Pairing & Unconventional Domes',
+        tag: 'Cuprates (L=1..4), Pnictides (4/9) & La₃Ni₂O₇',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment', 'beyond'],
+        summary: 'Models Cooper pairs as achiral 4-channel (2,0,-1) Hopf links (h_tot = 0, N_CWF = 4), certifies elliptic-AGM quasi-2D resolvents W₃ < W₂ < W₁, J_CuO₂ ∈ (135.9, 136.0) meV, Presland–Tallon dome, and Cuprate/Pnictide/Nickelate T_c domes.',
+        equation: 'D(p) = 1 - \\frac{10000}{121}\\!\\left(p - \\frac{4}{25}\\right)^2,\\quad T_c^{\\mathrm{Hg\\text{-}1223}} \\in (134.5, 134.6)\\,\\mathrm{K}',
+        highlights: [
+          'sc_hopf_pairing_cuo2_superexchange_and_dome_bounds (0 axioms)',
+          'sc_quasi2d_agm_and_multilayer_resolvent_bounds (W₃ < W₂ < W₁, 0 axioms)',
+          'sc_unconventional_cuprate_pnictide_nickelate_domes (L=4 turnover < 122 K, Sm-1111 55.3 K, La₃Ni₂O₇ 83.0 K, 0 axioms)'
+        ],
+        leanFiles: [
+          'Superconductivity/HopfPairing.lean',
+          'Superconductivity/Quasi2DResolvent.lean',
+          'Superconductivity/UnconventionalDomes.lean'
+        ],
+        papers: [],
+        parents: [
+          { id: 'vacuum_polarization', style: 'solid' },
+          { id: 'cobalt_ferromagnetism', style: 'solid' }
+        ]
+      },
+      {
+        id: 'vibronic_sweep_sc',
+        level: 7, x: 740, y: 984, w: 300, h: 62,
+        title: 'Vibronic μ* Removal & Phase Sweep',
+        tag: '9 Record Benchmarks + 5 Ambient/302.7 K Islands',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment', 'beyond', 'falsifiable'],
+        summary: 'Eliminates empirical Tolmachev μ* via (m_p/m_e)^(1), derives Allen–Dynes 1/1.20 prefactor (1.1986–1.1987) and BCS 2Δ₀/k_BT_c ∈ (3.527, 3.528), vetoes 4 non-SC controls, certifies 9 lab records, and predicts 5 ambient/belt-press islands up to 302.8 K.',
+        equation: '\\frac{2\\Delta_0}{k_B T_c} \\in (3.527, 3.528),\\qquad T_c^{\\mathrm{Kagome\\;2p}}(1\\,\\mathrm{atm}) \\in (302.6, 302.8)\\,\\mathrm{K}',
+        highlights: [
+          'sc_tolmachev_mu_star_and_kmm_prefactor_bounds (Pb < Ta < Nb < MgB₂ < H, 0 axioms)',
+          'sc_sweep_vetoes_and_known_record_anchors (Pb, Nb, Nb₃Sn, MgB₂, MATBG, Cs₃C₆₀, Hg-1223, H₃S, LaH₁₀, 0 axioms)',
+          'sc_sweep_ambient_islands_and_room_temp_candidates (B₃C₃ 79.5 K, LaB₂H₈ 146.5 K @ 11 GPa, Pyrite 291 K, Kagome 302.7 K, 0 axioms)'
+        ],
+        leanFiles: [
+          'Superconductivity/VibronicAndIslands.lean',
+          'Superconductivity/PhaseDiagramSweep.lean'
+        ],
+        papers: [],
+        parents: [
+          { id: 'unconventional_sc', style: 'solid' },
+          { id: 'scale_unification', style: 'solid' },
+          { id: 'cobalt_ferromagnetism', style: 'solid' }
+        ]
+      },
+      {
+        id: 'biological_diode',
+        level: 7, x: 1140, y: 984, w: 300, h: 62,
+        title: 'Biological Diodes & Anesthesia',
+        tag: '14.54 nm Lumen, 562 nm Biophoton & ×13 Slowdown',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment', 'beyond', 'falsifiable'],
+        summary: 'Connects A_eff to neural microtubule lumen diameter (14.53–14.55 nm), 35-dimer Landauer biophoton exhaust (561–563 nm), ~3.04 ms Kramers fire clock, clinical anesthetic ×13 slowdown (Erlang-P₄ collapse > 124×), Borromean U₃(ℤ) switch, and cosmic q = 2 selection.',
+        equation: '2r_{\\mathrm{lum}} \\in (14.53, 14.55)\\,\\mathrm{nm},\\; \\lambda_\\gamma \\in (561, 563)\\,\\mathrm{nm},\\; M_{\\mathrm{anest}} \\approx 13.04\\times',
+        highlights: [
+          'tve_microtubule_lumen_and_35_dimer_biophoton_parity (0 axioms)',
+          'anesthetic_langmuir_dielectric_shift_and_erlang4_collapse (P₄: 98.9% → <0.80%, 0 axioms)',
+          'universal_periodic_table_of_cosmoses_q2_selection (q ≥ 3 forces Ω_Λ > 1 overclosure)'
+        ],
+        leanFiles: ['Biophysics/BiologicalDiode.lean'],
+        papers: [
+          { title: 'Thermodynamics of Causal Flow in Biological Diodes (22087532)', url: 'https://doi.org/10.5281/zenodo.22087532' },
+          { title: 'EM Cavitation in Biological Diodes (22062802)', url: 'https://doi.org/10.5281/zenodo.22062802' },
+          { title: 'Neural Biophotons as Landauer Exhaust (22135477)', url: 'https://doi.org/10.5281/zenodo.22135477' },
+          { title: 'General Anesthesia as a Dielectric Threshold (22100954)', url: 'https://doi.org/10.5281/zenodo.22100954' }
+        ],
+        parents: [
+          { id: 'axiomatic_observer', style: 'dashed' },
+          { id: 'vacuum_polarization', style: 'solid' },
+          { id: 'scale_unification', style: 'solid' }
+        ]
+      },
+
+      // LEVEL 8: HIGHER-ORDER TOPOLOGY, HOMOLOGY & RELATIVISTIC/COSMIC (4 NODES)
+      {
+        id: 'higher_order_topology',
+        level: 8, x: 235, y: 1114, w: 280, h: 62,
+        title: 'Higher Order Topology',
+        tag: 'Postnikov/Massey Filtration & Σ(2,3,5)',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['beyond'],
+        summary: 'Formalizes the 3-stage Postnikov/Massey helicity filtration (Order 1 Beltrami J×B=0 → Order 2 pairwise Lk=0 → Order 3 Milnor μ̄₁₂₃=1, Tr(A³)=3), Brieskorn Σ(2,3,5) Kirby–Rolfsen surgery (|2I| = 120), Q_Bohm > 0 coupling, and ruler cancellation.',
+        equation: '|2I| = 120 = \\alpha_0^{-1}(3),\\quad \\lambda(\\Sigma) = g(T_{3,2}) = \\bar{\\mu}_{123}^2 = 1,\\quad \\frac{U_{(3)}}{U_{(4)}} = \\frac{A_{\\mathrm{eff}}}{2\\pi}',
+        highlights: [
+          'brieskorn_homology_sphere_trefoil_borromean_surgery (det Λ_Borr = -1, artinBraidGen1 ≡ bioGen1, 0 axioms)',
+          'postnikov_massey_three_stage_helicity_filtration (Brunnian collapse on drop, 0 axioms)',
+          'higher_order_massey_bohm_and_dimensionless_ruler_selection'
+        ],
+        leanFiles: ['HigherOrderTopology.lean'],
+        papers: [{ title: 'Residual Helical EM: Three-Source Triad (22243762)', url: 'https://doi.org/10.5281/zenodo.22243762' }],
+        parents: [
+          { id: 'qft_subsumption', style: 'solid' },
+          { id: 'scale_unification', style: 'solid' },
+          { id: 'biological_diode', style: 'solid' },
+          { id: 'miller_turner_triad', style: 'dashed' }
+        ]
+      },
+      {
+        id: 'poincare_dodecahedron',
+        level: 8, x: 572, y: 1114, w: 280, h: 62,
+        title: 'Poincaré Dodecahedron Diode',
+        tag: '12-Port Vocal Band, Jet Diode & 563.5 nm Parity',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment', 'beyond', 'falsifiable'],
+        summary: 'Bridges Σ(2,3,5) (12 faces, [2I:2T]=5) to 12-port Helmholtz resonators: certifies 350–1500 Hz vocal band, Ingard–Holman synthetic-jet diode (>5× antipodal asymmetry breaking Rayleigh reciprocity), 19–20 ms knob-isolated ring-down, and <0.5% 563.5 nm Swan-band parity.',
+        equation: 'G_X < G_Y < G_Z,\\qquad \\tau_{\\mathrm{cav}}(Q\\!=\\!25) \\in (19, 20)\\,\\mathrm{ms}',
+        highlights: [
+          'poincare_dodecahedron_trefoil_borromean_unification (0 axioms)',
+          'dodecahedron_helmholtz_vocal_band_and_beltrami_jet_diode (0 axioms)',
+          'ingard_holman_antipodal_diode_and_homothetic_scaling (pocket bronze ↔ stone cathedral)'
+        ],
+        leanFiles: ['Biophysics/PoincareDodecahedron.lean'],
+        papers: [],
+        parents: [
+          { id: 'biological_diode', style: 'solid' },
+          { id: 'qft_subsumption', style: 'solid' }
+        ]
+      },
+      {
+        id: 'cosmological_residual',
+        level: 8, x: 908, y: 1114, w: 280, h: 62,
+        title: 'Cosmological Residual & Cosmic Trefoil',
+        tag: 'Σ(2,3,5) Λ_proj, t₀ = 13.82 Gyr, MOND a₀ & CMB',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment', 'beyond', 'falsifiable'],
+        summary: 'Pairs bare SPT-3G/DESI floor with Σ(2,3,5) (121/120)² projection (10¹²²Λℓ_P² ∈ 2.841–2.843, H₀: 67.28 vs 72.88), S₈ = 0.799, age t₀ ∈ (13.81, 13.83) Gyr, MOND a₀ = cH₀/6, Molien CMB ℓ < 12 cutoff, thawing DE, and cosmic birefringence β = 3/(4α⁻¹).',
+        equation: '10^{122}\\Lambda_{\\mathrm{proj}}\\ell_P^2 \\in (2.841, 2.843),\\quad a_0^{\\mathrm{late}} \\in (1.169, 1.171)\\!\\times\\!10^{-10}\\,\\mathrm{m/s^2}',
+        highlights: [
+          'bare_floor_vs_poincare_projected_lambda_and_s8_bounds (0 axioms)',
+          'cosmic_chronometers_age_and_galactic_mond_acceleration_bounds (q₀ = -19/36, z_acc ≈ 0.6325, 0 axioms)',
+          'poincare_molien_low_ell_cutoff_and_weyl_steiner_eos_ladder & cosmic_birefringence_exact'
+        ],
+        leanFiles: ['Cosmology/CosmologicalResidual.lean', 'Cosmology/CosmicTopology.lean'],
+        papers: [
+          { title: 'Geometric Resolution of Cosmological Anomalies via (3,2) Trefoil Relaxation (Oct 20, 2026)', url: 'https://zenodo.org/search?q=Truth%20Vector%20Cosmological%20Anomalies%20Trefoil%20Relaxation' }
+        ],
+        parents: [
+          { id: 'gr_subsumption', style: 'solid' },
+          { id: 'scale_unification', style: 'solid' },
+          { id: 'biological_diode', style: 'solid' }
+        ]
+      },
+      {
+        id: 'black_hole_unknot',
+        level: 8, x: 1245, y: 1114, w: 280, h: 62,
+        title: 'Horizonless Unknot Black Holes',
+        tag: 'Shadow 2e r_g, Golden ISCO, TOV & 13.20 μg Remnant',
+        axiomTier: 'Zero-Axiom Kernel [] + Mathlib ℝ',
+        lenses: ['experiment', 'beyond', 'falsifiable'],
+        summary: 'Formalizes trefoil-to-unknot melting (ρ_crit/ρ₀ = 27/8), u = 1/2 photon sphere (shadow 2e r_g ≈ 5.4366 r_g), u = 1 minimum-area throat (K = e²), golden-ratio ISCO (3+√5 r_g ≈ 5.236 r_g), 28.8% polar jet budget, M_TOV ∈ (2.16, 2.18) M_☉, and 13.20 μg remnant.',
+        equation: 'r_{\\mathrm{ISCO}} = (3+\\sqrt{5})r_g,\\quad M_{\\mathrm{TOV}} \\in (2.16, 2.18)\\,M_\\odot,\\quad M_{\\mathrm{rem}} \\approx 13.20\\,\\mu\\mathrm{g}',
+        highlights: [
+          'trefoil_deconfinement_and_unknot_throat_hierarchy (g: 1 → 0 No-Hair + Borromean core, 0 axioms)',
+          'golden_ratio_isco_and_beltrami_jet_efficiency_bounds (η_disk ≈ 5.48%, η_jet ≈ 28.85%, 0 axioms)',
+          'tov_maximum_mass_echo_delay_and_unknot_remnant_bounds (I_echo ∈ 8.331–8.332, 0 axioms)'
+        ],
+        leanFiles: ['Cosmology/BlackHoleUnknot.lean'],
+        papers: [],
+        parents: [
+          { id: 'gr_subsumption', style: 'solid' },
+          { id: 'scale_unification', style: 'solid' },
+          { id: 'biological_diode', style: 'solid' }
+        ]
+      },
+
+      // LEVEL 9: BENCHTOP & RINGDOWN SIGNATURES (2 NODES)
+      {
+        id: 'massey_rectifier',
+        level: 9, x: 490, y: 1236, w: 310, h: 62,
+        title: 'Massey Rectifier & Abiotic Arrow',
+        tag: 'T-Odd 3-Port Cavity • 0.79–0.80 fA @ 10 GHz',
+        axiomTier: 'No Custom Axioms (Mathlib ℝ/ℂ)',
+        lenses: ['beyond', 'falsifiable'],
+        summary: 'Proves T-odd 3-body Massey potentials break Kolmogorov reversibility and produce strictly positive Schnakenberg entropy rate S_dot > 0 on the uniform P = 1/3 baseline. Predicts a 0.79–0.80 fA zero-bias DC supercurrent in a 10 GHz superconducting Borromean trimer.',
+        equation: '\\dot{S}_{ij} > 0,\\qquad I_{\\mathrm{rect}}(10\\,\\mathrm{GHz},\\; \\Omega_\\Lambda^{(1)}=\\tfrac{37}{54}) \\in (0.79,\\; 0.80)\\,\\mathrm{fA}',
+        highlights: [
+          'massey_rectification_strictly_positive & schnakenberg_entropy_rate_pos (non-circular)',
+          'wheeler_feynman_wavefront_cancellation & horizon_trefoil_writhe_cancellation (w = 3)',
+          'borromean_10GHz_order1_femtoampere_bracket & sign flip under μ̄₁₂₃ ↦ -μ̄₁₂₃'
+        ],
+        leanFiles: ['Thermodynamics/MasseyRectifier.lean'],
+        papers: [
+          { title: 'Thermodynamics of Causal Flow in Biological Diodes (22087532)', url: 'https://doi.org/10.5281/zenodo.22087532' }
+        ],
+        parents: [
+          { id: 'higher_order_topology', style: 'dashed' },
+          { id: 'cosmological_residual', style: 'dashed' }
+        ]
+      },
+      {
+        id: 'unknot_echoes',
+        level: 9, x: 1090, y: 1236, w: 310, h: 62,
+        title: 'Unknot Cavity Echoes & Freeze-Out',
+        tag: 'All-Spin Horizonless, u=8 Freeze-Out & Berry Steps',
+        axiomTier: 'No Custom Axioms (Mathlib ℝ/ℂ)',
+        lenses: ['experiment', 'beyond', 'falsifiable'],
+        summary: 'Formalizes rotating horizonless PV geometry (Δ_PV = r² + a² > 0 for all spins), GW250114 sub-barrier throat modes (62–65 Hz, 125–130 Hz), super-TOV u_core = 8 optical freeze-out (>17 s at 30 M_☉, >40 s at 68.56 M_☉), unitary soft-wall reflection, and Berry polarization steps.',
+        equation: 'g_{t\\phi}^2 - g_{tt}g_{\\phi\\phi} = r^2 + a^2 > 0,\\quad \\Delta\\psi_{s=1} \\approx 52.8^\\circ,\\; \\Delta\\psi_{s=2} \\approx 105.5^\\circ',
+        highlights: [
+          'rotPV_determinant_horizonless (no Kerr horizon root at any spin a ∈ ℝ)',
+          'super_tov_exponential_freeze_out_at_u8 (explains clean LIGO heavy-merger ringdowns)',
+          'unknotReflectionPV_unitary & beltramiBounceRotationDeg_bracket (52.7–52.8° ngEHT, 105.4–105.5° GW)'
+        ],
+        leanFiles: ['Cosmology/UnknotEchoes.lean'],
+        papers: [],
+        parents: [{ id: 'black_hole_unknot', style: 'dashed' }]
+      }
+    ];
+
+    // Global hook so Ledger rows can jump straight to a node in the ODG
+    let focusOdgNodeExternal = null;
+
+    function initVerticalODG() {
+      const viewport = document.getElementById('odgViewport');
+      const world = document.getElementById('odgWorld');
+      const bandsLayer = document.getElementById('odgBandsLayer');
+      const edgesLayer = document.getElementById('odgEdgesLayer');
+      const nodesLayer = document.getElementById('odgNodesLayer');
+      const zoomReadout = document.getElementById('odgZoomReadout');
+      if (!viewport || !world || !nodesLayer) return;
+
+      const WORLD_W = 1480;
+      const WORLD_H = 1290;
+
+      // Build lookup map & child lists
+      const nodeMap = {};
+      const nodesByLevel = {};
+      ODG_NODES.forEach((n) => {
+        n.children = [];
+        nodeMap[n.id] = n;
+        if (!nodesByLevel[n.level]) nodesByLevel[n.level] = [];
+        nodesByLevel[n.level].push(n);
+      });
+      Object.values(nodesByLevel).forEach((arr) => arr.sort((a, b) => a.x - b.x));
+
+      ODG_NODES.forEach((n) => {
+        n.parents.forEach((p) => {
+          if (nodeMap[p.id]) nodeMap[p.id].children.push(n.id);
+        });
+      });
+
+      // Default selection: TVE Standard Model Paper (Level 2)
+      let selectedNodeId = 'tve_standard_model_paper';
+      let activeLens = 'none';
+
+      // Pan & Zoom state
+      let scale = 0.65;
+      let panX = 0;
+      let panY = 0;
+      let pointerDown = false;
+      let isDraggingCanvas = false;
+      let downClientX = 0, downClientY = 0;
+      let startPanX = 0, startPanY = 0;
+
+      function applyTransform() {
+        world.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+        if (zoomReadout) zoomReadout.textContent = `${Math.round(scale * 100)}%`;
+      }
+
+      function fitToViewport(focusTopLevels = false) {
+        const rect = viewport.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        if (focusTopLevels) {
+          // Frame width cleanly on desktop while keeping Levels 0–6 crisp & readable on initial load
+          const fitW = (rect.width - 28) / WORLD_W;
+          const fitAll = Math.min((rect.width - 28) / WORLD_W, (rect.height - 28) / WORLD_H);
+          scale = Math.max(fitAll, Math.min(0.86, fitW));
+          panX = (rect.width - WORLD_W * scale) / 2;
+          panY = 14;
+        } else {
+          scale = Math.min((rect.width - 28) / WORLD_W, (rect.height - 28) / WORLD_H);
+          panX = (rect.width - WORLD_W * scale) / 2;
+          panY = (rect.height - WORLD_H * scale) / 2;
+        }
+        applyTransform();
+      }
+
+      function centerOnNode(id) {
+        const n = nodeMap[id];
+        if (!n) return;
+        const rect = viewport.getBoundingClientRect();
+        scale = Math.max(scale, 0.76);
+        panX = rect.width / 2 - n.x * scale;
+        panY = rect.height / 2 - n.y * scale;
+        applyTransform();
+      }
+
+      // Render subtle horizontal Level Bands
+      bandsLayer.innerHTML = LEVEL_BANDS.map((b) => {
+        const isSoloSpecial = b.level === 0 || b.level === 2 || b.level === 5;
+        const fill = b.level === 2
+          ? 'rgba(232, 76, 255, 0.035)'
+          : (b.level === 0 ? 'rgba(229, 169, 60, 0.032)' : 'rgba(15, 23, 42, 0.28)');
+        const stroke = b.level === 2
+          ? 'rgba(232, 76, 255, 0.22)'
+          : (isSoloSpecial ? 'rgba(229, 169, 60, 0.18)' : 'rgba(51, 65, 85, 0.3)');
+        const labelCol = b.level === 2 ? '#f0abfc' : (b.level === 0 ? '#fcd34d' : '#64748b');
+        return `
+          <g>
+            <rect x="16" y="${b.y - b.h / 2}" width="${WORLD_W - 32}" height="${b.h}" rx="12"
+                  fill="${fill}" stroke="${stroke}" stroke-dasharray="${isSoloSpecial ? 'none' : '4 4'}" />
+            <text x="30" y="${b.y - b.h / 2 + 15}" fill="${labelCol}" font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="0.07em">${b.label}</text>
+          </g>
+        `;
+      }).join('');
+
+      // Create HTML Card Elements Once
+      nodesLayer.innerHTML = ODG_NODES.map((n) => `
+        <button type="button" class="dag-node" data-odg-id="${n.id}"
+                style="left:${n.x}px; top:${n.y}px; width:${n.w}px; min-height:${n.h}px;">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="dag-node-title font-sans font-semibold text-[12.5px] leading-tight text-slate-100 truncate">${n.title}</span>
+            <span class="text-[9.5px] font-mono text-slate-500 shrink-0">L${n.level}</span>
+          </div>
+          <div class="dag-node-tag font-mono text-[10px] text-slate-400 truncate mt-1">${n.tag}</div>
+        </button>
+      `).join('');
+
+      nodesLayer.querySelectorAll('.dag-node').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-odg-id');
+          activeLens = 'none';
+          syncLensButtons();
+          selectNode(id);
+        });
+      });
+
+      // Corridor-aware vertical & gutter path builder (guarantees zero text crossings)
+      function findCorridorX(levelIdx, targetX) {
+        const row = nodesByLevel[levelIdx] || [];
+        if (row.length === 0) return targetX;
+
+        // Check if targetX already misses all cards on row (with 14px padding)
+        let blocked = false;
+        for (const c of row) {
+          if (targetX > c.x - c.w / 2 - 14 && targetX < c.x + c.w / 2 + 14) {
+            blocked = true;
+            break;
+          }
+        }
+        if (!blocked) return targetX;
+
+        // Candidate open gaps on this level: left margin, between adjacent cards, right margin
+        const gaps = [];
+        const firstLeft = row[0].x - row[0].w / 2;
+        if (firstLeft > 28) gaps.push(Math.max(24, firstLeft / 2));
+
+        for (let i = 0; i < row.length - 1; i++) {
+          const rightEdge = row[i].x + row[i].w / 2;
+          const nextLeft = row[i + 1].x - row[i + 1].w / 2;
+          if (nextLeft - rightEdge >= 16) {
+            gaps.push((rightEdge + nextLeft) * 0.5);
+          }
+        }
+
+        const lastRight = row[row.length - 1].x + row[row.length - 1].w / 2;
+        if (WORLD_W - lastRight > 28) gaps.push(Math.min(WORLD_W - 24, (lastRight + WORLD_W) * 0.5));
+
+        let best = gaps[0] ?? 24;
+        let bestDist = Math.abs(best - targetX);
+        for (const gx of gaps) {
+          const d = Math.abs(gx - targetX);
+          if (d < bestDist) { bestDist = d; best = gx; }
+        }
+        return best;
+      }
+
+      function buildEdgePath(parent, child) {
+        // Case A: Same-row sequential import
+        if (parent.level === child.level) {
+          const row = nodesByLevel[parent.level] || [];
+          const idxP = row.findIndex((r) => r.id === parent.id);
+          const idxC = row.findIndex((r) => r.id === child.id);
+          if (Math.abs(idxC - idxP) === 1) {
+            // Directly adjacent horizontal bridge across the inter-card gap
+            const goRight = child.x > parent.x;
+            const x1 = goRight ? parent.x + parent.w / 2 : parent.x - parent.w / 2;
+            const x2 = goRight ? child.x - child.w / 2 : child.x + child.w / 2;
+            const y = parent.y;
+            const mx = (x1 + x2) * 0.5;
+            return `M ${x1} ${y} C ${mx} ${y - 8}, ${mx} ${y - 8}, ${x2} ${y}`;
+          }
+          // Non-adjacent same-row import: compact arc in the clean under-row gutter
+          const x1 = parent.x;
+          const y1 = parent.y + parent.h / 2;
+          const x2 = child.x;
+          const y2 = child.y + child.h / 2;
+          const dip = 20 + Math.min(14, Math.abs(idxC - idxP) * 4);
+          return `M ${x1} ${y1} C ${x1} ${y1 + dip}, ${x2} ${y2 + dip}, ${x2} ${y2}`;
+        }
+
+        // Case B: Adjacent downward levels (pure inter-row gutter S-curve)
+        const x1 = parent.x;
+        const y1 = parent.y + parent.h / 2;
+        const x2 = child.x;
+        const y2 = child.y - child.h / 2;
+
+        if (child.level === parent.level + 1) {
+          const midY = (y1 + y2) * 0.5;
+          return `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+        }
+
+        // Case C: Multi-level downward edge — thread cleanly through open inter-card corridors
+        const pts = [{ x: x1, y: y1 }];
+        const span = child.level - parent.level;
+        for (let lv = parent.level + 1; lv < child.level; lv++) {
+          const t = (lv - parent.level) / span;
+          const idealX = x1 + (x2 - x1) * t;
+          const safeX = findCorridorX(lv, idealX);
+          const band = LEVEL_BANDS[lv];
+          pts.push({ x: safeX, y: band.y });
+        }
+        pts.push({ x: x2, y: y2 });
+
+        let d = `M ${pts[0].x} ${pts[0].y}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i];
+          const b = pts[i + 1];
+          const my = (a.y + b.y) * 0.5;
+          d += ` C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y}`;
+        }
+        return d;
+      }
+
+      function getAncestors(id, acc = new Set()) {
+        const node = nodeMap[id];
+        if (!node) return acc;
+        node.parents.forEach((p) => {
+          if (!acc.has(p.id)) {
+            acc.add(p.id);
+            getAncestors(p.id, acc);
+          }
+        });
+        return acc;
+      }
+
+      function getDescendants(id, acc = new Set()) {
+        const node = nodeMap[id];
+        if (!node) return acc;
+        node.children.forEach((cid) => {
+          if (!acc.has(cid)) {
+            acc.add(cid);
+            getDescendants(cid, acc);
+          }
+        });
+        return acc;
+      }
+
+      function updateVisualState() {
+        const ancestors = getAncestors(selectedNodeId);
+        const descendants = getDescendants(selectedNodeId);
+
+        // Update HTML node classes
+        nodesLayer.querySelectorAll('.dag-node').forEach((el) => {
+          const id = el.getAttribute('data-odg-id');
+          const n = nodeMap[id];
+          el.classList.remove('is-selected', 'is-upstream', 'is-downstream', 'is-lens-match', 'is-dimmed');
+
+          if (activeLens !== 'none') {
+            if (id === selectedNodeId) {
+              el.classList.add('is-selected');
+            } else if (n.lenses && n.lenses.includes(activeLens)) {
+              el.classList.add('is-lens-match');
+            } else {
+              el.classList.add('is-dimmed');
+            }
+          } else {
+            if (id === selectedNodeId) {
+              el.classList.add('is-selected');
+            } else if (ancestors.has(id)) {
+              el.classList.add('is-upstream');
+            } else if (descendants.has(id)) {
+              el.classList.add('is-downstream');
+            } else {
+              el.classList.add('is-dimmed');
+            }
+          }
+        });
+
+        // Render SVG Edges
+        let edgesSvg = '';
+        ODG_NODES.forEach((child) => {
+          child.parents.forEach((pRef) => {
+            const parent = nodeMap[pRef.id];
+            if (!parent) return;
+            const pathD = buildEdgePath(parent, child);
+            const isDashed = pRef.style === 'dashed';
+
+            const isDirectUp = child.id === selectedNodeId;
+            const isDirectDown = parent.id === selectedNodeId;
+            const isAncChain = ancestors.has(child.id) && ancestors.has(parent.id);
+            const isDescChain = descendants.has(parent.id) && descendants.has(child.id);
+
+            let stroke = '#475569';
+            let opacity = 0.2;
+            let width = 1.25;
+            let extraClass = '';
+            let dashAttr = isDashed ? 'stroke-dasharray="5 5"' : '';
+
+            if (activeLens !== 'none') {
+              const bothMatch =
+                (parent.lenses.includes(activeLens) || parent.id === selectedNodeId) &&
+                (child.lenses.includes(activeLens) || child.id === selectedNodeId);
+              if (bothMatch) {
+                stroke = '#e84cff';
+                opacity = 0.78;
+                width = 2.1;
+              } else {
+                opacity = 0.1;
+              }
+            } else if (isDirectUp || isAncChain) {
+              stroke = isDirectUp ? '#ff7ae5' : '#e5a93c';
+              opacity = isDirectUp ? 0.96 : 0.85;
+              width = isDirectUp ? 2.6 : 2.1;
+              if (!isDashed && isDirectUp) extraClass = 'odg-edge-animated';
+            } else if (isDirectDown || isDescChain) {
+              stroke = isDirectDown ? '#e84cff' : '#38bdf8';
+              opacity = isDirectDown ? 0.94 : 0.82;
+              width = isDirectDown ? 2.5 : 2.0;
+              if (!isDashed && isDirectDown) extraClass = 'odg-edge-animated';
+            }
+
+            edgesSvg += `<path class="odg-edge ${extraClass}" d="${pathD}" stroke="${stroke}" stroke-width="${width}" stroke-opacity="${opacity}" ${extraClass ? '' : dashAttr} />`;
+          });
+        });
+        edgesLayer.innerHTML = edgesSvg;
+      }
+
+      function selectNode(id) {
+        const n = nodeMap[id];
+        if (!n) return;
+        selectedNodeId = id;
+        updateVisualState();
+
+        // Populate Sticky Node Inspector
+        document.getElementById('inspLevelBadge').textContent = `LEVEL ${n.level} • ${
+          n.level === 0 ? 'ONTOLOGICAL ROOT' :
+          n.level === 1 ? 'UPSTREAM PRECURSOR' :
+          n.level === 2 ? 'CORE SYNTHESIS' :
+          n.level === 3 ? 'ORDER-0 SPINE' :
+          n.level === 4 ? 'SUBSUMPTION & FLAVOR' :
+          n.level === 5 ? 'ORDER-1 HUB' : 'DOWNSTREAM MODULE'
+        }`;
+        document.getElementById('inspAxiomBadge').textContent = n.axiomTier;
+        document.getElementById('inspTitle').textContent = n.title;
+        document.getElementById('inspHeadline').textContent = n.tag;
+        document.getElementById('inspSummary').textContent = n.summary;
+        renderMathString(n.equation, document.getElementById('inspEquation'), false);
+
+        document.getElementById('inspHighlights').innerHTML = n.highlights.map((h) =>
+          `<li class="leading-relaxed">${h}</li>`
+        ).join('');
+
+        // Lean 4 Links
+        const leanBox = document.getElementById('inspLeanLinks');
+        if (!n.leanFiles || n.leanFiles.length === 0) {
+          leanBox.innerHTML = `<span class="text-xs font-mono text-slate-500">Theoretical Preprint Node (feeds downstream .lean spine)</span>`;
+        } else {
+          leanBox.innerHTML = n.leanFiles.map((f) => `
+            <a href="https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/${f}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-sky-950/55 border border-sky-500/35 font-mono text-[11px] text-sky-300 hover:border-sky-300 transition-colors">
+              <span>TVE/${f}</span>
+              <span>↗</span>
+            </a>
+          `).join('');
+        }
+
+        // Zenodo Links
+        const paperWrap = document.getElementById('inspPaperWrap');
+        const paperBox = document.getElementById('inspPaperLinks');
+        if (!n.papers || n.papers.length === 0) {
+          paperWrap.classList.add('hidden');
+        } else {
+          paperWrap.classList.remove('hidden');
+          paperBox.innerHTML = n.papers.map((p) => `
+            <a href="${p.url}" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-obsidian-950 border border-slate-800 text-xs text-slate-200 hover:border-amber-400/60 hover:text-amber-200 transition-colors">
+              <span class="truncate">${p.title}</span>
+              <span class="text-amber-400 font-mono shrink-0">DOI ↗</span>
+            </a>
+          `).join('');
+        }
+
+        // Parent & Child Navigation Chips
+        const pBox = document.getElementById('inspParents');
+        if (n.parents.length === 0) {
+          pBox.innerHTML = `<span class="text-slate-500 font-mono text-[11px]">Level 0 Root</span>`;
+        } else {
+          pBox.innerHTML = n.parents.map((pr) =>
+            `<button type="button" data-jump-node="${pr.id}" class="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/35 text-amber-200 font-mono text-[10px] hover:border-amber-300 text-left">${nodeMap[pr.id]?.title || pr.id}</button>`
+          ).join('');
+        }
+
+        const cBox = document.getElementById('inspChildren');
+        if (n.children.length === 0) {
+          cBox.innerHTML = `<span class="text-slate-500 font-mono text-[11px]">Terminal Observable</span>`;
+        } else {
+          cBox.innerHTML = n.children.map((cid) =>
+            `<button type="button" data-jump-node="${cid}" class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/35 text-sky-200 font-mono text-[10px] hover:border-sky-300 text-left">${nodeMap[cid]?.title || cid}</button>`
+          ).join('');
+        }
+
+        document.querySelectorAll('[data-jump-node]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const targetId = b.getAttribute('data-jump-node');
+            activeLens = 'none';
+            syncLensButtons();
+            selectNode(targetId);
+          });
+        });
+      }
+
+      function syncLensButtons() {
+        document.querySelectorAll('.odg-lens-btn').forEach((b) => {
+          const isAct = b.getAttribute('data-lens') === activeLens;
+          b.classList.toggle('lens-btn-active', isAct);
+        });
+      }
+
+      document.querySelectorAll('.odg-lens-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeLens = btn.getAttribute('data-lens');
+          syncLensButtons();
+          updateVisualState();
+        });
+      });
+
+      // Safe Pan/Zoom (delays pointer capture until >4px drag so clicks on nodes NEVER get swallowed)
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        pointerDown = true;
+        isDraggingCanvas = false;
+        downClientX = e.clientX;
+        downClientY = e.clientY;
+        startPanX = panX;
+        startPanY = panY;
+      });
+
+      viewport.addEventListener('pointermove', (e) => {
+        if (!pointerDown) return;
+        const dx = e.clientX - downClientX;
+        const dy = e.clientY - downClientY;
+        if (!isDraggingCanvas && Math.hypot(dx, dy) > 4) {
+          isDraggingCanvas = true;
+          try { viewport.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (isDraggingCanvas) {
+          panX = startPanX + dx;
+          panY = startPanY + dy;
+          applyTransform();
+        }
+      });
+
+      const endPan = (e) => {
+        if (isDraggingCanvas) {
+          try { viewport.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        pointerDown = false;
+        isDraggingCanvas = false;
+      };
+      viewport.addEventListener('pointerup', endPan);
+      viewport.addEventListener('pointercancel', endPan);
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const rect = viewport.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const wx = (mx - panX) / scale;
+        const wy = (my - panY) / scale;
+        const factor = e.deltaY < 0 ? 1.1 : 0.91;
+        scale = Math.max(0.42, Math.min(1.65, scale * factor));
+        panX = mx - wx * scale;
+        panY = my - wy * scale;
+        applyTransform();
+      }, { passive: false });
+
+      document.getElementById('odgZoomIn').addEventListener('click', () => {
+        const rect = viewport.getBoundingClientRect();
+        const cx = rect.width / 2, cy = rect.height / 2;
+        const wx = (cx - panX) / scale, wy = (cy - panY) / scale;
+        scale = Math.min(1.65, scale * 1.16);
+        panX = cx - wx * scale;
+        panY = cy - wy * scale;
+        applyTransform();
+      });
+      document.getElementById('odgZoomOut').addEventListener('click', () => {
+        const rect = viewport.getBoundingClientRect();
+        const cx = rect.width / 2, cy = rect.height / 2;
+        const wx = (cx - panX) / scale, wy = (cy - panY) / scale;
+        scale = Math.max(0.42, scale / 1.16);
+        panX = cx - wx * scale;
+        panY = cy - wy * scale;
+        applyTransform();
+      });
+      document.getElementById('odgFitScreen').addEventListener('click', () => fitToViewport(false));
+      document.getElementById('odgFocusSelected').addEventListener('click', () => centerOnNode(selectedNodeId));
+      document.getElementById('resetToTvePaperBtn').addEventListener('click', () => {
+        activeLens = 'none';
+        syncLensButtons();
+        selectNode('tve_standard_model_paper');
+        fitToViewport(true);
+      });
+
+      focusOdgNodeExternal = (nodeId) => {
+        activeLens = 'none';
+        syncLensButtons();
+        selectNode(nodeId);
+        centerOnNode(nodeId);
+        document.getElementById('ontological-dag').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      window.addEventListener('resize', () => fitToViewport(true));
+      fitToViewport(true);
+      selectNode('tve_standard_model_paper');
+    }
+
+    // ---------------------------------------------------------------------------
+    // 3. AUDITED EMPIRICAL MATCHES, CONCEPTUAL RESOLUTIONS & PREDICTIONS LEDGER
+    // ---------------------------------------------------------------------------
+    const EXPERIMENTAL_MATCHES = [
+      // Particles & Flavor
+      { domain: 'Particles & Flavor', name: 'Order-1 Inverse Fine-Structure α₁⁻¹', formula: 'A_0 - \\frac{1}{24A_0} \\in (137.0359995,\\; 137.0359999)', exp: 'CODATA: 137.035999177', file: 'VacuumPolarization.lean', nodeId: 'vacuum_polarization' },
+      { domain: 'Particles & Flavor', name: 'Schwinger Magnetic Anomaly a_{e,1}', formula: '\\frac{1}{2\\pi A_1} \\in (1.161409,\\; 1.161410)\\!\\times\\!10^{-3}', exp: 'QED 1-loop: 1.161410×10⁻³', file: 'VacuumPolarization.lean', nodeId: 'vacuum_polarization' },
+      { domain: 'Particles & Flavor', name: 'Muon & Tau Lepton Masses', formula: 'm_\\mu = \\frac{3}{2}(1+\\alpha)\\alpha^{-1}m_e,\\; m_\\tau = 8\\pi(1+\\alpha)\\alpha^{-1}m_e', exp: '206.768 m_e & 3477.2 m_e', file: 'Spectrum.lean', nodeId: 'particle_spectrum' },
+      { domain: 'Particles & Flavor', name: 'Order-1 Charged Pion Ratio m_{π⁺}/m_e', formula: '2 A_1 \\frac{K_e}{K_\\pi(4)} \\in (273.121,\\; 273.122)', exp: 'PDG: 273.132', file: 'VacuumPolarization.lean', nodeId: 'vacuum_polarization' },
+      { domain: 'Particles & Flavor', name: 'Order-1 Proton-to-Electron Ratio m_p/m_e', formula: '\\frac{94}{7} A_1 \\frac{K_e}{K_p(3)} \\in (1835.938,\\; 1835.939)', exp: 'CODATA: 1836.15267', file: 'VacuumPolarization.lean', nodeId: 'vacuum_polarization' },
+      { domain: 'Particles & Flavor', name: 'Proton Confinement Charge Radius', formula: 'a_{\\mathrm{eq}} = \\sqrt{\\xi/\\sigma} \\approx 1.05\\,\\mathrm{fm}', exp: 'Hadronic scale ~0.84–1.05 fm', file: 'Forces.lean', nodeId: 'unified_forces' },
+      { domain: 'Particles & Flavor', name: 'Electroweak VEV & Weinberg W/Z', formula: 'v/m_e \\in (481762, 481763),\\; 11(1+\\alpha)m_W = 10(1-3\\alpha)m_Z', exp: 'v ≈ 246.22 GeV (481840 m_e)', file: 'Forces.lean', nodeId: 'unified_forces' },
+      { domain: 'Particles & Flavor', name: 'CKM Quark Matrix |V_us|, |V_cb|, |V_ub|', formula: '|V_{us}| \\in (0.2250, 0.2251),\\; |V_{cb}| \\in (0.0413, 0.0414),\\; |V_{ub}| \\in (0.00362, 0.00364)', exp: 'PDG: 0.2250, 0.0415, 0.00369', file: 'StandardModel/FlavorMixing.lean', nodeId: 'flavor_mixing' },
+      { domain: 'Particles & Flavor', name: 'CKM Jarlskog CP Invariant J_CKM', formula: 'J_{\\mathrm{CKM}}(\\cos\\phi=1/3) \\in (3.08,\\; 3.12)\\!\\times\\!10^{-5}', exp: 'PDG: 3.08×10⁻⁵', file: 'StandardModel/FlavorMixing.lean', nodeId: 'flavor_mixing' },
+      { domain: 'Particles & Flavor', name: 'PMNS Neutrino Angles sin²θ₁₃, sin²θ₁₂', formula: '\\sin^2\\theta_{13} \\in (0.02251, 0.02252),\\; \\sin^2\\theta_{12} \\in (0.3108, 0.3109)', exp: 'NuFIT 0.02203 • JUNO 0.3092', file: 'StandardModel/FlavorMixing.lean', nodeId: 'flavor_mixing' },
+
+      // Gravity & Cosmology
+      { domain: 'Gravity & Cosmology', name: 'Cavendish Gravitational Constant G^(1)', formula: '\\alpha_G^{(1)} \\frac{\\hbar c}{m_e^2} \\in (6.677,\\; 6.678)\\!\\times\\!10^{-11}\\,\\mathrm{m^3 kg^{-1} s^{-2}}', exp: 'CODATA: 6.67430×10⁻¹¹ (+0.045%)', file: 'ScaleUnification.lean', nodeId: 'scale_unification' },
+      { domain: 'Gravity & Cosmology', name: 'Cosmic Dark Energy & Matter Fractions', formula: '\\Omega_\\Lambda^{(1)} = \\frac{37}{54} \\approx 0.68519,\\quad \\Omega_m^{(1)} = \\frac{17}{54} \\approx 0.31481', exp: 'Planck 2018: 0.6847 ± 0.0073', file: 'ScaleUnification.lean', nodeId: 'scale_unification' },
+      { domain: 'Gravity & Cosmology', name: 'Early vs. Late Hubble Constant Split', formula: 'H_0^{\\mathrm{early}} \\in (66.71, 67.29),\\; H_0^{\\mathrm{late}} \\in (72.27, 72.90)\\,\\mathrm{km/s/Mpc}', exp: 'Planck 67.4 vs. SH0ES 73.0 (13/12)', file: 'Cosmology/CosmologicalResidual.lean', nodeId: 'cosmological_residual' },
+      { domain: 'Gravity & Cosmology', name: 'Planck Cosmological Constant 10¹²²Λℓ_P²', formula: '\\Lambda_{\\mathrm{bare}}\\ell_P^2 \\in (2.79, 2.80),\\; \\Lambda_{\\mathrm{proj}}\\ell_P^2 \\in (2.841, 2.843)\\!\\times\\!10^{-122}', exp: 'Planck: 2.845 ± 0.049 × 10⁻¹²²', file: 'Cosmology/CosmologicalResidual.lean', nodeId: 'cosmological_residual' },
+      { domain: 'Gravity & Cosmology', name: 'Age of Universe t₀ & Transition z_acc', formula: 't_0^{\\mathrm{proj}} \\in (13.81, 13.83)\\,\\mathrm{Gyr},\\quad z_{\\mathrm{acc}} \\in (0.632, 0.633)', exp: 'Planck: 13.797 ± 0.023 Gyr', file: 'Cosmology/CosmologicalResidual.lean', nodeId: 'cosmological_residual' },
+      { domain: 'Gravity & Cosmology', name: 'Galactic MOND Acceleration Floor a₀', formula: 'a_0 = cH_0/6 \\in (1.169,\\; 1.171)\\!\\times\\!10^{-10}\\,\\mathrm{m/s^2}', exp: 'SPARC Rotation Curves: 1.15–1.20', file: 'Cosmology/CosmologicalResidual.lean', nodeId: 'cosmological_residual' },
+      { domain: 'Gravity & Cosmology', name: 'S₈ Web Clumpiness & Neutron-Star TOV Limit', formula: 'S_8^{\\mathrm{web}} \\in (0.799, 0.800),\\quad M_{\\mathrm{TOV}} \\in (2.16, 2.18)\\,M_\\odot', exp: 'DES/KiDS ~0.78–0.80 • PSR ~2.14–2.18 M_☉', file: 'Cosmology/BlackHoleUnknot.lean', nodeId: 'black_hole_unknot' },
+
+      // Condensed Matter & Superconductivity
+      { domain: 'Condensed Matter & SC', name: 'BCC α-Iron Curie Temperature T_C^(1)', formula: 'T_C^{(1)}(\\alpha\\text{-Fe}) \\in (1042.9,\\; 1043.1)\\,\\mathrm{K}', exp: 'NIST/JANAF C_p peak: 1043.2 K', file: 'CondensedMatter/IronFerromagnetism.lean', nodeId: 'iron_ferromagnetism' },
+      { domain: 'Condensed Matter & SC', name: 'FCC β-Cobalt Curie Temperature T_C^(1)', formula: 'T_C^{(1)}(\\beta\\text{-Co}) \\in (1394.3,\\; 1394.4)\\,\\mathrm{K}', exp: 'Handbook: 1394.15 K (1388–1395 K)', file: 'CondensedMatter/CobaltFerromagnetism.lean', nodeId: 'cobalt_ferromagnetism' },
+      { domain: 'Condensed Matter & SC', name: 'FCC Nickel Curie Temperature T_C^(1)', formula: 'T_C^{(1)}(\\mathrm{Ni}) \\in (625.5,\\; 625.6)\\,\\mathrm{K}\\; [\\text{SO: } 630.4\\text{–}630.6\\,\\mathrm{K}]', exp: 'Zero-field C_p 627.4 K • Handbook 631 K', file: 'CondensedMatter/NickelFerromagnetism.lean', nodeId: 'nickel_ferromagnetism' },
+      { domain: 'Condensed Matter & SC', name: 'HCP Gadolinium Curie Temperature T_C^(1)', formula: 'T_C^{(1)}(\\mathrm{Gd}) \\in (294.1,\\; 294.2)\\,\\mathrm{K}', exp: 'Room-temp Gd: 292.7–293.2 K', file: 'CondensedMatter/GadoliniumFerromagnetism.lean', nodeId: 'gadolinium_ferromagnetism' },
+      { domain: 'Condensed Matter & SC', name: 'CuO₂ Superexchange & Cuprate L=1,2,3 T_c', formula: 'J_{\\mathrm{CuO_2}} \\in (135.9, 136.0)\\,\\mathrm{meV};\\; T_c: 94.5,\\; 124.5,\\; 134.5\\,\\mathrm{K}', exp: 'Hg-1201 (95 K), 1212 (127 K), 1223 (135 K)', file: 'Superconductivity/UnconventionalDomes.lean', nodeId: 'unconventional_sc' },
+      { domain: 'Condensed Matter & SC', name: 'Pnictide (Sm-1111) & Nickelate (La₃Ni₂O₇)', formula: 'T_c^{\\mathrm{pnic}}(2) \\in (55.3, 55.4)\\,\\mathrm{K},\\quad T_c^{\\mathrm{Ni_2O_7}} \\in (83.0, 83.1)\\,\\mathrm{K}', exp: 'Sm-1111: 55–56 K • La₃Ni₂O₇: 80–83 K', file: 'Superconductivity/UnconventionalDomes.lean', nodeId: 'unconventional_sc' },
+      { domain: 'Condensed Matter & SC', name: 'BCS Gap Ratio & Allen–Dynes 1/C_KMM', formula: '2\\Delta_0/k_BT_c \\in (3.527, 3.528),\\quad C_{\\mathrm{KMM}}^{-1} \\in (1.1986, 1.1987)', exp: 'BCS 3.528 • Allen–Dynes 1.20', file: 'Superconductivity/PhaseDiagramSweep.lean', nodeId: 'vibronic_sweep_sc' },
+      { domain: 'Condensed Matter & SC', name: 'Pb, Nb, Nb₃Sn, MgB₂, MATBG, Cs₃C₆₀, H₃S, LaH₁₀', formula: '7.22,\\; 8.86,\\; 17.75,\\; 37.5,\\; 1.68,\\; 38.85,\\; 202.5,\\; 248\\,\\mathrm{K}', exp: '7.2, 9.2, 18.0, 39.2, 1.7, 38, 203, 250 K', file: 'Superconductivity/PhaseDiagramSweep.lean', nodeId: 'vibronic_sweep_sc' },
+
+      // Biophysics
+      { domain: 'Biophysics', name: 'Microtubule Inner Lumen Diameter 2r_lumen', formula: '2 A_{\\mathrm{eff}}^2 \\bar{\\lambda}_e \\in (14.53,\\; 14.55)\\,\\mathrm{nm}', exp: 'Cryo-EM tubulin lumen: 14.5–15.0 nm', file: 'Biophysics/BiologicalDiode.lean', nodeId: 'biological_diode' },
+      { domain: 'Biophysics', name: '35-Dimer Landauer Biophoton & Swan Parity', formula: '\\lambda_\\gamma \\in (561,\\; 563)\\,\\mathrm{nm}\\quad (<0.5\\%\\text{ vs. } 563.5\\,\\mathrm{nm\\;C_2})', exp: 'Visible neural biophoton yellow-green band', file: 'Biophysics/PoincareDodecahedron.lean', nodeId: 'poincare_dodecahedron' },
+      { domain: 'Biophysics', name: 'Clinical Anesthetic Erlang-P₄ Collapse', formula: 'M \\in (13.03, 13.05)\\times \\implies P_4: 98.9\\% \\to <0.80\\%\\; (>124\\times)', exp: 'Loss of consciousness sparing single-edge P₁ > 53%', file: 'Biophysics/BiologicalDiode.lean', nodeId: 'biological_diode' }
+    ];
+
+    const BEYOND_CANONICAL_CARDS = [
+      {
+        title: 'Algebraic 3-Generation Lepton Closure',
+        tag: 'TVE/Spectrum.lean • Zero-Axiom Kernel []',
+        nodeId: 'particle_spectrum',
+        file: 'Spectrum.lean',
+        equation: '\\mathcal{P}_{\\mathrm{Steiner}}(x) = 4x^3 + x^2 + x \\implies \\mathcal{P}^{(n+4)}(0) \\equiv 0',
+        body: 'Standard physics treats three fermion generations as an unexplained multiplicity. In TVE, charged leptons occupy radial Lundquist walls of the (1,1) unknot governed by the cubic 3D Steiner mode polynomial; formal differentiation vanishes identically at wall n ≥ 4 with zero hardcoded cutoffs.'
+      },
+      {
+        title: 'Spin-1/2 Double-Cover Origin of CP Violation',
+        tag: 'TVE/StandardModel/FlavorMixing.lean',
+        nodeId: 'flavor_mixing',
+        file: 'StandardModel/FlavorMixing.lean',
+        equation: '\\cos\\phi = 1 - \\frac{1}{2c^2} \\implies \\cos\\phi_{\\mathrm{boson}}(60^\\circ) = -1,\\; \\cos\\phi_{\\mathrm{fermion}}(30^\\circ) = \\frac{1}{3}',
+        body: 'Proves on ℂ³ that Yang–Baxter braid unitarity U₁U₂U₁ = U₂U₁U₂ forbids CP violation for classical 60° vector overlaps (sin φ = 0), whereas spin-1/2 double-cover half-angles (30°, c = √3/2) algebraically lock sin²φ = 8/9 (δ_CKM ≈ 70.53°).'
+      },
+      {
+        title: 'Exact G-Cancellation & Pure-π 10⁻¹²² Cosmological Constant',
+        tag: 'TVE/ScaleUnification.lean • Zero-Axiom Kernel []',
+        nodeId: 'scale_unification',
+        file: 'ScaleUnification.lean',
+        equation: '\\Lambda\\ell_P^2 = \\frac{37}{18}\\!\\left(\\frac{8}{I}\\right)^2 A_{\\mathrm{eff}}^6 \\left(\\alpha_G^{(1)}\\right)^3 \\in (2.79,\\; 2.80)\\!\\times\\!10^{-122}',
+        body: 'Dividing Master Action curvature density ρ_K by Friedmann critical density cancels c⁴, π, and G identically, fixing Ω_Λ = 37/54 on the (3,2) cosmic trefoil and deriving both Cavendish G and the 10⁻¹²² Planck cosmological constant from π without fine-tuning.'
+      },
+      {
+        title: 'LIGO Ringdown Silence via Super-TOV Optical Freeze-Out',
+        tag: 'TVE/Cosmology/UnknotEchoes.lean',
+        nodeId: 'unknot_echoes',
+        file: 'Cosmology/UnknotEchoes.lean',
+        equation: 'u_{\\mathrm{core}} = 8 \\implies I_{\\mathrm{echo}} > 120{,}000 \\implies \\Delta t_{\\mathrm{echo}}(68.56\\,M_\\odot) > 40\\,\\mathrm{s}',
+        body: 'Replaces singular Kerr horizons with globally horizonless rotating exponential-PV throats (Δ_PV = r² + a² > 0 for all spins) and proves why heavy LIGO mergers show clean ringdowns: modest super-TOV compression freezes internal echoes out to tens of seconds rather than ~54 ms Planck walls.'
+      },
+      {
+        title: 'Resolution of the Rhodes–Wohlfarth Paradox in Nickel',
+        tag: 'TVE/CondensedMatter/NickelFerromagnetism.lean',
+        nodeId: 'nickel_ferromagnetism',
+        file: 'CondensedMatter/NickelFerromagnetism.lean',
+        equation: '0 < S_0 < \\frac{1}{2} \\implies S_0(S_0+1) < \\frac{3}{4}',
+        body: 'Explains why plugging itinerant T = 0 saturation moments (S₀ ≈ 0.308 in FCC Ni) into localized Heisenberg formulas severely underpredicts T_C, whereas quantized S = 1/2 unknot hole fluctuations at T_C restore the exact 3/4 Curie–Weiss weight and 625.5–630.6 K transition.'
+      },
+      {
+        title: 'Analytical Elimination of Tolmachev μ* & Empirical Knobs',
+        tag: 'TVE/Superconductivity/VibronicAndIslands.lean',
+        nodeId: 'vibronic_sweep_sc',
+        file: 'Superconductivity/VibronicAndIslands.lean',
+        equation: '\\mu^*(A) = \\frac{1}{2 + \\tfrac{1}{2}\\ln(A_{\\mathrm{mass}}\\mu_{pe})},\\qquad C_{\\mathrm{KMM}} = \\frac{4e^{\\gamma-1}}{\\pi}',
+        body: 'Cancels shell Coulomb energy U_n identically inside U_n/(ħω_vib) to fix μ* purely from nuclear mass and (m_p/m_e)^(1), while deriving Allen & Dynes’ empirical 1/1.20 Eliashberg prefactor analytically as π/(4e^{γ−1}) ∈ (1.1986, 1.1987).'
+      },
+      {
+        title: 'Postnikov / Massey Helicity Filtration & Σ(2,3,5) Unification',
+        tag: 'TVE/HigherOrderTopology.lean • Zero-Axiom Kernel []',
+        nodeId: 'higher_order_topology',
+        file: 'HigherOrderTopology.lean',
+        equation: '\\mathrm{Order\\;1:}\\; \\mathbf{J}\\times\\mathbf{B}=0 \\;\\to\\; \\mathrm{Order\\;2:}\\; \\mathrm{Lk}_{ij}=0 \\;\\to\\; \\mathrm{Order\\;3:}\\; \\bar{\\mu}_{123}=1',
+        body: 'Proves that photon-dark Borromean links with zero pairwise linking carry a strictly positive 3-body Massey energy floor that couples through 8mλ_PV Q_Bohm = ħ²E_mag to generate Q_Bohm > 0, unified with the Poincaré homology sphere Σ(2,3,5) via (-1,-1,-1) Dehn surgery.'
+      },
+      {
+        title: 'Non-Circular Abiotic Arrow of Time on Uniform Phase Space',
+        tag: 'TVE/Thermodynamics/MasseyRectifier.lean',
+        nodeId: 'massey_rectifier',
+        file: 'Thermodynamics/MasseyRectifier.lean',
+        equation: 'J_{ij}\\big|_{P=1/3} = \\frac{2}{3}A_{ij} \\neq 0,\\qquad \\dot{S}_{ij} = J_{ij}\\mathcal{F}_{ij} > 0',
+        body: 'Proves that while 2-body mutual inductance is T-even (obeying Onsager reciprocity), the 3-body Massey Chern–Simons vertex is intrinsically T-odd; contracting with cosmic trefoil ZPF chirality breaks Kolmogorov reversibility and yields strictly positive Schnakenberg entropy production without circular Past-Hypothesis assumptions.'
+      },
+      {
+        title: 'Quantized Periodic Table of Cosmoses (q = 2 Selection)',
+        tag: 'TVE/Biophysics/BiologicalDiode.lean',
+        nodeId: 'biological_diode',
+        file: 'Biophysics/BiologicalDiode.lean',
+        equation: '\\forall q \\ge 3,\\; \\Omega_\\Lambda(p, q) = \\frac{1}{12}\\!\\left(2q^2 + \\frac{q^2}{2p^2}\\right) > 1 \\implies \\Omega_m < 0',
+        body: 'Proves universally across all coprime (p, q) cosmic torus knots that q ≥ 3 forces vacuum overclosure (Ω_m < 0), uniquely selecting the 2-strand T_{2n+3, 2} family with T_{3,2} (Ω_Λ = 37/54) as the minimal knotted matter-bearing universe.'
+      },
+      {
+        title: 'Linked Flux-Tube Topology of Bell–CHSH Non-Factorizability',
+        tag: 'TVE/QuantumSubsumption.lean • Zero-Axiom Kernel []',
+        nodeId: 'quantum_subsumption',
+        file: 'QuantumSubsumption.lean',
+        equation: '\\det(\\Psi_{\\mathrm{sep}}) = 0 \\implies S^2 = 2 \\le 4,\\qquad \\det(\\Psi^-) = 1 \\implies S^2 = 8 > 4',
+        body: 'Evaluates the identical 2-spinor Pauli tensor functional in constructive PosRat arithmetic on unlinked product tubes vs. a global-helicity-neutral linked singlet tube continuing beneath the ZPF sheet cutoff, recovering Tsirelson’s 2√2 bound from classical-stochastic topology.'
+      }
+    ];
+
+    const FALSIFIABLE_PREDICTIONS = [
+      {
+        title: 'Benchtop 10 GHz Superconducting Borromean Trimer DC Current',
+        badge: 'Cryogenic Circuit Falsifier',
+        nodeId: 'massey_rectifier',
+        file: 'Thermodynamics/MasseyRectifier.lean',
+        equation: 'I_{\\mathrm{rect}} = e f_p \\frac{\\Omega_\\Lambda^{(1)}}{2\\pi}\\alpha_{\\mathrm{EM}}^{5/2}\\bar{\\mu}_{123} \\in (0.79,\\; 0.80)\\,\\mathrm{fA}',
+        test: 'Zero-bias critically coupled 10 GHz superconducting Borromean trimer inside a Meissner shield must generate 0.79–0.80 fA DC supercurrent that vanishes for unlinked control loops (μ̄₁₂₃ = 0) and reverses sign under mirror-inverted Borromean wiring (μ̄₁₂₃ = −1).'
+      },
+      {
+        title: 'Ambient-Pressure & Belt-Press Room-Temperature Superconductor Islands',
+        badge: '5 Materials Synthesis Targets',
+        nodeId: 'vibronic_sweep_sc',
+        file: 'Superconductivity/PhaseDiagramSweep.lean',
+        equation: 'T_c(\\text{Trilayer } D_{3h}\\; 2p\\text{ Kagome}) \\in (302.6,\\; 302.8)\\,\\mathrm{K} \\text{ @ } 0\\,\\mathrm{GPa}',
+        test: 'Certified by scEvalMotif: (1) Sr/Ba–B₃C₃ sodalite clathrate: 79.4–79.6 K @ 0 GPa; (2) Ternary LaB₂H₈: 146–147 K @ 11.0–11.2 GPa; (3) 3D 3d perovskite ceiling: 172.4–172.6 K @ 0 GPa; (4) 3D pyrite 2p-π* dimer: 291.0–291.2 K @ 0 GPa; (5) Trilayer D_{3h} 2p kagome trimer: 302.6–302.8 K @ 0 GPa.'
+      },
+      {
+        title: 'Strict Upper-Octant Atmospheric Neutrino Mixing (DUNE / Hyper-K)',
+        badge: 'Accelerator Oscillation Test',
+        nodeId: 'flavor_mixing',
+        file: 'StandardModel/FlavorMixing.lean',
+        equation: '\\sin^2\\theta_{23} = \\frac{1}{2} + \\frac{2}{9\\pi^2} \\in (0.5225,\\; 0.5226) > \\frac{1}{2}',
+        test: 'Locks atmospheric neutrino mixing strictly into the upper octant via the exact Borromean Z₃ sum rule sin²θ₂₃ − sin²θ₁₃ = 1/2; lower-octant convergence (sin²θ₂₃ < 0.5) directly falsifies the unconfined braid weight.'
+      },
+      {
+        title: 'ngEHT Photon-Subring & GW Echo Berry Polarization Steps',
+        badge: 'VLBI & Next-Gen GW Polarimetry',
+        nodeId: 'unknot_echoes',
+        file: 'Cosmology/UnknotEchoes.lean',
+        equation: '\\Delta\\psi_{s=1} \\in (52.7^\\circ, 52.8^\\circ),\\quad \\Delta\\psi_{s=2} \\in (105.4^\\circ, 105.5^\\circ)',
+        test: 'Predicts mass-independent Rytov–Vladimirskii–Berry polarization rotation per throat pass across ngEHT black-hole photon subrings (52.7°–52.8°), near-TOV prompt millisecond echoes (1.23 ms at 30 M_☉), and GW250114-scale sub-barrier throat modes at 62–65 Hz and 125–130 Hz.'
+      },
+      {
+        title: 'Σ(2,3,5) Molien Low-ℓ CMB Cutoff, Birefringence & Thawing DE Parabola',
+        badge: 'CMB-S4 / LiteBIRD / DESI',
+        nodeId: 'cosmological_residual',
+        file: 'Cosmology/CosmologicalResidual.lean',
+        equation: 'w_a = -2(1+w_0)\\!\\left(1 - \\tfrac{3}{2}(1+w_0)\\right),\\quad \\beta_{\\mathrm{CMB}} = \\frac{3}{4\\alpha^{-1}}',
+        test: 'Predicts suppression of fundamental-domain harmonic modes below β = 12 (quadrupole/octupole deficit), isotropic cosmic birefringence β = 3/(4(4π³+π²+π)) rad (~0.31°), and a zero-parameter thawing dark-energy parabola (w₀ > −1, w_a < 0) with no phantom crossing.'
+      },
+      {
+        title: '13.20 μg Bohr–Compton Minimum Unknot Remnant & 5.4366 r_g Shadow',
+        badge: 'Compact-Object Astrometry',
+        nodeId: 'black_hole_unknot',
+        file: 'Cosmology/BlackHoleUnknot.lean',
+        equation: 'M_{\\mathrm{rem}} = \\frac{m_e}{\\sqrt{e\\,\\alpha_G^{(1)}}} \\in (13.19,\\; 13.21)\\,\\mu\\mathrm{g},\\quad R_{\\mathrm{shadow}} = 2e\\,r_g',
+        test: 'Predicts Hawking evaporation halts at a stable, horizonless ground-state unknot remnant of 13.19–13.21 μg where R_throat equals the reduced Compton wavelength, and locks static exponential-PV shadow radius to 5.4365–5.4366 r_g (golden-ratio ISCO at 5.236 r_g).'
+      },
+      {
+        title: 'Targeted RF Modulation of Microtubule Coherence & Inverted Tank Falsifier',
+        badge: 'Biophysical Benchtop Tests',
+        nodeId: 'biological_diode',
+        file: 'Biophysics/BiologicalDiode.lean',
+        equation: '\\tau_0(1\\,\\mathrm{THz}) \\in (3.03, 3.05)\\,\\mathrm{ms},\\qquad \\Delta S(\\omega; D, \\mathcal{C}, M)',
+        test: 'Predicts measurable shifts in tubulin coherence lifetimes under MHz–GHz RF modulation of the local ZPF cutoff, 561–563 nm Landauer biophoton emission per 35-dimer lock, and falsification of task-specific ZPF variance increments via inverted light-shock discrimination.'
+      }
+    ];
+
+    function initFlagshipLedger() {
+      const matchesBody = document.getElementById('matchesTableBody');
+      const beyondBox = document.getElementById('ledgerPanelBeyond');
+      const predBox = document.getElementById('ledgerPanelPredictions');
+      if (!matchesBody || !beyondBox || !predBox) return;
+
+      let activeMatchDomain = 'ALL';
+
+      function renderMatches() {
+        const rows = EXPERIMENTAL_MATCHES.filter((r) => activeMatchDomain === 'ALL' || r.domain === activeMatchDomain);
+        matchesBody.innerHTML = rows.map((r, idx) => `
+          <tr class="hover:bg-slate-800/35 transition-colors">
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-slate-100">${r.name}</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">${r.domain}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="match-eq text-xs sm:text-sm text-slate-100" data-eq-idx="${idx}"></div>
+            </td>
+            <td class="py-3.5 px-4 text-xs sm:text-sm font-mono text-emerald-300">${r.exp}</td>
+            <td class="py-3.5 px-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <a href="https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/${r.file}" target="_blank" rel="noopener noreferrer"
+                   class="px-2.5 py-1 rounded bg-sky-950/60 border border-sky-500/35 font-mono text-[11px] text-sky-300 hover:border-sky-300">
+                  ${r.file.split('/').pop()} ↗
+                </a>
+                <button type="button" data-focus-odg="${r.nodeId}"
+                        class="px-2.5 py-1 rounded bg-fuchsia-950/50 border border-[#e84cff]/45 font-mono text-[11px] text-fuchsia-200 hover:border-[#e84cff]">
+                  Inspect in ODG ↑
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        matchesBody.querySelectorAll('.match-eq').forEach((el) => {
+          const i = parseInt(el.getAttribute('data-eq-idx'), 10);
+          renderMathString(rows[i].formula, el, false);
+        });
+
+        matchesBody.querySelectorAll('[data-focus-odg]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (focusOdgNodeExternal) focusOdgNodeExternal(btn.getAttribute('data-focus-odg'));
+          });
+        });
+      }
+
+      beyondBox.innerHTML = BEYOND_CANONICAL_CARDS.map((c, idx) => `
+        <div class="card-obsidian rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-mono bg-amber-500/15 border border-amber-400/35 text-amber-300">${c.tag}</span>
+            <h3 class="font-serif text-xl font-semibold text-slate-50">${c.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${c.body}</p>
+            <div class="bg-obsidian-950/90 border border-slate-800 rounded-xl p-3 overflow-x-auto">
+              <div class="beyond-eq text-xs sm:text-sm text-slate-100" data-beq="${idx}"></div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+            <a href="https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/${c.file}" target="_blank" rel="noopener noreferrer"
+               class="font-mono text-xs text-sky-300 hover:underline">Verify in TVE/${c.file} ↗</a>
+            <button type="button" data-focus-odg="${c.nodeId}"
+                    class="px-3 py-1 rounded-lg bg-fuchsia-950/50 border border-[#e84cff]/45 font-mono text-xs text-fuchsia-200 hover:border-[#e84cff]">
+              Inspect in ODG ↑
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      predBox.innerHTML = FALSIFIABLE_PREDICTIONS.map((p, idx) => `
+        <div class="card-obsidian rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-mono bg-fuchsia-500/15 border border-[#e84cff]/45 text-fuchsia-200">${p.badge}</span>
+            <h3 class="font-serif text-xl font-semibold text-slate-50">${p.title}</h3>
+            <div class="bg-obsidian-950/90 border border-slate-800 rounded-xl p-3 overflow-x-auto">
+              <div class="pred-eq text-xs sm:text-sm text-slate-100" data-peq="${idx}"></div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${p.test}</p>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+            <a href="https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/${p.file}" target="_blank" rel="noopener noreferrer"
+               class="font-mono text-xs text-sky-300 hover:underline">TVE/${p.file} ↗</a>
+            <button type="button" data-focus-odg="${p.nodeId}"
+                    class="px-3 py-1 rounded-lg bg-fuchsia-950/50 border border-[#e84cff]/45 font-mono text-xs text-fuchsia-200 hover:border-[#e84cff]">
+              Inspect in ODG ↑
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      function renderStaticTabEquations() {
+        beyondBox.querySelectorAll('.beyond-eq').forEach((el) => {
+          const i = parseInt(el.getAttribute('data-beq'), 10);
+          renderMathString(BEYOND_CANONICAL_CARDS[i].equation, el, false);
+        });
+        predBox.querySelectorAll('.pred-eq').forEach((el) => {
+          const i = parseInt(el.getAttribute('data-peq'), 10);
+          renderMathString(FALSIFIABLE_PREDICTIONS[i].equation, el, false);
+        });
+        document.querySelectorAll('#ledgerPanelBeyond [data-focus-odg], #ledgerPanelPredictions [data-focus-odg]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (focusOdgNodeExternal) focusOdgNodeExternal(btn.getAttribute('data-focus-odg'));
+          });
+        });
+      }
+
+      // Domain filter buttons for Tab 1
+      document.querySelectorAll('.match-domain-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeMatchDomain = btn.getAttribute('data-match-domain');
+          document.querySelectorAll('.match-domain-btn').forEach((b) => {
+            b.className = 'match-domain-btn px-3 py-1 rounded-lg text-xs font-mono border bg-obsidian-900 border-slate-800 text-slate-300 hover:border-slate-600';
+          });
+          btn.className = 'match-domain-btn px-3 py-1 rounded-lg text-xs font-mono border bg-sky-500/20 border-sky-400 text-sky-200';
+          renderMatches();
+        });
+      });
+
+      // Main 3-Tab Switcher
+      document.querySelectorAll('.ledger-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-ledger-tab');
+          document.getElementById('ledgerPanelMatches').classList.toggle('hidden', tab !== 'matches');
+          document.getElementById('ledgerPanelBeyond').classList.toggle('hidden', tab !== 'beyond');
+          document.getElementById('ledgerPanelPredictions').classList.toggle('hidden', tab !== 'predictions');
+
+          document.querySelectorAll('.ledger-tab-btn').forEach((b) => {
+            b.className = 'ledger-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold border bg-obsidian-900 border-slate-700 text-slate-300 hover:border-sky-400/60 transition-all';
+          });
+          btn.className = 'ledger-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold border bg-fuchsia-500/20 border-[#e84cff] text-fuchsia-100 shadow-[0_0_18px_rgba(232,76,255,0.3)] transition-all';
+        });
+      });
+
+      renderMatches();
+      renderStaticTabEquations();
+    }
+
+    // ---------------------------------------------------------------------------
+    // INITIALIZATION
+    // ---------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      if (mobileBtn && mobileMenu) {
+        mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        mobileMenu.querySelectorAll('a').forEach((a) =>
+          a.addEventListener('click', () => mobileMenu.classList.add('hidden'))
+        );
+      }
+
+      const copyBtn = document.getElementById('copyGitCommandsBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const cmd = document.getElementById('gitCommandsBlock').textContent;
+          copyTextSafe(cmd, 'GitHub Pages deployment commands copied!');
+        });
+      }
+
+      initFluxKnotCanvas();
+      initVerticalODG();
+      initFlagshipLedger();
+    });
+
+    window.onload = function () {
+      if (window.renderMathInElement) {
+        window.renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+      // Ensure dynamic KaTeX elements render cleanly after deferred scripts load
+      initFlagshipLedger();
+      const knotFormulaEl = document.getElementById('invFormula');
+      if (knotFormulaEl) {
+        renderMathString(KNOT_CONFIGS.trefoil.formulaLatex, knotFormulaEl, false);
+      }
+      const inspEqEl = document.getElementById('inspEquation');
+      const defNode = ODG_NODES.find((n) => n.id === 'tve_standard_model_paper');
+      if (inspEqEl && defNode) {
+        renderMathString(defNode.equation, inspEqEl, false);
+      }
+    };
+  </script>
+</body>
+</html>
