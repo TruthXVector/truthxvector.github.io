@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fractal Operator // TVE — Scale-Invariant Closure &amp; Residual Removal</title>
+  <meta name="description" content="Standalone Fractal-Topological Operator in Topological Vacuum Electrodynamics (TVE): universal U_n(Z) Massey/Brunnian tower, contractive PosRat resolvent, cutoff crossings, QC Woltjer cancellation, and external-layer anomaly tests." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              950: '#04060c',
+              900: '#090e1a',
+              800: '#101829',
+              700: '#1c2840'
+            }
+          },
+          fontFamily: {
+            sans: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background-color: #04060c;
+      color: #e2e8f0;
+      background-image:
+        radial-gradient(circle at 16% 10%, rgba(229, 169, 60, 0.08), transparent 36%),
+        radial-gradient(circle at 84% 14%, rgba(56, 189, 248, 0.09), transparent 38%),
+        radial-gradient(circle at 50% 46%, rgba(232, 76, 255, 0.07), transparent 44%);
+      overflow-x: hidden;
+    }
+    .bg-tech-grid {
+      background-size: 44px 44px;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.038) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.038) 1px, transparent 1px);
+    }
+    .card-obsidian {
+      background: linear-gradient(180deg, rgba(12, 19, 34, 0.93) 0%, rgba(7, 11, 22, 0.97) 100%);
+      border: 1px solid rgba(51, 65, 85, 0.58);
+      box-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.85);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .card-obsidian:hover {
+      border-color: rgba(56, 189, 248, 0.44);
+      box-shadow: 0 16px 42px -12px rgba(14, 165, 233, 0.15), 0 0 24px -8px rgba(232, 76, 255, 0.14);
+    }
+    .card-synthesis {
+      background: linear-gradient(145deg, rgba(22, 17, 11, 0.93) 0%, rgba(9, 14, 26, 0.97) 52%, rgba(8, 21, 35, 0.95) 100%);
+      border: 1px solid rgba(229, 169, 60, 0.55);
+      box-shadow: 0 0 38px -10px rgba(229, 169, 60, 0.24), inset 0 1px 0 rgba(251, 191, 36, 0.22);
+    }
+    .card-plasma {
+      background: linear-gradient(145deg, rgba(34, 12, 46, 0.92) 0%, rgba(9, 14, 26, 0.97) 58%, rgba(8, 21, 35, 0.95) 100%);
+      border: 1px solid rgba(232, 76, 255, 0.48);
+      box-shadow: 0 0 36px -12px rgba(232, 76, 255, 0.28), inset 0 1px 0 rgba(240, 171, 252, 0.18);
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.35rem 0;
+      margin: 0.45rem 0 !important;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #04060c; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #e84cff; }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-fuchsia-500/30 selection:text-fuchsia-100 bg-tech-grid">
+
+  <!-- ================= STICKY HEADER ================= -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-obsidian-950/85 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand Identity -->
+        <a href="index.html" class="flex items-center gap-3 group shrink-0">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500/25 via-obsidian-900 to-sky-500/25 border border-amber-400/50 flex items-center justify-center shadow-[0_0_15px_rgba(229,169,60,0.25)] group-hover:border-[#e84cff] transition-colors">
+            <svg class="w-5 h-5 text-amber-400 group-hover:text-fuchsia-300 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="9" stroke-opacity="0.45" />
+              <path d="M8.5 14.5c-2-2.5-.5-6.5 3.5-6.5s5.5 4 3.5 6.5c-1.8 2.2-5.2 2.2-7 0Z" />
+              <path d="M9.5 9.5c2.5-2 6.5-.5 6.5 3.5s-4 5.5-6.5 3.5c-2.2-1.8-2.2-5.2 0-7Z" stroke="#38bdf8" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold tracking-tight text-slate-50 text-base">Topological Vacuum Electrodynamics</span>
+              <span class="text-amber-400 font-mono text-xs">//</span>
+              <span class="font-bold tracking-tight text-sky-400 text-base">TVE</span>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-none hidden sm:block">Physics from First Principles</p>
+          </div>
+        </a>
+
+        <!-- Navigation -->
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-300">
+          <a href="index.html" class="px-3.5 py-1.5 rounded-lg hover:text-amber-300 hover:bg-slate-800/60 transition-colors">3D Foundation</a>
+          <a href="fractal.html" class="px-3.5 py-1.5 rounded-lg bg-fuchsia-500/15 border border-[#e84cff]/50 text-fuchsia-200 transition-colors">Fractal Operator</a>
+          <a href="residual-helicity.html" class="px-3.5 py-1.5 rounded-lg hover:text-sky-300 hover:bg-slate-800/60 transition-colors">Residual Helicity</a>
+        </nav>
+
+        <!-- Badge & External Links -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <a href="https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/FractalOperator.lean" target="_blank" rel="noopener noreferrer"
+             class="hidden md:inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-emerald-950/60 border border-emerald-400/40 text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.16)] hover:border-emerald-300 transition-colors">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            FractalOperator.lean • 0 Axioms
+          </a>
+          <a href="https://github.com/TruthXVector/TVE-Formalization" target="_blank" rel="noopener noreferrer" title="GitHub: TVE-Formalization"
+             class="p-2 rounded-lg bg-obsidian-900 border border-slate-700/80 text-slate-200 hover:text-sky-300 hover:border-sky-400/60 transition-colors">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          </a>
+          <a href="https://x.com/TruthXVector" target="_blank" rel="noopener noreferrer" title="X: @TruthXVector"
+             class="p-2 rounded-lg bg-obsidian-900 border border-slate-700/80 text-slate-200 hover:text-amber-300 hover:border-amber-400/60 transition-colors">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <button id="mobileMenuBtn" aria-label="Toggle Navigation" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-700 text-slate-200 hover:border-fuchsia-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <div id="mobileMenu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-800/80 space-y-1.5 text-sm">
+        <a href="index.html" class="block px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-800/60">3D Foundation</a>
+        <a href="fractal.html" class="block px-3 py-2 rounded-lg text-fuchsia-200 bg-fuchsia-500/15 border border-[#e84cff]/40">Fractal Operator</a>
+        <a href="residual-helicity.html" class="block px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-800/60">Residual Helicity</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= 1. HERO & RESOLVENT SPLIT ================= -->
+    <section class="relative pt-10 pb-16 lg:pt-14 lg:pb-20 border-b border-slate-800/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="max-w-4xl space-y-5">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-fuchsia-500/15 border border-[#e84cff]/50 text-fuchsia-200 text-xs font-mono tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-[#e84cff]"></span>
+            STANDALONE DOWNSTREAM LAYER • TVE/FRACTALOPERATOR.LEAN
+          </div>
+
+          <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-slate-50 leading-[1.12] tracking-tight">
+            The Fractal-Topological Operator:
+            <span class="block mt-1 bg-gradient-to-r from-fuchsia-300 via-amber-200 to-sky-300 bg-clip-text text-transparent">
+              Closing Every Residual Without Rewriting 3D Physics
+            </span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+            The main TVE foundation stays anchored at our observable 3D ground floor—the clearest translation layer for Maxwell electromagnetism, force-free Beltrami fields, particle masses, and gravity. Applying the contractive <strong class="text-slate-50">Fractal Operator</strong> $\hat{\mathcal{F}}$ on top of that untouched core absorbs every remaining higher-order residual into one exact, zero-free-parameter resolvent.
+          </p>
+        </div>
+
+        <!-- Master Resolvent Equation Card -->
+        <div class="card-plasma rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-fuchsia-400/20 pb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-fuchsia-300 font-semibold">Exact 3D-Core + Fractal-Residual Decomposition</span>
+            <span class="text-[11px] font-mono text-emerald-300 bg-emerald-950/60 border border-emerald-400/35 px-2.5 py-0.5 rounded">Zero-Axiom Kernel [] + Continuum ℝ</span>
+          </div>
+          <div class="text-slate-100 text-sm sm:text-base overflow-x-auto py-1">
+            $$(1 - \hat{\mathcal{F}})^{-1} \;=\; \underbrace{1}_{\text{Untouched 3D TVE Foundation}} \;+\; \underbrace{\hat{\mathcal{F}}(1 - \hat{\mathcal{F}})^{-1}}_{\text{Recursive Fractal Residual}} \;=\; \sum_{k=0}^{N} \hat{\mathcal{F}}^k \;+\; \underbrace{\hat{\mathcal{F}}^{N+1}(1 - \hat{\mathcal{F}})^{-1}}_{\mathcal{R}_N \text{ (Exact Tail Remainder)}}$$
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-800/80 text-xs text-slate-300">
+            <div class="bg-obsidian-950/80 border border-slate-800 rounded-xl p-3">
+              <span class="font-mono text-amber-300 block mb-1">1. Ground Floor (1)</span>
+              Preserves every upstream module (<code class="font-mono text-sky-300">Vacuum</code> through <code class="font-mono text-sky-300">CosmologicalResidual</code>) verbatim as the human-readable 3D anchor.
+            </div>
+            <div class="bg-obsidian-950/80 border border-slate-800 rounded-xl p-3">
+              <span class="font-mono text-fuchsia-300 block mb-1">2. Forever Residual (Tail)</span>
+              The series never terminates physically—sustaining continuous scale-to-scale flux—yet contracts fast enough to close to an exact rational value.
+            </div>
+            <div class="bg-obsidian-950/80 border border-slate-800 rounded-xl p-3">
+              <span class="font-mono text-sky-300 block mb-1">3. Upstream Recovery</span>
+              Hand-closed Order-1 vacuum shifts ($a_{e,1}$), $\Sigma(2,3,5)$ projections ($121/120$), and Order-3 Borromean floors drop out automatically.
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA Row -->
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/FractalOperator.lean" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm bg-gradient-to-r from-fuchsia-500 to-purple-500 text-slate-50 shadow-[0_0_24px_rgba(232,76,255,0.35)] hover:from-fuchsia-400 hover:to-purple-400 transition-all">
+            <span>Inspect TVE/FractalOperator.lean</span>
+            <span>↗</span>
+          </a>
+          <a href="residual-helicity.html"
+             class="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm bg-sky-500/15 border border-sky-400/50 text-sky-200 hover:bg-sky-500/25 transition-all">
+            <span>Watch: Residual Helicity Explained →</span>
+          </a>
+          <a href="index.html"
+             class="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-mono text-xs sm:text-sm bg-obsidian-900 border border-slate-700 text-slate-300 hover:border-amber-400/60 hover:text-amber-200 transition-all">
+            <span>← Back to 3D Foundation</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. PROTON-TO-UNIVERSE (3,2) TREFOIL SPACE ================= -->
+    <section class="py-14 lg:py-20 border-b border-slate-800/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-amber-400">The Space TVE Lives In</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-50 mt-1">One $(3,2)$ Trefoil From Proton to Cosmos</h2>
+          <p class="text-sm sm:text-base text-slate-400 mt-1 max-w-3xl">
+            Scale invariance in TVE is not an ad-hoc multiplier. Both ends of the physical hierarchy share the exact same $(p, q) = (3, 2)$ trefoil invariants, connected across 41 orders of magnitude by a single non-perturbative WKB instanton jump ($\lambda_{\mathrm{WKB}} = 3/4$).
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="card-obsidian rounded-2xl p-5 space-y-2.5">
+            <span class="text-[11px] font-mono uppercase text-amber-300">Micro Anchor • Proton Trefoil</span>
+            <h3 class="font-serif text-xl font-semibold text-slate-50">Hadronic Confinement Core</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              The proton is a relaxed $(3,2)$ trefoil flux tube with Seifert genus $g = 1$, writhe $\mathrm{Wr} = 3$, equilibrium aspect ratio $x_{\mathrm{eq}} = 2/3$, and surface/filament traces $(12, 13)$.
+            </p>
+            <div class="bg-obsidian-950/90 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200">
+              $$m_p = \frac{94}{7}\alpha^{-1}m_e,\quad I_{\mathrm{surf}} = 12,\quad I_{\mathrm{fil}} = 13$$
+            </div>
+          </div>
+
+          <div class="card-synthesis rounded-2xl p-5 space-y-2.5">
+            <span class="text-[11px] font-mono uppercase text-fuchsia-300">Inter-Scale Bridge • WKB Instanton</span>
+            <h3 class="font-serif text-xl font-semibold text-slate-50">Zero-Parameter Scale Jump</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              The Compton scale bridges directly to the Planck and Hubble scales via the Casimir-dressed Beltrami instanton $\alpha_G^{(1)}$ certified in <code class="font-mono text-sky-300">ScaleUnification.lean</code>.
+            </p>
+            <div class="bg-obsidian-950/90 border border-amber-500/25 rounded-lg p-2.5 text-xs text-slate-200">
+              $$\alpha_G^{(1)} = \frac{3}{4}\!\left(1 + \frac{4}{3A_0}\right)\exp\!\left(-\frac{3}{4}A_0\right)$$
+            </div>
+          </div>
+
+          <div class="card-obsidian rounded-2xl p-5 space-y-2.5">
+            <span class="text-[11px] font-mono uppercase text-sky-300">Macro Anchor • Cosmic Trefoil</span>
+            <h3 class="font-serif text-xl font-semibold text-slate-50">Global Manifold &amp; $\Sigma(2,3,5)$</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              At the Hubble horizon, the exact same $(3,2)$ invariants fix $\Omega_\Lambda = 37/54$, the $13/12$ early-vs-late Hubble split, and the Poincaré homology sphere mode factor $|2I| = 120$.
+            </p>
+            <div class="bg-obsidian-950/90 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200">
+              $$\frac{H_0^{\mathrm{late}}}{H_0^{\mathrm{early}}} = \frac{13}{12},\quad S_1\!\left(\tfrac{1}{120}\right) = \frac{121}{120}$$
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. UNIVERSAL U_n(Z) MASSEY / BRUNNIAN TOWER ================= -->
+    <section class="py-14 lg:py-20 border-b border-slate-800/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-fuchsia-300">Higher-Order Cohomological Filtration</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-50 mt-1">Universal $U_n(\mathbb{Z})$ Massey Tower &amp; Force Ladder</h2>
+          <p class="text-sm sm:text-base text-slate-400 mt-1 max-w-3xl">
+            While local radial lepton walls close algebraically at 3 generations ($\mathcal{P}^{(n+4)}(0) \equiv 0$), the unipotent Massey/Brunnian commutator tower extends cleanly to every order $n \ge 3$. Dropping <em>any</em> single generator collapses the entire invariant to zero (<code class="font-mono text-sky-300">brunnianChainAux_collapse</code>).
+          </p>
+        </div>
+
+        <div class="card-obsidian rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-obsidian-950/95 border-b border-slate-800 text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                  <th class="py-3.5 px-4">Filtration Order</th>
+                  <th class="py-3.5 px-4">Algebraic Structure</th>
+                  <th class="py-3.5 px-4">Lower Projections</th>
+                  <th class="py-3.5 px-4">TVE Physical Sector</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80 text-slate-200">
+                <tr class="hover:bg-slate-800/30">
+                  <td class="py-3.5 px-4 font-mono text-amber-300">Order 1</td>
+                  <td class="py-3.5 px-4 font-mono text-xs">$\nabla \times \mathbf{B} = \alpha\mathbf{B}$</td>
+                  <td class="py-3.5 px-4 text-xs text-slate-400">Lorentz force $\mathbf{J}\times\mathbf{B} = 0$</td>
+                  <td class="py-3.5 px-4 text-xs sm:text-sm">Force-free Beltrami equilibrium &amp; 3D Standard Model core (<code class="font-mono text-sky-300">Action.lean</code>).</td>
+                </tr>
+                <tr class="hover:bg-slate-800/30">
+                  <td class="py-3.5 px-4 font-mono text-amber-300">Order 2</td>
+                  <td class="py-3.5 px-4 font-mono text-xs">Abelian Gauss Linking $\mathrm{Lk}_{ij}$</td>
+                  <td class="py-3.5 px-4 text-xs text-slate-400">Vanishes on Brunnian sectors ($\mathrm{Lk}_{ij} = 0$)</td>
+                  <td class="py-3.5 px-4 text-xs sm:text-sm">Pairwise magnetic helicity, Hopf-link pions &amp; Cooper pairs (<code class="font-mono text-sky-300">Topologies.lean</code>).</td>
+                </tr>
+                <tr class="hover:bg-slate-800/30 bg-fuchsia-950/15">
+                  <td class="py-3.5 px-4 font-mono text-fuchsia-300 font-semibold">Order 3 (6th Force)</td>
+                  <td class="py-3.5 px-4 font-mono text-xs">$U_3(\mathbb{Z})$ Borromean $[g_1, g_2]$</td>
+                  <td class="py-3.5 px-4 text-xs text-emerald-300">Diag 1 = 0 • Diag 2 = $\bar{\mu}_{123} = 1$</td>
+                  <td class="py-3.5 px-4 text-xs sm:text-sm">Non-local Massey/Bohm potential ($Q_{\mathrm{Bohm}} > 0$), $\Sigma(2,3,5)$ surgery, and cosmic dark-energy floor $\rho_{\mathrm{borr}} > 0$.</td>
+                </tr>
+                <tr class="hover:bg-slate-800/30">
+                  <td class="py-3.5 px-4 font-mono text-sky-300">Orders 4–6</td>
+                  <td class="py-3.5 px-4 font-mono text-xs">$U_4(\mathbb{Z}) \to U_6(\mathbb{Z})$ Chains</td>
+                  <td class="py-3.5 px-4 text-xs text-emerald-300">All lower diags = 0 • Top corner = 1</td>
+                  <td class="py-3.5 px-4 text-xs sm:text-sm">Higher-order Brunnian links invisible to 2-body and 3-body probes; metastable cavity hysteresis sub-wells.</td>
+                </tr>
+                <tr class="hover:bg-slate-800/30 bg-sky-950/15">
+                  <td class="py-3.5 px-4 font-mono text-sky-300 font-semibold">Order 8 (8th Force)</td>
+                  <td class="py-3.5 px-4 font-mono text-xs">$U_8(\mathbb{Z})$ 7-Generator Chain</td>
+                  <td class="py-3.5 px-4 text-xs text-emerald-300">Diags 1..6 = 0 • Diag 7 = 1</td>
+                  <td class="py-3.5 px-4 text-xs sm:text-sm">Deep chiral/topological phase-locking sector; exact Brunnian collapse if any single strand is cut.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. EMERGENT CUTOFF, DYNAMIC GROUND STATE & TWO TESTS ================= -->
+    <section class="py-14 lg:py-20 border-b border-slate-800/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-sky-400">Emergent Dynamics &amp; Falsifiable Criteria</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-50 mt-1">Four Consequences Certified in <code class="font-mono text-fuchsia-300">FractalOperator.lean</code></h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Card 1: Cutoff Crossings -->
+          <div class="card-obsidian rounded-2xl p-6 space-y-3">
+            <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-mono bg-amber-500/15 border border-amber-400/35 text-amber-300">Zero-Axiom Kernel []</span>
+            <h3 class="font-serif text-xl font-semibold text-slate-50">Parameter-Free Quantum–Classical Cutoff</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              The quantum-to-classical boundary is never inserted by hand. Stepping the topological dominance ratio $\chi_n = \chi_0 (2/3)^n$ by the fixed trefoil contraction $x_{\mathrm{eq}} = 2/3$ crosses unity automatically at TVE's two surface/filament invariants:
+            </p>
+            <div class="bg-obsidian-950/90 border border-slate-800 rounded-xl p-3 text-xs text-slate-100">
+              $$\chi_0 = |2I| = 120 \implies \chi_{11} > 1 > \chi_{12} \; (n_c = 12 = 2pq)$$
+              $$\chi_0 = A_0 \approx 137.036 \implies \chi_{12} > 1 > \chi_{13} \; (n_c = 13 = p^2+q^2)$$
+            </div>
+          </div>
+
+          <!-- Card 2: Dynamic Ground State -->
+          <div class="card-obsidian rounded-2xl p-6 space-y-3">
+            <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-mono bg-sky-500/15 border border-sky-400/35 text-sky-300">Continuum ℝ Proof</span>
+            <h3 class="font-serif text-xl font-semibold text-slate-50">Dynamic Ground State (No Static Heat Death)</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Just as the hydrogen ground state balances continuous radiation against ambient vacuum absorption, a fractal trefoil universe locks into a dynamically sustained limit cycle rather than freezing into a dead Beltrami minimum:
+            </p>
+            <div class="bg-obsidian-950/90 border border-slate-800 rounded-xl p-3 text-xs text-slate-100">
+              $$\dot{E}_{\mathrm{net}} = J_{\mathrm{in}} - J_{\mathrm{out}} - P_{\mathrm{diss}} = 0 \quad\text{with}\quad J_{\mathrm{in}} = J_{\mathrm{out}} + P_{\mathrm{diss}} > 0$$
+            </div>
+          </div>
+
+          <!-- Card 3: QC Woltjer Feed-Forward Cancellation -->
+          <div class="card-obsidian rounded-2xl p-6 space-y-3">
+            <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-mono bg-fuchsia-500/15 border border-[#e84cff]/40 text-fuchsia-200">Quantum Computing Test</span>
+            <h3 class="font-serif text-xl font-semibold text-slate-50">Proactive Woltjer Residual Cancellation</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Standard quantum error correction treats decoherence as blind white noise. Decomposing the truncated residual $\mathcal{R}_N$ reveals structured global Woltjer relaxation drift ($-\Gamma_W \Delta E_N$) that can be feed-forward canceled to isolate the $(N+1)$ Borromean signal down to the local thermal floor:
+            </p>
+            <div class="bg-obsidian-950/90 border border-slate-800 rounded-xl p-3 text-xs text-slate-100">
+              $$\mathcal{R}_N^{\mathrm{clean}} = \mathcal{R}_N + \hat{\Gamma}_W \Delta E_N = -(\Gamma_W - \hat{\Gamma}_W)\Delta E_N + \mathcal{C}_{N\leftarrow N+1} + \eta_{\mathrm{basin}}$$
+            </div>
+          </div>
+
+          <!-- Card 4: External-Layer / Simulation Anomaly Test -->
+          <div class="card-obsidian rounded-2xl p-6 space-y-3">
+            <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-mono bg-emerald-500/15 border border-emerald-400/35 text-emerald-300">External-Layer Criterion</span>
+            <h3 class="font-serif text-xl font-semibold text-slate-50">Fractal Closure &amp; Enclosing-Layer Test</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Because a self-contained fractal trefoil has zero free parameters, it locks onto an exact predicted tail and the exact Weyl–Steiner thawing-DE parabola. Any empirical deviation proves an external boundary forcing term entering from an enclosing integral $I_{\max+1}$:
+            </p>
+            <div class="bg-obsidian-950/90 border border-slate-800 rounded-xl p-3 text-xs text-slate-100">
+              $$\mathcal{R}_{\mathrm{anom}} = \mathcal{R}_{\mathrm{obs}} - \frac{r^{N+1}}{1-r}I_0 \neq 0 \quad\lor\quad w_a \neq -2(1+w_0)\!\left(1 - \tfrac{3}{2}(1+w_0)\right)$$
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. ZERO-AXIOM VERIFICATION LEDGER ================= -->
+    <section class="py-14 lg:py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="card-obsidian rounded-2xl p-6 border-emerald-500/30 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Machine-Verified Lean 4 Certificates</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-50 mt-0.5">Zero-Axiom Kernel Audit (`#print axioms`)</h2>
+            </div>
+            <a href="https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/FractalOperator.lean" target="_blank" rel="noopener noreferrer"
+               class="px-3.5 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-400/40 font-mono text-xs text-emerald-300 hover:border-emerald-300 transition-colors">
+              View Source on GitHub ↗
+            </a>
+          </div>
+          <div class="bg-obsidian-950/95 border border-slate-800 rounded-xl p-4 font-mono text-xs text-emerald-300/95 space-y-1.5 overflow-x-auto">
+            <div>'TVE.brunnianChainAux_allOnes' does not depend on any axioms</div>
+            <div>'TVE.brunnianChainAux_collapse' does not depend on any axioms</div>
+            <div>'TVE.universal_unipotent_massey_tower_and_force_ladder' does not depend on any axioms</div>
+            <div>'TVE.contractive_posRat_resolvent_and_upstream_recovery' does not depend on any axioms</div>
+            <div>'TVE.cutoff_eigenvalue_crossing_at_trefoil_invariants' does not depend on any axioms</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-obsidian-950 py-10 border-t border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="space-y-1">
+        <div class="text-slate-200 font-semibold">© 2026 Truth Vector — Engineer &amp; Independent Researcher, United States</div>
+        <div>Zenodo Preprints licensed under <span class="text-slate-300">CC BY 4.0</span> • Lean 4 Formalizations (<code class="font-mono text-sky-400">TVE-Formalization</code>) licensed under <span class="text-slate-300">Apache 2.0</span>.</div>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 font-mono">
+        <a href="index.html" class="hover:text-amber-300 transition-colors">3D Foundation</a>
+        <a href="residual-helicity.html" class="hover:text-sky-300 transition-colors">Residual Helicity</a>
+        <a href="https://github.com/TruthXVector/TVE-Formalization" target="_blank" rel="noopener noreferrer" class="hover:text-sky-300 transition-colors">GitHub ↗</a>
+        <a href="https://x.com/TruthXVector" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition-colors">X: @TruthXVector ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const btn = document.getElementById('mobileMenuBtn');
+      const menu = document.getElementById('mobileMenu');
+      if (btn && menu) btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+    });
+    window.onload = function () {
+      if (window.renderMathInElement) {
+        window.renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    };
+  </script>
+</body>
+</html>

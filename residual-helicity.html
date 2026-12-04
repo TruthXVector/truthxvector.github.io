@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Residual Helicity // TVE — Non-Closure Topology, Video &amp; Formal Proofs</title>
+  <meta name="description" content="Residual Helicity in Topological Vacuum Electrodynamics (TVE): why 3D relaxation leaves a protected higher-order Massey/Borromean floor from quantum Bohm potentials to cosmological dark energy." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              950: '#04060c',
+              900: '#090e1a',
+              800: '#101829',
+              700: '#1c2840'
+            }
+          },
+          fontFamily: {
+            sans: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background-color: #04060c;
+      color: #e2e8f0;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.10), transparent 38%),
+        radial-gradient(circle at 82% 14%, rgba(229, 169, 60, 0.08), transparent 36%),
+        radial-gradient(circle at 50% 50%, rgba(232, 76, 255, 0.06), transparent 44%);
+      overflow-x: hidden;
+    }
+    .bg-tech-grid {
+      background-size: 44px 44px;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.038) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.038) 1px, transparent 1px);
+    }
+    .card-obsidian {
+      background: linear-gradient(180deg, rgba(12, 19, 34, 0.93) 0%, rgba(7, 11, 22, 0.97) 100%);
+      border: 1px solid rgba(51, 65, 85, 0.58);
+      box-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.85);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .card-obsidian:hover {
+      border-color: rgba(56, 189, 248, 0.44);
+      box-shadow: 0 16px 42px -12px rgba(14, 165, 233, 0.16);
+    }
+    .card-synthesis {
+      background: linear-gradient(145deg, rgba(22, 17, 11, 0.93) 0%, rgba(9, 14, 26, 0.97) 52%, rgba(8, 21, 35, 0.95) 100%);
+      border: 1px solid rgba(229, 169, 60, 0.55);
+      box-shadow: 0 0 38px -10px rgba(229, 169, 60, 0.24), inset 0 1px 0 rgba(251, 191, 36, 0.22);
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.35rem 0;
+      margin: 0.45rem 0 !important;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #04060c; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-sky-500/30 selection:text-sky-100 bg-tech-grid">
+
+  <!-- ================= STICKY HEADER ================= -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-obsidian-950/85 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand Identity -->
+        <a href="index.html" class="flex items-center gap-3 group shrink-0">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500/25 via-obsidian-900 to-sky-500/25 border border-amber-400/50 flex items-center justify-center shadow-[0_0_15px_rgba(229,169,60,0.25)] group-hover:border-[#e84cff] transition-colors">
+            <svg class="w-5 h-5 text-amber-400 group-hover:text-fuchsia-300 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="9" stroke-opacity="0.45" />
+              <path d="M8.5 14.5c-2-2.5-.5-6.5 3.5-6.5s5.5 4 3.5 6.5c-1.8 2.2-5.2 2.2-7 0Z" />
+              <path d="M9.5 9.5c2.5-2 6.5-.5 6.5 3.5s-4 5.5-6.5 3.5c-2.2-1.8-2.2-5.2 0-7Z" stroke="#38bdf8" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold tracking-tight text-slate-50 text-base">Topological Vacuum Electrodynamics</span>
+              <span class="text-amber-400 font-mono text-xs">//</span>
+              <span class="font-bold tracking-tight text-sky-400 text-base">TVE</span>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-none hidden sm:block">Physics from First Principles</p>
+          </div>
+        </a>
+
+        <!-- Navigation -->
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-300">
+          <a href="index.html" class="px-3.5 py-1.5 rounded-lg hover:text-amber-300 hover:bg-slate-800/60 transition-colors">3D Foundation</a>
+          <a href="fractal.html" class="px-3.5 py-1.5 rounded-lg hover:text-fuchsia-300 hover:bg-slate-800/60 transition-colors">Fractal Operator</a>
+          <a href="residual-helicity.html" class="px-3.5 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/50 text-sky-200 transition-colors">Residual Helicity</a>
+        </nav>
+
+        <!-- Badge & External Links -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <a href="https://github.com/TruthXVector/TVE-Formalization" target="_blank" rel="noopener noreferrer"
+             class="hidden md:inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-emerald-950/60 border border-emerald-400/40 text-emerald-300 hover:border-emerald-300 transition-colors">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Lean 4 • Zero-Axiom Kernel
+          </a>
+          <a href="https://github.com/TruthXVector/TVE-Formalization" target="_blank" rel="noopener noreferrer" title="GitHub: TVE-Formalization"
+             class="p-2 rounded-lg bg-obsidian-900 border border-slate-700/80 text-slate-200 hover:text-sky-300 hover:border-sky-400/60 transition-colors">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          </a>
+          <a href="https://x.com/TruthXVector" target="_blank" rel="noopener noreferrer" title="X: @TruthXVector"
+             class="p-2 rounded-lg bg-obsidian-900 border border-slate-700/80 text-slate-200 hover:text-amber-300 hover:border-amber-400/60 transition-colors">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <button id="mobileMenuBtn" aria-label="Toggle Navigation" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-700 text-slate-200 hover:border-sky-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <div id="mobileMenu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-800/80 space-y-1.5 text-sm">
+        <a href="index.html" class="block px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-800/60">3D Foundation</a>
+        <a href="fractal.html" class="block px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-800/60">Fractal Operator</a>
+        <a href="residual-helicity.html" class="block px-3 py-2 rounded-lg text-sky-200 bg-sky-500/15 border border-sky-400/40">Residual Helicity</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= 1. HERO & VIDEO STAGE ================= -->
+    <section class="relative pt-10 pb-14 lg:pt-14 lg:pb-20 border-b border-slate-800/70">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+        <div class="space-y-4 text-center">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/45 text-sky-200 text-xs font-mono tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            RESIDUAL HELICITY • TOPOLOGICAL NON-CLOSURE DEEP DIVE
+          </div>
+          <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-slate-50 leading-tight tracking-tight">
+            Residual Helicity:
+            <span class="block mt-1 bg-gradient-to-r from-sky-300 via-amber-200 to-fuchsia-300 bg-clip-text text-transparent">
+              What Survives When 3D Magnetic Fields Relax
+            </span>
+          </h1>
+          <p class="text-base sm:text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed">
+            When force-free magnetic flux tubes relax in 3D, local pairwise linking can vanish completely—yet the higher-order topological lock never disappears. That protected leftover is <strong class="text-slate-50">residual helicity</strong>.
+          </p>
+        </div>
+
+        <!-- 16:9 Responsive Video Container -->
+        <div class="card-obsidian rounded-2xl p-3 sm:p-4 border-sky-400/35 shadow-[0_0_45px_-15px_rgba(56,189,248,0.28)]">
+          <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-slate-800">
+            <video class="w-full h-full object-contain bg-black" controls playsinline preload="metadata">
+              <source src="assets/videos/Residual Helicity 3Dv5.mp4" type="video/mp4" />
+              Your browser does not support HTML5 video.
+            </video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. THREE-CARD COMPANION BREAKDOWN ================= -->
+    <section class="py-14 lg:py-20 border-b border-slate-800/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Card 1 -->
+          <div class="card-obsidian rounded-2xl p-6 space-y-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-amber-300">01 • What It Is</span>
+            <h2 class="font-serif text-xl font-semibold text-slate-50">Invisible to Pairwise Probes</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              In a 3-component Borromean or Miller–Turner triad, every pairwise Gauss linking number vanishes ($\mathrm{Lk}_{12} = \mathrm{Lk}_{23} = 0$). Any local 2-body electromagnetic sensor reads zero net linking, yet the global 3-body Milnor–Massey invariant ($\bar{\mu}_{123} = 1$) locks an irreducible energy floor underneath the cutoff.
+            </p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="card-obsidian rounded-2xl p-6 space-y-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-sky-300">02 • Where It Shows Up</span>
+            <h2 class="font-serif text-xl font-semibold text-slate-50">Micro $Q_{\mathrm{Bohm}}$ to Cosmic $\Lambda$</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              The exact same $U_3(\mathbb{Z})$ Massey energy floor ($E_{\mathrm{mag}} \ge C_3 |H^{(3)}|^{2/3} > 0$) feeds into TVE's Grand Quantum–Gravity Identity at both ends of nature: generating non-local $Q_{\mathrm{Bohm}} > 0$ at the micro/cavity scale and a strictly positive dark-energy residual ($\Lambda_{\mathrm{eff}} > \Lambda_{\mathrm{bare}}$) at the cosmic scale.
+            </p>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="card-obsidian rounded-2xl p-6 space-y-3 border-[#e84cff]/40">
+            <span class="text-xs font-mono uppercase tracking-wider text-fuchsia-300">03 • How It Closes</span>
+            <h2 class="font-serif text-xl font-semibold text-slate-50">Absorbed by the Fractal Operator</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Rather than leaving residual helicity as an open-ended correction, applying the standalone Fractal Operator resums the entire higher-order tail into $(1 - \hat{\mathcal{F}})^{-1} = 1 + \hat{\mathcal{F}}(1 - \hat{\mathcal{F}})^{-1}$ with zero free parameters.
+            </p>
+            <div class="pt-2">
+              <a href="fractal.html" class="inline-flex items-center gap-1.5 font-mono text-xs text-fuchsia-300 hover:text-fuchsia-200 underline underline-offset-4">
+                Explore the Fractal Operator →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mathematical Anatomy Strip -->
+        <div class="card-synthesis rounded-2xl p-5 sm:p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-2.5">
+            <span class="text-xs font-mono uppercase tracking-wider text-amber-300 font-semibold">Composite Helicity &amp; Non-Local Massey Energy Floor</span>
+            <span class="text-[11px] font-mono text-emerald-300">Certified in HigherOrderTopology.lean &amp; CosmologicalResidual.lean</span>
+          </div>
+          <div class="text-slate-100 text-xs sm:text-sm overflow-x-auto py-1">
+            $$H_{\mathrm{comp}} = \sum_i H_i + 2\sum_{i<j}\mathrm{Lk}_{ij}\Phi_i\Phi_j + \bar{\mu}_{123}\Phi_1\Phi_2\Phi_3 \qquad\Longrightarrow\qquad E_{\mathrm{mag}} \ge C_3\,|H^{(3)}|^{2/3} > 0$$
+          </div>
+          <div class="text-slate-200 text-xs sm:text-sm overflow-x-auto border-t border-slate-800/80 pt-2.5">
+            $$8m\lambda_{\mathrm{PV}} Q_{\mathrm{Bohm}} = \hbar^2 E_{\mathrm{mag}} > 0 \qquad\longleftrightarrow\qquad \rho_{\mathrm{eff}} = \rho_{\mathrm{bare}} + \rho_{\nabla K} + \frac{E_{\mathrm{mag}}}{V} > \rho_{\mathrm{bare}}$$
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. SOURCE FORMALIZATIONS & PREPRINTS ================= -->
+    <section class="py-14 lg:py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Lean 4 Sources -->
+        <div class="card-obsidian rounded-2xl p-6 space-y-3">
+          <span class="text-xs font-mono uppercase tracking-wider text-sky-300">Lean 4 Formalizations (Zero Custom Axioms)</span>
+          <div class="space-y-2 pt-1">
+            <a href="https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/HigherOrderTopology.lean" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-slate-800 text-xs font-mono text-sky-300 hover:border-sky-400/60 transition-colors">
+              <span>TVE/HigherOrderTopology.lean — Postnikov/Massey Filtration &amp; U₃(ℤ)</span>
+              <span>↗</span>
+            </a>
+            <a href="https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/Cosmology/CosmologicalResidual.lean" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-slate-800 text-xs font-mono text-sky-300 hover:border-sky-400/60 transition-colors">
+              <span>TVE/Cosmology/CosmologicalResidual.lean — Positive Borromean Λ Residual</span>
+              <span>↗</span>
+            </a>
+            <a href="https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/FractalOperator.lean" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-slate-800 text-xs font-mono text-fuchsia-300 hover:border-[#e84cff]/60 transition-colors">
+              <span>TVE/FractalOperator.lean — Universal U_n(ℤ) Tower &amp; Resolvent Closure</span>
+              <span>↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Zenodo Preprints -->
+        <div class="card-obsidian rounded-2xl p-6 space-y-3">
+          <span class="text-xs font-mono uppercase tracking-wider text-amber-300">Residual Helicity &amp; Triad Preprints (Zenodo)</span>
+          <div class="space-y-2 pt-1">
+            <a href="https://doi.org/10.5281/zenodo.22243762" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-slate-800 text-xs text-slate-200 hover:border-amber-400/60 hover:text-amber-200 transition-colors">
+              <span>Residual Helical EM: Three-Source Triad (22243762)</span>
+              <span class="font-mono text-amber-400 shrink-0">DOI ↗</span>
+            </a>
+            <a href="https://doi.org/10.5281/zenodo.22165264" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-slate-800 text-xs text-slate-200 hover:border-amber-400/60 hover:text-amber-200 transition-colors">
+              <span>Composite Magnetic Helicity on Equilateral Triangle (22165264)</span>
+              <span class="font-mono text-amber-400 shrink-0">DOI ↗</span>
+            </a>
+            <a href="https://doi.org/10.5281/zenodo.22165633" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-slate-800 text-xs text-slate-200 hover:border-amber-400/60 hover:text-amber-200 transition-colors">
+              <span>Helicity Compression Under Inward Run (22165633)</span>
+              <span class="font-mono text-amber-400 shrink-0">DOI ↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-obsidian-950 py-10 border-t border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="space-y-1">
+        <div class="text-slate-200 font-semibold">© 2026 Truth Vector — Engineer &amp; Independent Researcher, United States</div>
+        <div>Zenodo Preprints licensed under <span class="text-slate-300">CC BY 4.0</span> • Lean 4 Formalizations (<code class="font-mono text-sky-400">TVE-Formalization</code>) licensed under <span class="text-slate-300">Apache 2.0</span>.</div>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 font-mono">
+        <a href="index.html" class="hover:text-amber-300 transition-colors">3D Foundation</a>
+        <a href="fractal.html" class="hover:text-fuchsia-300 transition-colors">Fractal Operator</a>
+        <a href="https://github.com/TruthXVector/TVE-Formalization" target="_blank" rel="noopener noreferrer" class="hover:text-sky-300 transition-colors">GitHub ↗</a>
+        <a href="https://x.com/TruthXVector" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition-colors">X: @TruthXVector ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const btn = document.getElementById('mobileMenuBtn');
+      const menu = document.getElementById('mobileMenu');
+      if (btn && menu) btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+    });
+    window.onload = function () {
+      if (window.renderMathInElement) {
+        window.renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    };
+  </script>
+</body>
+</html>
