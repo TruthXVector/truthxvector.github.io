@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giza Nested-Cavity &amp; Aquifer Architecture — TruthXVector // TVE</title>
+
+  <!-- Fonts: Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            space: '#06080f',
+            slateDeep: '#0b0f19',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js r128 + OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #06080f;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 35%, #0f172a 0%, #06080f 75%);
+    }
+
+    .glass-panel {
+      background: rgba(13, 18, 32, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #1e293b;
+    }
+
+    /* Custom subtle scrollbars */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].tve-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].tve-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f59e0b;
+      cursor: pointer;
+      border: 2px solid #0b0f19;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+    }
+    input[type="range"].tve-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f59e0b;
+      cursor: pointer;
+      border: 2px solid #0b0f19;
+    }
+
+    /* Subtle pulse for active step pill */
+    .step-pill-active {
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.25), rgba(56, 189, 248, 0.2));
+      border-color: #c084fc !important;
+      color: #f8fafc !important;
+      box-shadow: 0 0 12px rgba(192, 132, 252, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Screen 3D Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Top Header Bar -->
+  <header class="fixed top-0 left-0 right-0 z-30 glass-panel border-t-0 border-x-0 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+    <!-- Left: Logo + Back Link -->
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-purple-400 to-cyan-400 shadow-[0_0_10px_#c084fc]"></span>
+        <span class="font-mono font-semibold text-xs sm:text-sm tracking-wide text-slate-100 whitespace-nowrap">
+          TruthXVector <span class="text-purple-400">//</span> TVE
+        </span>
+      </div>
+      <a href="index.html" class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-cyan-300 transition-colors border border-slate-700/80 hover:border-cyan-500/50 rounded-full px-2.5 py-1 bg-slate-900/60 whitespace-nowrap">
+        <span>&larr;</span> Back to TVE DAG
+      </a>
+    </div>
+
+    <!-- Center: Title -->
+    <div class="text-center hidden sm:block truncate px-2">
+      <h1 class="text-xs md:text-sm font-mono font-semibold tracking-wider text-slate-100 truncate">
+        GIZA <span class="text-purple-400">//</span> TVE ARCHITECTURE
+      </h1>
+    </div>
+
+    <!-- Right: Lean 4 Verification Pill -->
+    <a href="https://github.com/TruthXVector/TVE-Formalization/blob/main/TVE/Engineering/GizaTVEArchitecture.lean"
+       target="_blank" rel="noopener noreferrer"
+       class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono text-emerald-300 bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-500/40 rounded-full px-2.5 sm:px-3 py-1 transition-all whitespace-nowrap shadow-[0_0_12px_rgba(52,211,153,0.15)]">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span>Lean 4 Verified &middot; 0 Axioms &middot; 0 sorry</span>
+    </a>
+  </header>
+
+  <!-- Right Telemetry & Lean 4 Audit Drawer -->
+  <aside id="telemetry-drawer"
+         class="fixed top-14 right-3 bottom-20 z-20 w-[calc(100vw-1.5rem)] sm:w-96 flex flex-col glass-panel rounded-xl shadow-2xl transition-transform duration-300 ease-out overflow-hidden">
+    <!-- Drawer Header -->
+    <div class="px-4 py-3 border-b border-slate-800/90 flex items-center justify-between gap-2 bg-slate-900/40">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="drawer-step-badge" class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 shrink-0">
+          STEP 0
+        </span>
+        <h2 id="drawer-title" class="text-sm font-semibold text-slate-100 truncate">
+          Full Stack Overview
+        </h2>
+      </div>
+      <button id="btn-collapse-drawer" title="Collapse Telemetry Drawer"
+              class="text-slate-400 hover:text-slate-100 p-1 rounded-lg hover:bg-slate-800/70 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
+      <!-- Plain-English Summary -->
+      <p id="drawer-summary" class="text-xs sm:text-[13px] leading-relaxed text-slate-300"></p>
+
+      <!-- Step 5 Live 2D Fractal Waveform Panel (hidden except on Step 5) -->
+      <div id="fractal-canvas-wrap" class="hidden rounded-lg border border-purple-500/35 bg-slate-950/80 p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between text-[10px] font-mono">
+          <span class="text-purple-300 font-semibold">3-TIER FRACTAL LOCK (0.555 &mu;s)</span>
+          <span class="text-amber-300">E_sat &approx; 116.6 kV/m</span>
+        </div>
+        <canvas id="fractal-waveform-canvas" class="w-full h-36 rounded bg-[#05070e] block"></canvas>
+        <div class="flex justify-between text-[10px] font-mono text-slate-400">
+          <span class="text-amber-400">T1: 900.3 kHz</span>
+          <span class="text-cyan-400">T2: 29.51 MHz</span>
+          <span class="text-fuchsia-400">T3: 1.4204 GHz</span>
+        </div>
+      </div>
+
+      <!-- Key Metric Tiles -->
+      <div>
+        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-2">
+          Physical Parameters &amp; Bounds
+        </div>
+        <div id="drawer-metrics" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Lean 4 Theorems -->
+      <div>
+        <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-400/80 mb-2 flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Formalized Lean 4 Theorems
+        </div>
+        <div id="drawer-theorems" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Collapsible Pruned Mechanisms Audit Footer -->
+      <div class="pt-2 border-t border-slate-800/80">
+        <button id="btn-toggle-pruned"
+                class="w-full flex items-center justify-between text-[11px] font-mono text-slate-400 hover:text-slate-200 py-1 transition-colors">
+          <span>Pruned Mechanisms Audit</span>
+          <span id="pruned-chevron" class="transition-transform">&#9662;</span>
+        </button>
+        <div id="pruned-content" class="hidden mt-2 text-[11px] leading-relaxed text-slate-400 bg-slate-950/60 border border-slate-800 rounded-lg p-2.5 space-y-1.5">
+          <p>
+            <strong class="text-rose-300">Freund p-Holes (PRUNED):</strong> Shielded King&rsquo;s Chamber granite wall stress is only <span class="font-mono text-slate-200">0.52 MPa</span> (&ll; <span class="font-mono text-slate-200">10&ndash;50 MPa</span> granite activation threshold). Formally bounded in <span class="font-mono text-emerald-300">phole_pruning_bound</span>.
+          </p>
+          <p>
+            <strong class="text-rose-300">Near-Field / WiTricity @ 250 m (PRUNED):</strong> At <span class="font-mono text-slate-200">900.3 kHz</span>, pyramid <span class="font-mono text-slate-200">Q_rad &approx; 0.76 &lt; 1</span> (immediate radiation); dropping to <span class="font-mono text-slate-200">10&ndash;100 kHz</span> yields <span class="font-mono text-slate-200">k &approx; 0.0024</span> and <span class="font-mono text-slate-200">&eta; &approx; 1.4%</span> (worse than ground waves).
+          </p>
+          <p>
+            <strong class="text-rose-300">Passive Sky-DC Repeaters (PRUNED):</strong> A <span class="font-mono text-slate-200">32.2 m</span> obelisk harvests only <span class="font-mono text-slate-200">~0.4 mW</span> (fair weather) to <span class="font-mono text-slate-200">~8 W</span> (dust wind)&mdash;usable for a sync beacon, not kW/MW re-amplification.
+          </p>
+          <p>
+            <strong class="text-rose-300">Obelisk Kerr / GHz Gain (PRUNED):</strong> Solid granite <span class="font-mono text-slate-200">&chi;^(3)</span> is <span class="font-mono text-slate-200">&gt; 10^10&times;</span> weaker than Khufu&rsquo;s <span class="font-mono text-slate-200">H2</span> plasma and <span class="font-mono text-slate-200">1 atm</span> air (<span class="font-mono text-slate-200">&nu;_en/&omega; &approx; 336</span>) blocks GHz gain. Bounded in <span class="font-mono text-emerald-300">obelisk_linear_order1_regime</span>.
+          </p>
+          <p>
+            <strong class="text-slate-300">East-Face +6&deg;C &amp; Western ERT:</strong> Excluded as non-essential to the core electrodynamic loop.
+          </p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Expand Drawer Button (visible when drawer is collapsed) -->
+  <button id="btn-expand-drawer"
+          class="hidden fixed top-16 right-3 z-20 glass-panel rounded-lg px-3 py-2 text-xs font-mono text-slate-200 hover:text-purple-300 hover:border-purple-500/50 transition-all shadow-lg flex items-center gap-1.5">
+    <span>&larr;</span> Telemetry
+  </button>
+
+  <!-- Floating Viewport Controls (Bottom-Left) -->
+  <div class="fixed bottom-20 left-3 z-20 glass-panel rounded-xl p-3 w-60 sm:w-64 space-y-2.5 shadow-xl hidden sm:block" id="viewport-controls">
+    <!-- Shell Cutaway Opacity Slider -->
+    <div class="space-y-1">
+      <div class="flex items-center justify-between text-[11px] font-mono">
+        <span class="text-slate-300">Shell X-Ray Opacity</span>
+        <span id="opacity-val" class="text-amber-300">22%</span>
+      </div>
+      <input id="slider-opacity" type="range" min="5" max="90" value="22" class="w-full tve-slider" />
+    </div>
+
+    <!-- Playback & Camera Controls -->
+    <div class="flex items-center gap-1.5 pt-0.5">
+      <button id="btn-play-pause"
+              class="flex-1 text-[10px] font-mono px-2 py-1.5 rounded-lg border border-slate-700 bg-slate-900/70 text-slate-200 hover:border-purple-400/50 transition-all">
+        Pause
+      </button>
+      <button id="btn-reset-view"
+              class="flex-1 text-[10px] font-mono px-2 py-1.5 rounded-lg border border-slate-700 bg-slate-900/70 text-slate-300 hover:text-cyan-300 transition-all">
+        Reset View
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Step Navigation Bar -->
+  <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 glass-panel rounded-full px-2.5 sm:px-3.5 py-2 flex items-center gap-1.5 sm:gap-2 shadow-2xl max-w-[96vw]">
+    <button id="btn-prev-step"
+            class="px-2.5 py-1 rounded-full text-xs font-mono text-slate-300 hover:text-white hover:bg-slate-800/80 border border-transparent hover:border-slate-700 transition-all">
+      &larr; Prev
+    </button>
+    <div id="step-pills" class="flex items-center gap-1 sm:gap-1.5"></div>
+    <button id="btn-next-step"
+            class="px-2.5 py-1 rounded-full text-xs font-mono text-slate-300 hover:text-white hover:bg-slate-800/80 border border-transparent hover:border-slate-700 transition-all">
+      Next &rarr;
+    </button>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. STEP DEFINITIONS & TELEMETRY DATA (Plain-English + GizaTVEArchitecture.lean)
+    // =========================================================================
+    const STEPS = [
+      {
+        id: 0,
+        short: "Overview",
+        title: "Full System Overview (From Groundwater to Obelisks)",
+        summary: "The whole setup works as one connected machine: deep moving water and a hydraulic pulse at the bottom, a dry insulating limestone shell and sky-charged metal cap around the outside, a water-and-hydrogen granite core in the middle, and ground-hugging radio waves broadcasting out to nearby granite obelisks.",
+        cameraPos: [32, 18, 36],
+        target: [6, 3.5, 0],
+        metrics: [
+          { label: "Operational Era", value: "11,000+ yrs ago", color: "text-slate-200" },
+          { label: "Formal Proofs", value: "Zero Axioms", color: "text-emerald-300" },
+          { label: "Core Output", value: "64 kW – 17.2 MW", color: "text-purple-300" },
+          { label: "Obelisk Power", value: "294 W – 79 kW", color: "text-amber-300" }
+        ],
+        theorems: ["tve_energy_conservation", "fractal_ladder_zpf_boost", "obelisk_quarter_wave_match"]
+      },
+      {
+        id: 1,
+        short: "Base & Water",
+        title: "The Base: Deep Water & Hydraulic Heartbeat",
+        summary: "Water pushing up through 900 m of wet quartz sand acts like a gentle, permanent natural battery—cleaner, low-mineral water actually boosts the voltage from -0.77 V up to -7.8 V. Where sand grains press tightly together, microscopic contact pressure hits ~3.97 GPa. Meanwhile, the underground chamber and well shaft act like a giant water-hammer ram pump, sending a steady 1–20 Hz mechanical thump up into the rock.",
+        cameraPos: [16, -2.5, 18],
+        target: [0, -5.0, 0],
+        metrics: [
+          { label: "Streaming Voltage", value: "-0.77 V to -7.8 V", color: "text-cyan-300" },
+          { label: "Grain Contact Stress", value: "~3.97 GPa", color: "text-cyan-300" },
+          { label: "Ram Pump Beat", value: "1–20 Hz pulses", color: "text-cyan-300" },
+          { label: "Aquifer Depth", value: "900 m wet sand", color: "text-slate-200" }
+        ],
+        theorems: ["streaming_potential_low_tds_amplification", "relaxation_timescale_hierarchy"]
+      },
+      {
+        id: 2,
+        short: "Shell & Sky",
+        title: "The Shell: Insulating Horn & Sky Battery",
+        summary: "Limestone is NOT piezoelectric—it is an electrical insulator and a giant focusing funnel. Its wide base tapers into the small inner granite room, boosting upward ground vibrations by more than 31×. No lightning is needed: Earth's atmosphere is naturally positively charged above negatively charged ground water, giving the metal cap +17.6 kV on calm days and +1.47 MV in dusty desert winds. The intact, bone-dry outer limestone casing keeps that charge from leaking away (100,000× better than damp stone).",
+        cameraPos: [22, 17, 24],
+        target: [0, 9.5, 0],
+        metrics: [
+          { label: "Horn Focusing", value: ">31× vibration boost", color: "text-amber-300" },
+          { label: "Sky-to-Water Bias", value: "+17.6 kV to +1.47 MV", color: "text-amber-300" },
+          { label: "Dry Casing Hold", value: "100,000× better RC", color: "text-emerald-300" },
+          { label: "Steady Corona", value: "~147 W (6.89 kJ)", color: "text-slate-200" }
+        ],
+        theorems: ["geometric_horn_gain", "dry_casing_rc_gate"]
+      },
+      {
+        id: 3,
+        short: "Core & Coffer",
+        title: "The Granite Core & Baffled Water Coffer",
+        summary: "The 5 stacked chambers above and the 30 m Big Void protect the granite room from crushing weight, while trace natural radioactivity in the red granite gently pre-ionizes the air. Inside sits a solid carved granite coffer holding ~1,166 L of water—no feed pipes needed, just periodic refills. High voltage hitting the water creates a glowing plasma-steam discharge (CGDE) that splits water into hydrogen and oxygen (separated by a hanging divider so they don't mix and explode—an accident matching the 18.7 atm force needed to crack the 50-ton ceiling beams) and self-oscillates like a transistorless radio transmitter at 900.3 kHz through an ~11.5 m copper busbar.",
+        cameraPos: [4.2, 5.2, 4.8],
+        target: [-0.35, 4.45, 0.0],
+        metrics: [
+          { label: "Coffer Water", value: "~1,166 L (1.18 m³)", color: "text-cyan-300" },
+          { label: "Radio Self-Osc.", value: "900.3 kHz (no tubes)", color: "text-amber-300" },
+          { label: "Copper Busbar", value: "~11.5 m (15.5 μH)", color: "text-amber-300" },
+          { label: "Beam Crack Force", value: "18.7 atm vs 18.5 atm", color: "text-rose-300" }
+        ],
+        theorems: ["cgde_ndr_self_oscillation", "beam_safety_and_overpressure"]
+      },
+      {
+        id: 4,
+        short: "Dry H₂ & GHz",
+        title: "Dry Hydrogen & The 1.42 GHz TVE Stage",
+        summary: "Liquid water and thick steam absorb microwaves too fast, so the high-frequency vacuum-tapping stage must happen in dry, low-pressure hydrogen gas (around 0.5 Torr) above the waterline. Hydrogen sparks at less than half the voltage of ordinary air, so the sky-biased chamber fires selectively inside hydrogen. Under TVE, this thin plasma becomes 10 billion times more nonlinear than solid quartz, letting it tap residual vacuum helicity at hydrogen's natural 1.4204 GHz frequency, while the copper-lined 21 cm shafts are sized perfectly to guide that single wave.",
+        cameraPos: [9.5, 8.2, 11.5],
+        target: [0, 5.6, 0],
+        metrics: [
+          { label: "Dry H₂ Window", value: "~0.5 Torr (≤ 1.28)", color: "text-purple-300" },
+          { label: "Plasma Nonlinearity", value: "10¹⁰× stronger than quartz", color: "text-fuchsia-300" },
+          { label: "Atomic H Line", value: "1.4204 GHz (21 cm)", color: "text-amber-300" },
+          { label: "H₂ Spark Advantage", value: "< 0.5× air voltage", color: "text-slate-200" }
+        ],
+        theorems: ["collisional_damping_gate", "shaft_single_mode_window"]
+      },
+      {
+        id: 5,
+        short: "3-Tier Lock",
+        title: "The 3-Tier Frequency Lock",
+        summary: "All three nested sizes lock together in time: the outer pyramid rings at 900.3 kHz, the granite room sits in the middle at 29.51 MHz, and the dry hydrogen core operates at 1.4204 GHz (where vacuum mode density is 2.4 million times higher). In just one single half-beat of the pyramid's 900.3 kHz wave (0.555 microseconds), the hydrogen plasma builds up massive gain (>10 billion×) and dumps its pulse right back into the pyramid at the exact moment to keep it ringing. Instead of running away infinitely, the plasma naturally detunes and caps itself at 116.6 kV/m—locking steady output between 64 kW (coffer scale) and 17.2 MW (full chamber scale).",
+        cameraPos: [18, 10, 20],
+        target: [0, 5.0, 0],
+        metrics: [
+          { label: "Vacuum Mode Boost", value: "2.4 million× higher", color: "text-purple-300" },
+          { label: "Half-Beat Lock", value: "0.555 μs (>10¹⁰× gain)", color: "text-fuchsia-300" },
+          { label: "Self-Quench Cap", value: "116.6 kV/m (Kerr)", color: "text-emerald-300" },
+          { label: "Steady Output", value: "64 kW – 17.2 MW", color: "text-amber-300" }
+        ],
+        theorems: ["uniting_timescale_lock_closed_loop", "kerr_saturation_ceiling"]
+      },
+      {
+        id: 6,
+        short: "Obelisks",
+        title: "Ground-Wave Broadcast, Wet Grounding & Clock Lock",
+        summary: "The 21 cm shafts point upward into the sky (32.5°–45°), so external coupling runs on Khufu's 900.3 kHz ground wave hugging damp Nile soil. Granite obelisks (20.7–32.2 m) act strictly as Order-1 linear receivers (0.95–1.48 MHz)—solid granite is 10 billion× too stiff for Kerr mixing and 1 atm air blocks GHz gain. Sinking the foundation into the wet water table (≤ 1.5 Ω) is mandatory to keep efficiency ≥ 50% (dry limestone crushes it below 7%). At 250 m, one obelisk pulls ~2.3% (294 W – 79 kW), while > 31% skyward escape and < 10 non-overlapping slots cap a full plateau ring at ~30–40%. Farther out (5–100 km), the wave acts as a master clock—delivering 14.8 V at Heliopolis (20 km) and 1.3 V at 100 km to injection-lock distant local oscillators to Khufu's exact 1.111 μs time step.",
+        cameraPos: [30, 12, 26],
+        target: [14, 3.0, 0],
+        metrics: [
+          { label: "Obelisk Resonance", value: "0.95–1.48 MHz", color: "text-amber-300" },
+          { label: "Wet Ground Gate", value: "≤ 1.5 Ω → ≥50% η", color: "text-cyan-300" },
+          { label: "Plateau Capture", value: "2.3% / ~35% ring", color: "text-emerald-300" },
+          { label: "Clock Lock Range", value: "5–100 km • 1.11 μs", color: "text-fuchsia-300" }
+        ],
+        theorems: [
+          "obelisk_quarter_wave_match",
+          "exterior_obelisk_coupling_decay",
+          "obelisk_wet_grounding_efficiency_gate",
+          "monopole_skyward_escape_bound",
+          "plateau_ring_independent_node_cap",
+          "adler_injection_lock_bandwidth",
+          "obelisk_linear_order1_regime"
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. GLOBAL STATE & THREE.JS OBJECTS
+    // =========================================================================
+    let scene, camera, renderer, controls;
+    let isPlaying = true;
+    let currentStep = 0;
+    let simTime = 0;
+
+    // Camera lerp state
+    let isLerping = false;
+    const lerpCamPos = new THREE.Vector3();
+    const lerpTarget = new THREE.Vector3();
+
+    // Addressable 3D Groups & Animated References (Organized by Additive Layer 1..6)
+    const groups = {};
+    const animRefs = {
+      // Layer 1: Aquifer & Ram Pump
+      ionParticles: null,
+      ramRings: [],
+      // Layer 2: Limestone Horn & Sky-to-Apex Corona
+      hornRings: [],
+      skyParticles: null,
+      // Layer 3: Coffer CGDE, H2/O2 Bubbles & Busbar Pulses
+      h2Bubbles: null,
+      o2Bubbles: null,
+      cgdeGlow: null,
+      busbarPulses: [],
+      busCurve: null,
+      // Layer 4: Dry H2 1.42 GHz Plasma & 21 cm Shaft Packets
+      h2PlasmaWaves: [],
+      shaftPackets: [],
+      // Layer 5: 3-Tier Concentric Fractal Resonance Shells
+      fractalShells: [],
+      // Layer 6: 900.3 kHz Ground-Wave Rings, Obelisk Glow & Skyward Cones
+      groundWaveRings: [],
+      obeliskGlow: null,
+      shaftCones: [],
+      shellMat: null,
+      apexMat: null
+    };
+
+    // Helper: returns true if additive layer N (1..6) is active on the current step
+    function isLayerActive(layerNum) {
+      return currentStep === 0 || currentStep >= layerNum;
+    }
+
+    // =========================================================================
+    // 3. BUILD PROCEDURAL 3D SCENE (1 unit = 10 m, Base at y = 0)
+    // =========================================================================
+    function initThree() {
+      const container = document.getElementById('canvas-container');
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x06080f, 0.0085);
+
+      camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 400);
+      camera.position.set(...STEPS[0].cameraPos);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.maxDistance = 120;
+      controls.minDistance = 2.0;
+      controls.target.set(...STEPS[0].target);
+
+      // Cancel camera lerp if user manually orbits
+      controls.addEventListener('start', () => {
+        isLerping = false;
+      });
+
+      // Lighting
+      const ambient = new THREE.AmbientLight(0x94a3b8, 0.75);
+      scene.add(ambient);
+
+      const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.9);
+      dirLight.position.set(25, 35, 20);
+      scene.add(dirLight);
+
+      const purpleLight = new THREE.PointLight(0xc084fc, 1.4, 25);
+      purpleLight.position.set(0, 5.2, 0);
+      scene.add(purpleLight);
+
+      const cyanLight = new THREE.PointLight(0x38bdf8, 1.2, 28);
+      cyanLight.position.set(0, -5.0, 0);
+      scene.add(cyanLight);
+
+      // Build all subsystems
+      buildGroundPlane();
+      buildAquiferAndRamPump();
+      buildExtendedSubsurface();
+      buildLimestoneShellAndApex();
+      buildInternalChambers();
+      buildCofferAndPlasma();
+      buildWaveguideShafts();
+      buildFractalShells();
+      buildObeliskAndGroundWaves();
+
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function buildGroundPlane() {
+      const grp = new THREE.Group();
+      const grid = new THREE.GridHelper(90, 45, 0x1e293b, 0x0f172a);
+      grid.position.y = 0.01;
+      grp.add(grid);
+
+      const planeGeo = new THREE.PlaneGeometry(90, 90);
+      const planeMat = new THREE.MeshBasicMaterial({
+        color: 0x0b1120,
+        transparent: true,
+        opacity: 0.45,
+        side: THREE.DoubleSide
+      });
+      const plane = new THREE.Mesh(planeGeo, planeMat);
+      plane.rotation.x = -Math.PI / 2;
+      grp.add(plane);
+
+      groups.ground = grp;
+      scene.add(grp);
+    }
+
+    function buildAquiferAndRamPump() {
+      const grp = new THREE.Group();
+
+      // Translucent wet quartz-sand aquifer stratum (y = -3.0 to -14.0)
+      const aqGeo = new THREE.BoxGeometry(30, 11, 30);
+      const aqMat = new THREE.MeshPhongMaterial({
+        color: 0x082f49,
+        emissive: 0x0c4a6e,
+        emissiveIntensity: 0.25,
+        transparent: true,
+        opacity: 0.28,
+        depthWrite: false
+      });
+      const aqMesh = new THREE.Mesh(aqGeo, aqMat);
+      aqMesh.position.set(0, -8.5, 0);
+      grp.add(aqMesh);
+
+      const aqEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(aqGeo),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.25 })
+      );
+      aqEdges.position.copy(aqMesh.position);
+      grp.add(aqEdges);
+
+      // Rising streaming-potential ion particles
+      const ionCount = 260;
+      const ionPos = new Float32Array(ionCount * 3);
+      for (let i = 0; i < ionCount; i++) {
+        ionPos[i * 3] = (Math.random() - 0.5) * 24;
+        ionPos[i * 3 + 1] = -14 + Math.random() * 11;
+        ionPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
+      }
+      const ionGeo = new THREE.BufferGeometry();
+      ionGeo.setAttribute('position', new THREE.BufferAttribute(ionPos, 3));
+      const ionMat = new THREE.PointsMaterial({
+        color: 0x38bdf8,
+        size: 0.22,
+        transparent: true,
+        opacity: 0.75
+      });
+      const ions = new THREE.Points(ionGeo, ionMat);
+      grp.add(ions);
+      animRefs.ionParticles = ions;
+
+      // Subterranean Chamber (y = -3.0)
+      const subGeo = new THREE.BoxGeometry(1.4, 0.6, 0.9);
+      const subMat = new THREE.MeshPhongMaterial({
+        color: 0x0284c7,
+        emissive: 0x0369a1,
+        emissiveIntensity: 0.5,
+        transparent: true,
+        opacity: 0.85
+      });
+      const subChamber = new THREE.Mesh(subGeo, subMat);
+      subChamber.position.set(0, -3.0, 0);
+      grp.add(subChamber);
+
+      // Descending Passage (26.5 deg from north face to subterranean chamber)
+      const descLen = 10.5;
+      const descGeo = new THREE.BoxGeometry(0.18, 0.18, descLen);
+      const passMat = new THREE.MeshPhongMaterial({ color: 0x475569, emissive: 0x1e293b });
+      const descPass = new THREE.Mesh(descGeo, passMat);
+      descPass.position.set(0, -0.6, -4.6);
+      descPass.rotation.x = THREE.MathUtils.degToRad(26.5);
+      grp.add(descPass);
+
+      // Well Shaft
+      const wellGeo = new THREE.CylinderGeometry(0.08, 0.08, 4.8, 8);
+      const well = new THREE.Mesh(wellGeo, new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.6 }));
+      well.position.set(-0.3, -0.6, -1.6);
+      grp.add(well);
+
+      // Pulsing 1-20 Hz cyan water-hammer rings propagating upward
+      for (let i = 0; i < 4; i++) {
+        const ringGeo = new THREE.RingGeometry(0.5, 0.72, 32);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.65
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(0, -3.0, 0);
+        ring.userData = { phase: i * 0.25 };
+        grp.add(ring);
+        animRefs.ramRings.push(ring);
+      }
+
+      groups.aquifer = grp;
+      scene.add(grp);
+    }
+
+    function buildExtendedSubsurface() {
+      const grp = new THREE.Group();
+      grp.visible = true; // ALWAYS visible
+
+      const shaftMat = new THREE.MeshPhongMaterial({
+        color: 0x1e3a8a,
+        emissive: 0x1d4ed8,
+        emissiveIntensity: 0.3,
+        transparent: true,
+        opacity: 0.55
+      });
+      const helixMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7 });
+
+      // Two rows of 4 helical shafts descending to two 8x8x8 unit (80m) cubes
+      const rowZ = [-4.5, 4.5];
+      const colX = [-6, -2, 2, 6];
+      const shaftH = 22; // stylized deep extension
+
+      rowZ.forEach((z) => {
+        // 80m x 80m x 80m cubic chamber (8x8x8 units)
+        const cubeGeo = new THREE.BoxGeometry(8, 8, 8);
+        const cubeMat = new THREE.MeshPhongMaterial({
+          color: 0x0f172a,
+          emissive: 0x0284c7,
+          emissiveIntensity: 0.25,
+          transparent: true,
+          opacity: 0.5
+        });
+        const cube = new THREE.Mesh(cubeGeo, cubeMat);
+        cube.position.set(0, -shaftH - 4, z);
+        grp.add(cube);
+
+        const cubeEdges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(cubeGeo),
+          new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.6 })
+        );
+        cubeEdges.position.copy(cube.position);
+        grp.add(cubeEdges);
+
+        colX.forEach((x) => {
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, shaftH, 12, 1, true), shaftMat);
+          cyl.position.set(x, -shaftH / 2, z);
+          grp.add(cyl);
+
+          // Spiral pathway around each shaft
+          const pts = [];
+          const turns = 12;
+          for (let k = 0; k <= 80; k++) {
+            const t = k / 80;
+            const ang = t * Math.PI * 2 * turns;
+            pts.push(new THREE.Vector3(
+              x + Math.cos(ang) * 0.52,
+              -t * shaftH,
+              z + Math.sin(ang) * 0.52
+            ));
+          }
+          const helixGeo = new THREE.BufferGeometry().setFromPoints(pts);
+          grp.add(new THREE.Line(helixGeo, helixMat));
+        });
+      });
+
+      groups.subsurface = grp;
+      scene.add(grp);
+    }
+
+    function buildLimestoneShellAndApex() {
+      const grp = new THREE.Group();
+
+      // Great Pyramid Limestone Shell: Base 23.033 x 23.033, Height 14.66
+      const radius = 23.033 / Math.SQRT2;
+      const pyrGeo = new THREE.ConeGeometry(radius, 14.66, 4);
+      const shellMat = new THREE.MeshPhongMaterial({
+        color: 0xd6c7a1,
+        emissive: 0x332b1c,
+        emissiveIntensity: 0.15,
+        transparent: true,
+        opacity: 0.22,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      animRefs.shellMat = shellMat;
+
+      const pyrMesh = new THREE.Mesh(pyrGeo, shellMat);
+      pyrMesh.position.y = 14.66 / 2;
+      pyrMesh.rotation.y = Math.PI / 4;
+      grp.add(pyrMesh);
+
+      // Crisp wireframe edges
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(pyrGeo),
+        new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.42 })
+      );
+      edges.position.copy(pyrMesh.position);
+      edges.rotation.copy(pyrMesh.rotation);
+      grp.add(edges);
+
+      // Conductive Apex Cap (+ Anode) at y = 14.66
+      const capH = 1.25;
+      const capR = (radius * capH) / 14.66;
+      const capGeo = new THREE.ConeGeometry(capR, capH, 4);
+      const apexMat = new THREE.MeshPhongMaterial({
+        color: 0xfbbf24,
+        emissive: 0xf59e0b,
+        emissiveIntensity: 0.85,
+        shininess: 100
+      });
+      animRefs.apexMat = apexMat;
+      const cap = new THREE.Mesh(capGeo, apexMat);
+      cap.position.y = 14.66 - capH / 2 + 0.02;
+      cap.rotation.y = Math.PI / 4;
+      grp.add(cap);
+
+      // Animated vertical sky-to-apex DC field particles
+      const skyCount = 90;
+      const skyPos = new Float32Array(skyCount * 3);
+      for (let i = 0; i < skyCount; i++) {
+        skyPos[i * 3] = (Math.random() - 0.5) * 3.5;
+        skyPos[i * 3 + 1] = 14.8 + Math.random() * 7.5;
+        skyPos[i * 3 + 2] = (Math.random() - 0.5) * 3.5;
+      }
+      const skyGeo = new THREE.BufferGeometry();
+      skyGeo.setAttribute('position', new THREE.BufferAttribute(skyPos, 3));
+      const skyPts = new THREE.Points(skyGeo, new THREE.PointsMaterial({
+        color: 0xfbbf24,
+        size: 0.18,
+        transparent: true,
+        opacity: 0.8
+      }));
+      grp.add(skyPts);
+      animRefs.skyParticles = skyPts;
+
+      // Layer 2: Upward-focusing golden acoustic horn wave rings (Base -> King's Chamber)
+      for (let i = 0; i < 4; i++) {
+        const hGeo = new THREE.RingGeometry(0.92, 1.0, 4);
+        const hMat = new THREE.MeshBasicMaterial({
+          color: 0xfbbf24,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.55
+        });
+        const hRing = new THREE.Mesh(hGeo, hMat);
+        hRing.rotation.x = -Math.PI / 2;
+        hRing.rotation.z = Math.PI / 4;
+        hRing.position.y = 0.2;
+        hRing.userData = { phase: i * 0.25 };
+        grp.add(hRing);
+        animRefs.hornRings.push(hRing);
+      }
+
+      groups.shell = grp;
+      scene.add(grp);
+    }
+
+    function buildInternalChambers() {
+      const grp = new THREE.Group();
+
+      const stoneMat = new THREE.MeshPhongMaterial({
+        color: 0x64748b,
+        emissive: 0x1e293b,
+        transparent: true,
+        opacity: 0.72
+      });
+
+      // Ascending Passage (26.5 deg)
+      const ascPass = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 4.2), stoneMat);
+      ascPass.position.set(0, 1.1, -3.5);
+      ascPass.rotation.x = -THREE.MathUtils.degToRad(26.5);
+      grp.add(ascPass);
+
+      // Horizontal Passage + Queen's Chamber (y = +2.1)
+      const horizPass = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 3.6), stoneMat);
+      horizPass.position.set(0, 2.1, -0.4);
+      grp.add(horizPass);
+
+      const qc = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.62, 0.52), stoneMat);
+      qc.position.set(0, 2.1, 0.9);
+      grp.add(qc);
+
+      // Grand Gallery
+      const gg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.85, 4.7), stoneMat);
+      gg.position.set(0, 3.2, -0.5);
+      gg.rotation.x = -THREE.MathUtils.degToRad(26.5);
+      grp.add(gg);
+
+      // ScanPyramids Big Void (~30 m = 3.0 units translucent structural void above Grand Gallery)
+      const bvGeo = new THREE.BoxGeometry(0.75, 0.75, 3.0);
+      const bvMesh = new THREE.Mesh(bvGeo, new THREE.MeshPhongMaterial({
+        color: 0x94a3b8,
+        emissive: 0x334155,
+        transparent: true,
+        opacity: 0.25,
+        depthWrite: false
+      }));
+      bvMesh.position.set(0, 5.2, -0.8);
+      bvMesh.rotation.x = -THREE.MathUtils.degToRad(20);
+      grp.add(bvMesh);
+      const bvEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(bvGeo),
+        new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 })
+      );
+      bvEdges.position.copy(bvMesh.position);
+      bvEdges.rotation.copy(bvMesh.rotation);
+      grp.add(bvEdges);
+
+      // Antechamber (y = +4.3) with 3 vertical granite baffle grooves
+      const anteMat = new THREE.MeshPhongMaterial({
+        color: 0x991b1b,
+        emissive: 0x450a0a,
+        transparent: true,
+        opacity: 0.85
+      });
+      const ante = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.45, 0.4), anteMat);
+      ante.position.set(0, 4.3, -1.15);
+      grp.add(ante);
+      for (let i = -1; i <= 1; i++) {
+        const baffle = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.04), new THREE.MeshPhongMaterial({ color: 0xd97706 }));
+        baffle.position.set(0, 4.3, -1.15 + i * 0.11);
+        grp.add(baffle);
+      }
+
+      // King's Chamber (y = +4.3) in dark-red Aswan granite (1.05 x 0.58 x 0.52 scaled slightly for visibility)
+      const kcGeo = new THREE.BoxGeometry(1.6, 0.95, 0.9);
+      const kcMat = new THREE.MeshPhongMaterial({
+        color: 0x7f1d1d,
+        emissive: 0x450a0a,
+        transparent: true,
+        opacity: 0.35,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const kcMesh = new THREE.Mesh(kcGeo, kcMat);
+      kcMesh.position.set(0, 4.55, 0);
+      grp.add(kcMesh);
+
+      const kcEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(kcGeo),
+        new THREE.LineBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.75 })
+      );
+      kcEdges.position.copy(kcMesh.position);
+      grp.add(kcEdges);
+
+      // 5 Stacked Relieving Beams above King's Chamber
+      const beamMat = new THREE.MeshPhongMaterial({
+        color: 0x7c2d12,
+        emissive: 0x431407,
+        transparent: true,
+        opacity: 0.65
+      });
+      for (let b = 0; b < 5; b++) {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.14, 0.92), beamMat);
+        beam.position.set(0, 5.18 + b * 0.24, 0);
+        grp.add(beam);
+      }
+
+      groups.chambers = grp;
+      scene.add(grp);
+    }
+
+    function buildCofferAndPlasma() {
+      const grp = new THREE.Group();
+      // Positioned in west end of King's Chamber (x = -0.35, y = 4.25, z = 0)
+      const cx = -0.35, cy = 4.25, cz = 0;
+
+      // Hollow Monolith Granite Coffer (scaled slightly for crisp Step 3 close-up)
+      const cofferMat = new THREE.MeshPhongMaterial({
+        color: 0x5c1919,
+        emissive: 0x2b0909,
+        transparent: true,
+        opacity: 0.78
+      });
+      // Floor + 4 thin walls
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.05, 0.34), cofferMat);
+      floor.position.set(cx, cy - 0.15, cz);
+      grp.add(floor);
+
+      const wallN = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.32, 0.04), cofferMat);
+      wallN.position.set(cx, cy, cz - 0.15);
+      grp.add(wallN);
+
+      const wallS = wallN.clone();
+      wallS.position.set(cx, cy, cz + 0.15);
+      grp.add(wallS);
+
+      const wallW = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.32, 0.34), cofferMat);
+      wallW.position.set(cx - 0.26, cy, cz);
+      grp.add(wallW);
+
+      const wallE = wallW.clone();
+      wallE.position.set(cx + 0.26, cy, cz);
+      grp.add(wallE);
+
+      // Water volume inside coffer
+      const water = new THREE.Mesh(
+        new THREE.BoxGeometry(0.48, 0.20, 0.26),
+        new THREE.MeshPhongMaterial({ color: 0x0284c7, transparent: true, opacity: 0.5 })
+      );
+      water.position.set(cx, cy - 0.03, cz);
+      grp.add(water);
+
+      // Submerged Vertical Baffle dividing H2 (left) and O2 (right)
+      const baffle = new THREE.Mesh(
+        new THREE.BoxGeometry(0.025, 0.28, 0.26),
+        new THREE.MeshPhongMaterial({ color: 0xfbbf24, emissive: 0xb45309, emissiveIntensity: 0.3 })
+      );
+      baffle.position.set(cx, cy + 0.03, cz);
+      grp.add(baffle);
+
+      // Glowing 420-520V CGDE Vapor-Plasma Sheath
+      const cgdeGlow = new THREE.Mesh(
+        new THREE.SphereGeometry(0.09, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0xe879f9, transparent: true, opacity: 0.85 })
+      );
+      cgdeGlow.position.set(cx - 0.11, cy - 0.02, cz);
+      grp.add(cgdeGlow);
+      animRefs.cgdeGlow = cgdeGlow;
+
+      // Helper to generate rising gas bubble particles on each side of the baffle
+      const makeBubbles = (xOffset, colorHex) => {
+        const count = 28;
+        const pos = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+          pos[i * 3] = cx + xOffset + (Math.random() - 0.5) * 0.16;
+          pos[i * 3 + 1] = 4.15 + Math.random() * 0.37;
+          pos[i * 3 + 2] = cz + (Math.random() - 0.5) * 0.18;
+        }
+        const bGeo = new THREE.BufferGeometry();
+        bGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const bMat = new THREE.PointsMaterial({
+          color: colorHex,
+          size: 0.032,
+          transparent: true,
+          opacity: 0.88
+        });
+        return new THREE.Points(bGeo, bMat);
+      };
+
+      animRefs.h2Bubbles = makeBubbles(-0.11, 0x38bdf8); // Cyan H2
+      animRefs.o2Bubbles = makeBubbles(0.11, 0xf97316);  // Orange O2
+      grp.add(animRefs.h2Bubbles, animRefs.o2Bubbles);
+
+      // 11.5 m Copper Busbar (15.5 uH) linking coffer to chamber wall
+      const busPts = [
+        new THREE.Vector3(cx + 0.26, cy + 0.08, cz),
+        new THREE.Vector3(0.45, cy + 0.08, cz),
+        new THREE.Vector3(0.75, 4.75, 0.38)
+      ];
+      const busCurve = new THREE.CatmullRomCurve3(busPts);
+      animRefs.busCurve = busCurve;
+      const busTube = new THREE.Mesh(
+        new THREE.TubeGeometry(busCurve, 16, 0.022, 8, false),
+        new THREE.MeshPhongMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.5 })
+      );
+      grp.add(busTube);
+
+      // Layer 3: 900.3 kHz current pulse packets along the copper busbar
+      for (let p = 0; p < 3; p++) {
+        const pMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.042, 10, 10),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a })
+        );
+        pMesh.userData = { phase: p / 3 };
+        grp.add(pMesh);
+        animRefs.busbarPulses.push(pMesh);
+      }
+
+      // Dry 0.5 Torr H2 Plasma Volume above coffer (Cherenkov violet-pink standing waves)
+      for (let w = 0; w < 3; w++) {
+        const wGeo = new THREE.RingGeometry(0.18 + w * 0.14, 0.22 + w * 0.14, 32);
+        const wMat = new THREE.MeshBasicMaterial({
+          color: w % 2 === 0 ? 0xc084fc : 0xf472b6,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.55
+        });
+        const wave = new THREE.Mesh(wGeo, wMat);
+        wave.position.set(0, 4.78, 0);
+        wave.rotation.x = Math.PI / 2;
+        wave.userData = { baseScale: 1 + w * 0.15, phase: w * 2.1 };
+        grp.add(wave);
+        animRefs.h2PlasmaWaves.push(wave);
+      }
+
+      groups.coffer = grp;
+      scene.add(grp);
+    }
+
+    function buildWaveguideShafts() {
+      const grp = new THREE.Group();
+
+      const cuMat = new THREE.MeshPhongMaterial({
+        color: 0xf59e0b,
+        emissive: 0xb45309,
+        emissiveIntensity: 0.55
+      });
+
+      const addShaft = (start, end) => {
+        const dir = new THREE.Vector3().subVectors(end, start);
+        const len = dir.length();
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, len, 10), cuMat);
+        cyl.position.copy(start).addScaledVector(dir, 0.5);
+        cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        grp.add(cyl);
+
+        // Layer 4: Rapid 1.42 GHz microwave pulse packets traveling up the 21 cm shaft
+        for (let k = 0; k < 3; k++) {
+          const pkt = new THREE.Mesh(
+            new THREE.SphereGeometry(0.09, 10, 10),
+            new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.9 })
+          );
+          pkt.userData = { start: start.clone(), end: end.clone(), phase: k / 3 };
+          grp.add(pkt);
+          animRefs.shaftPackets.push(pkt);
+        }
+
+        // 60-deg skyward RF exit cone (Layer 6)
+        const coneH = 7.5;
+        const coneR = coneH * Math.tan(THREE.MathUtils.degToRad(30));
+        const coneGeo = new THREE.ConeGeometry(coneR, coneH, 24, 1, true);
+        const coneMat = new THREE.MeshBasicMaterial({
+          color: 0xe879f9,
+          transparent: true,
+          opacity: 0.16,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const cone = new THREE.Mesh(coneGeo, coneMat);
+        // Point apex at exit, open mouth skyward along dir
+        cone.position.copy(end).addScaledVector(dir.clone().normalize(), coneH / 2);
+        cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.clone().normalize());
+        grp.add(cone);
+        animRefs.shaftCones.push(cone);
+      };
+
+      // North Shaft (~32.5 deg) & South Shaft (~45 deg) exiting near y = +7.8
+      addShaft(new THREE.Vector3(0, 4.6, -0.45), new THREE.Vector3(0, 7.8, -5.45));
+      addShaft(new THREE.Vector3(0, 4.6, 0.45), new THREE.Vector3(0, 7.8, 3.65));
+
+      groups.shafts = grp;
+      scene.add(grp);
+    }
+
+    function buildFractalShells() {
+      const grp = new THREE.Group();
+
+      // Tier 1: 900.3 kHz Pyramid Body energy shell (amber wireframe)
+      const t1Geo = new THREE.ConeGeometry(23.033 / Math.SQRT2, 14.66, 4);
+      const t1Edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(t1Geo),
+        new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.0 })
+      );
+      t1Edges.position.y = 14.66 / 2;
+      t1Edges.rotation.y = Math.PI / 4;
+      t1Edges.userData = { tier: 1, baseScale: 1.015 };
+      grp.add(t1Edges);
+
+      // Tier 2: 29.51 MHz King's Chamber energy shell (cyan wireframe)
+      const t2Geo = new THREE.BoxGeometry(1.75, 1.1, 1.05);
+      const t2Edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(t2Geo),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0 })
+      );
+      t2Edges.position.set(0, 4.55, 0);
+      t2Edges.userData = { tier: 2, baseScale: 1.0 };
+      grp.add(t2Edges);
+
+      // Tier 3: 1.4204 GHz Dry H2 Core energy sphere (fuchsia wireframe)
+      const t3Geo = new THREE.IcosahedronGeometry(0.42, 1);
+      const t3Edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(t3Geo),
+        new THREE.LineBasicMaterial({ color: 0xe879f9, transparent: true, opacity: 0.0 })
+      );
+      t3Edges.position.set(0, 4.78, 0);
+      t3Edges.userData = { tier: 3, baseScale: 1.0 };
+      grp.add(t3Edges);
+
+      animRefs.fractalShells.push(t1Edges, t2Edges, t3Edges);
+      groups.fractal = grp;
+      scene.add(grp);
+    }
+
+    function buildObeliskAndGroundWaves() {
+      const grp = new THREE.Group();
+
+      // Exterior 32.2 m (3.22 units) Granite Obelisk at d = 250 m (x = 25.0)
+      const ox = 25.0;
+      const shaftGeo = new THREE.CylinderGeometry(0.14, 0.24, 2.85, 4);
+      const obMat = new THREE.MeshPhongMaterial({
+        color: 0x7f1d1d,
+        emissive: 0x450a0a,
+        shininess: 40
+      });
+      const obShaft = new THREE.Mesh(shaftGeo, obMat);
+      obShaft.position.set(ox, 2.85 / 2, 0);
+      obShaft.rotation.y = Math.PI / 4;
+      grp.add(obShaft);
+
+      // Electrum Pyramidion Cap
+      const obCap = new THREE.Mesh(
+        new THREE.ConeGeometry(0.14, 0.37, 4),
+        new THREE.MeshPhongMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.9 })
+      );
+      obCap.position.set(ox, 2.85 + 0.37 / 2, 0);
+      obCap.rotation.y = Math.PI / 4;
+      grp.add(obCap);
+
+      // Quarter-wave resonance glow sleeve (0.95 MHz)
+      const glowGeo = new THREE.CylinderGeometry(0.24, 0.34, 3.22, 16, 1, true);
+      const glowMat = new THREE.MeshBasicMaterial({
+        color: 0xfbbf24,
+        transparent: true,
+        opacity: 0.25,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const obGlow = new THREE.Mesh(glowGeo, glowMat);
+      obGlow.position.set(ox, 3.22 / 2, 0);
+      grp.add(obGlow);
+      animRefs.obeliskGlow = obGlow;
+
+      // Animated expanding 900.3 kHz amber/gold ground-wave rings
+      for (let i = 0; i < 5; i++) {
+        const rGeo = new THREE.RingGeometry(0.92, 1.0, 64);
+        const rMat = new THREE.MeshBasicMaterial({
+          color: 0xf59e0b,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.45
+        });
+        const ring = new THREE.Mesh(rGeo, rMat);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.08;
+        ring.userData = { phase: i * 0.2 };
+        grp.add(ring);
+        animRefs.groundWaveRings.push(ring);
+      }
+
+      groups.obelisk = grp;
+      scene.add(grp);
+    }
+
+    // =========================================================================
+    // 4. ANIMATION LOOP & LIVE STEP 5 FRACTAL WAVEFORM CANVAS
+    // =========================================================================
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (isPlaying) {
+        simTime += 0.016;
+        updatePhysicsAnimations(simTime);
+      }
+
+      if (isLerping) {
+        camera.position.lerp(lerpCamPos, 0.065);
+        controls.target.lerp(lerpTarget, 0.065);
+        if (camera.position.distanceTo(lerpCamPos) < 0.05 && controls.target.distanceTo(lerpTarget) < 0.05) {
+          isLerping = false;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      if (currentStep === 5) {
+        drawFractalWaveform(simTime);
+      }
+    }
+
+    function updatePhysicsAnimations(t) {
+      const L1 = isLayerActive(1);
+      const L2 = isLayerActive(2);
+      const L3 = isLayerActive(3);
+      const L4 = isLayerActive(4);
+      const L5 = isLayerActive(5);
+      const L6 = isLayerActive(6);
+
+      // LAYER 1: Aquifer ions + Ram pump water-hammer rings
+      if (animRefs.ionParticles) {
+        animRefs.ionParticles.visible = L1;
+        if (L1) {
+          const pos = animRefs.ionParticles.geometry.attributes.position.array;
+          for (let i = 0; i < pos.length; i += 3) {
+            pos[i + 1] += 0.035;
+            if (pos[i + 1] > -3.0) pos[i + 1] = -14.0;
+          }
+          animRefs.ionParticles.geometry.attributes.position.needsUpdate = true;
+        }
+      }
+      animRefs.ramRings.forEach((ring) => {
+        ring.visible = L1;
+        if (L1) {
+          const p = (t * 0.45 + ring.userData.phase) % 1;
+          ring.position.y = -3.0 + p * 7.2;
+          const s = 0.8 + p * 3.5;
+          ring.scale.set(s, s, 1);
+          ring.material.opacity = (1 - p) * 0.65;
+        }
+      });
+
+      // LAYER 2: Limestone Horn focusing rings + Sky-to-Apex DC corona
+      animRefs.hornRings.forEach((hRing) => {
+        hRing.visible = L2;
+        if (L2) {
+          const p = (t * 0.35 + hRing.userData.phase) % 1;
+          hRing.position.y = 0.15 + p * 4.4;
+          const s = 11.2 * (1 - p) + 0.9 * p;
+          hRing.scale.set(s, s, 1);
+          hRing.material.opacity = Math.sin(p * Math.PI) * 0.55;
+        }
+      });
+      if (animRefs.skyParticles) {
+        animRefs.skyParticles.visible = L2;
+        if (L2) {
+          const pos = animRefs.skyParticles.geometry.attributes.position.array;
+          for (let i = 0; i < pos.length; i += 3) {
+            pos[i + 1] -= 0.05;
+            if (pos[i + 1] < 14.7) pos[i + 1] = 22.3;
+          }
+          animRefs.skyParticles.geometry.attributes.position.needsUpdate = true;
+        }
+      }
+
+      // LAYER 3: Coffer CGDE glow, H2/O2 bubbles & 900.3 kHz busbar pulses
+      const animateBubbles = (pts, speed) => {
+        if (!pts) return;
+        pts.visible = L3;
+        if (L3) {
+          const pos = pts.geometry.attributes.position.array;
+          for (let i = 0; i < pos.length; i += 3) {
+            pos[i + 1] += speed;
+            if (pos[i + 1] > 4.52) pos[i + 1] = 4.15;
+          }
+          pts.geometry.attributes.position.needsUpdate = true;
+        }
+      };
+      animateBubbles(animRefs.h2Bubbles, 0.0055);
+      animateBubbles(animRefs.o2Bubbles, 0.0038);
+
+      if (animRefs.cgdeGlow) {
+        animRefs.cgdeGlow.visible = L3;
+        if (L3) {
+          const pulse = 0.88 + 0.22 * Math.sin(t * 18);
+          animRefs.cgdeGlow.scale.setScalar(pulse);
+        }
+      }
+      animRefs.busbarPulses.forEach((pMesh) => {
+        pMesh.visible = L3;
+        if (L3 && animRefs.busCurve) {
+          const u = (t * 0.9 + pMesh.userData.phase) % 1;
+          pMesh.position.copy(animRefs.busCurve.getPoint(u));
+        }
+      });
+
+      // LAYER 4: Dry H2 1.42 GHz standing waves & 21 cm shaft packets
+      animRefs.h2PlasmaWaves.forEach((w) => {
+        w.visible = L4;
+        if (L4) {
+          const s = w.userData.baseScale + 0.12 * Math.sin(t * 9 + w.userData.phase);
+          w.scale.set(s, s, 1);
+          w.material.opacity = 0.35 + 0.3 * Math.abs(Math.sin(t * 6 + w.userData.phase));
+        }
+      });
+      animRefs.shaftPackets.forEach((pkt) => {
+        pkt.visible = L4;
+        if (L4) {
+          const u = (t * 1.3 + pkt.userData.phase) % 1;
+          pkt.position.lerpVectors(pkt.userData.start, pkt.userData.end, u);
+        }
+      });
+
+      // LAYER 5: 3-Tier Concentric Fractal Resonance Shells
+      animRefs.fractalShells.forEach((shell) => {
+        shell.visible = L5;
+        if (L5) {
+          const freq = shell.userData.tier === 1 ? 3.0 : (shell.userData.tier === 2 ? 7.0 : 14.0);
+          const s = shell.userData.baseScale * (1 + 0.03 * Math.sin(t * freq));
+          shell.scale.setScalar(s);
+          shell.material.opacity = 0.28 + 0.25 * Math.abs(Math.sin(t * freq));
+        }
+      });
+
+      // LAYER 6: 900.3 kHz Ground-Wave Rings, Obelisk Resonance & Skyward Shaft Cones
+      animRefs.groundWaveRings.forEach((ring) => {
+        ring.visible = L6;
+        if (L6) {
+          const p = (t * 0.28 + ring.userData.phase) % 1;
+          const r = 11.5 + p * 20.0;
+          ring.scale.set(r, r, 1);
+          ring.material.opacity = (1 - p) * 0.52;
+        }
+      });
+      if (animRefs.obeliskGlow) {
+        animRefs.obeliskGlow.visible = L6;
+        if (L6) {
+          animRefs.obeliskGlow.material.opacity = 0.22 + 0.20 * Math.sin(t * 5);
+        }
+      }
+      animRefs.shaftCones.forEach((c) => {
+        c.visible = L6;
+        if (L6) {
+          c.material.opacity = 0.22 + 0.08 * Math.sin(t * 4);
+        }
+      });
+    }
+
+    function drawFractalWaveform(t) {
+      const canvas = document.getElementById('fractal-waveform-canvas');
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle center line & Kerr saturation ceiling
+      const midY = H * 0.55;
+      const satY = H * 0.16;
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+      ctx.setLineDash([4 * dpr, 4 * dpr]);
+      ctx.beginPath();
+      ctx.moveTo(0, satY);
+      ctx.lineTo(W, satY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Tier 1: 900.3 kHz half-period envelope (amber)
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.6 * dpr;
+      ctx.beginPath();
+      for (let x = 0; x < W; x++) {
+        const u = x / W;
+        const y = midY - Math.sin(u * Math.PI) * (H * 0.34);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Tier 2: 29.51 MHz King's Chamber bridge (cyan)
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+      ctx.lineWidth = 1.1 * dpr;
+      ctx.beginPath();
+      for (let x = 0; x < W; x++) {
+        const u = x / W;
+        const env = Math.sin(u * Math.PI);
+        const y = midY - env * Math.sin(u * 26 - t * 6) * (H * 0.20);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Tier 3: 1.4204 GHz parametric burst clamped at Order-3 Kerr ceiling (fuchsia)
+      ctx.strokeStyle = '#e879f9';
+      ctx.lineWidth = 1.3 * dpr;
+      ctx.beginPath();
+      for (let x = 0; x < W; x++) {
+        const u = x / W;
+        const growth = Math.min(1.0, Math.pow(Math.sin(u * Math.PI), 0.45) * 1.15);
+        const raw = growth * Math.sin(u * 130 - t * 18) * (H * 0.39);
+        const clamped = Math.max(-(midY - satY), Math.min(H * 0.36, raw));
+        const y = midY - clamped;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // 5. UI BINDINGS & STEP NAVIGATION
+    // =========================================================================
+    function setStep(idx) {
+      currentStep = (idx + STEPS.length) % STEPS.length;
+      const step = STEPS[currentStep];
+
+      // Smooth camera transition
+      lerpCamPos.set(...step.cameraPos);
+      lerpTarget.set(...step.target);
+      isLerping = true;
+
+      // Update Drawer Header & Summary
+      document.getElementById('drawer-step-badge').textContent = `STEP ${step.id}`;
+      document.getElementById('drawer-title').textContent = step.title;
+      document.getElementById('drawer-summary').textContent = step.summary;
+
+      // Show/Hide Step 5 Live Fractal Canvas
+      const fracWrap = document.getElementById('fractal-canvas-wrap');
+      if (currentStep === 5) {
+        fracWrap.classList.remove('hidden');
+      } else {
+        fracWrap.classList.add('hidden');
+      }
+
+      // Render Metrics
+      const metricsEl = document.getElementById('drawer-metrics');
+      metricsEl.innerHTML = step.metrics.map(m => `
+        <div class="rounded-lg bg-slate-900/75 border border-slate-800 px-2.5 py-2">
+          <div class="text-[10px] text-slate-400 truncate">${m.label}</div>
+          <div class="font-mono text-xs font-semibold ${m.color} mt-0.5 truncate">${m.value}</div>
+        </div>
+      `).join('');
+
+      // Render Lean 4 Theorem Pills
+      const thmEl = document.getElementById('drawer-theorems');
+      thmEl.innerHTML = step.theorems.map(t => `
+        <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-500/35">
+          ${t}
+        </span>
+      `).join('');
+
+      // Update Bottom Step Pills
+      document.querySelectorAll('.step-pill').forEach((btn, i) => {
+        if (i === currentStep) btn.classList.add('step-pill-active');
+        else btn.classList.remove('step-pill-active');
+      });
+
+      // Immediately refresh additive layer visibility even if paused
+      updatePhysicsAnimations(simTime);
+    }
+
+    function initUI() {
+      // Build numbered step pills 0..6
+      const pillsWrap = document.getElementById('step-pills');
+      STEPS.forEach((s, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'step-pill w-7 h-7 sm:w-8 sm:h-8 rounded-full font-mono text-xs border border-slate-700/90 bg-slate-900/70 text-slate-400 hover:text-slate-100 hover:border-slate-500 transition-all';
+        btn.textContent = i;
+        btn.title = `Step ${i}: ${s.title}`;
+        btn.addEventListener('click', () => setStep(i));
+        pillsWrap.appendChild(btn);
+      });
+
+      document.getElementById('btn-prev-step').addEventListener('click', () => setStep(currentStep - 1));
+      document.getElementById('btn-next-step').addEventListener('click', () => setStep(currentStep + 1));
+
+      // Drawer collapse / expand
+      const drawer = document.getElementById('telemetry-drawer');
+      const btnExpand = document.getElementById('btn-expand-drawer');
+      document.getElementById('btn-collapse-drawer').addEventListener('click', () => {
+        drawer.classList.add('translate-x-[115%]');
+        btnExpand.classList.remove('hidden');
+      });
+      btnExpand.addEventListener('click', () => {
+        drawer.classList.remove('translate-x-[115%]');
+        btnExpand.classList.add('hidden');
+      });
+
+      // Pruned Audit accordion
+      document.getElementById('btn-toggle-pruned').addEventListener('click', () => {
+        const content = document.getElementById('pruned-content');
+        const chev = document.getElementById('pruned-chevron');
+        content.classList.toggle('hidden');
+        chev.classList.toggle('rotate-180');
+      });
+
+      // Shell Cutaway Opacity slider
+      const slider = document.getElementById('slider-opacity');
+      const opVal = document.getElementById('opacity-val');
+      slider.addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        opVal.textContent = `${v}%`;
+        if (animRefs.shellMat) animRefs.shellMat.opacity = v / 100;
+      });
+
+      // Play / Pause
+      const btnPlay = document.getElementById('btn-play-pause');
+      btnPlay.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        btnPlay.textContent = isPlaying ? 'Pause' : 'Play';
+      });
+
+      // Reset View
+      document.getElementById('btn-reset-view').addEventListener('click', () => {
+        setStep(currentStep);
+      });
+
+      // Keyboard navigation
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') setStep(currentStep + 1);
+        else if (e.key === 'ArrowLeft') setStep(currentStep - 1);
+      });
+    }
+
+    function onWindowResize() {
+      if (!camera || !renderer) return;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // Boot everything on window load
+    window.onload = function () {
+      initThree();
+      initUI();
+      setStep(0);
+      animate();
+    };
+  </script>
+</body>
+</html>
