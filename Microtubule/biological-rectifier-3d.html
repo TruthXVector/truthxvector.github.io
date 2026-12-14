@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Biological Time Rectifier — 3D Interactive Mechanism (TVE)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #070a12; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+
+  .ui-chrome { transition: opacity 0.3s ease, transform 0.3s ease; }
+  body.hide-ui .ui-chrome { opacity: 0 !important; pointer-events: none !important; }
+
+  /* Top-Left Story Card + Collapsible Controls Button */
+  #topLeft {
+    position: fixed; top: 18px; left: 18px; max-width: 345px; z-index: 15;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  #storyCard {
+    padding: 14px 16px;
+    background: rgba(10, 15, 28, 0.86); border: 1px solid #26334d; border-radius: 12px;
+    backdrop-filter: blur(12px);
+  }
+  .kicker {
+    font-size: 10px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase;
+    color: #e879f9; margin-bottom: 4px;
+  }
+  #storyTitle { font-size: 16px; font-weight: 800; color: #f8fafc; margin-bottom: 5px; }
+  #storyBody { font-size: 12.2px; line-height: 1.5; color: #cbd5e1; }
+
+  #topActions { display: flex; gap: 7px; }
+  .pill-btn {
+    background: rgba(15, 23, 42, 0.88); color: #cbd5e1; border: 1px solid #334155;
+    border-radius: 8px; padding: 6px 10px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; backdrop-filter: blur(8px); transition: 0.15s;
+  }
+  .pill-btn:hover { border-color: #d946ef; color: #fff; background: #1e293b; }
+  .pill-btn.active { background: #4a1259; border-color: #d946ef; color: #fff; }
+
+  /* Collapsible Lab Controls Drawer */
+  #drawer {
+    display: none; width: 320px; max-height: calc(100vh - 230px); overflow-y: auto;
+    padding: 14px; background: rgba(10, 15, 28, 0.92); border: 1px solid #26334d;
+    border-radius: 12px; backdrop-filter: blur(12px); font-size: 12.5px;
+  }
+  #drawer.open { display: block; }
+  .sec {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.9px;
+    color: #38bdf8; margin: 10px 0 6px; padding-top: 7px; border-top: 1px solid #1e293b;
+    font-weight: 700;
+  }
+  .sec:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+  .row { margin-bottom: 8px; }
+  label { display: flex; justify-content: space-between; font-size: 11.5px; color: #cbd5e1; margin-bottom: 3px; }
+  input[type=range] { width: 100%; accent-color: #c026d3; cursor: pointer; }
+  input[type=range].cyan { accent-color: #22d3ee; }
+  input[type=range].amber { accent-color: #f97316; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 5px; }
+  button.ctrl {
+    background: #162036; color: #e2e8f0; border: 1px solid #334155; border-radius: 7px;
+    padding: 6px 7px; font-size: 11px; cursor: pointer; transition: 0.15s;
+  }
+  button.ctrl:hover { background: #243354; border-color: #c026d3; }
+  button.ctrl.active { background: #4a1259; border-color: #d946ef; color: #fff; }
+  button.ctrl.active-cyan { background: #083344; border-color: #22d3ee; color: #cffafe; }
+
+  /* Right-Side Broadcast Telemetry HUD (Stage 3) */
+  #hud {
+    position: fixed; top: 18px; right: 18px; width: 268px; padding: 14px 16px;
+    background: rgba(10, 15, 28, 0.88); border: 1px solid #26334d; border-radius: 12px;
+    backdrop-filter: blur(12px); z-index: 15;
+  }
+  #hud.dim { opacity: 0; pointer-events: none; transform: translateY(-6px); }
+  #regimeBadge {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.7px; margin-bottom: 10px;
+    background: #4a1259; color: #f5d0fe; border: 1px solid #d946ef;
+  }
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .metric { background: rgba(15, 23, 42, 0.85); border: 1px solid #1e293b; border-radius: 8px; padding: 7px 9px; }
+  .metric .k { font-size: 9.5px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+  .metric .v { font-size: 14.5px; font-weight: 800; color: #f8fafc; margin-top: 2px; }
+  .reentry-box { background: rgba(15, 23, 42, 0.85); border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; }
+  .reentry-title { display: flex; justify-content: space-between; font-size: 10.5px; color: #cbd5e1; margin-bottom: 6px; }
+  .steps { display: flex; gap: 6px; }
+  .step { flex: 1; height: 9px; border-radius: 5px; background: #1e293b; transition: background 0.1s, box-shadow 0.1s; }
+  .step.lit { background: #34d399; box-shadow: 0 0 10px #34d399; }
+  .step.warn { background: #f97316; box-shadow: 0 0 10px #f97316; }
+
+  /* Stage 1 & Stage 2 Spec Card (Top-Right) */
+  #scaleBadge {
+    position: fixed; top: 18px; right: 18px; width: 252px; padding: 13px 15px;
+    background: rgba(10, 15, 28, 0.86); border: 1px solid #26334d; border-radius: 12px;
+    backdrop-filter: blur(12px); z-index: 14; font-size: 11.8px; line-height: 1.7; color: #94a3b8;
+  }
+  #scaleBadge.dim { opacity: 0; pointer-events: none; transform: translateY(-6px); }
+  #scaleBadge b { color: #f8fafc; }
+
+  /* Bottom Progressive Chapter Dock (1 · 2 · 3) */
+  #bottomDock {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 20;
+  }
+  #subBar {
+    display: none; gap: 6px; padding: 6px 8px;
+    background: rgba(10, 15, 28, 0.90); border: 1px solid #26334d; border-radius: 999px;
+    backdrop-filter: blur(12px); flex-wrap: wrap; justify-content: center;
+  }
+  #subBar.visible { display: flex; }
+  .sub-btn {
+    background: #131c31; color: #cbd5e1; border: 1px solid #334155; border-radius: 999px;
+    padding: 5px 12px; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  .sub-btn:hover { background: #1e293b; color: #fff; }
+  .sub-btn.act-mag { background: #4a1259; border-color: #d946ef; color: #fff; }
+  .sub-btn.act-cyan { background: #083344; border-color: #22d3ee; color: #cffafe; }
+  .sub-btn.act-red { background: #450a0a; border-color: #f97316; color: #fed7aa; }
+  .sub-btn.act-play { background: #064e3b; border-color: #34d399; color: #d1fae5; }
+
+  #chapterBar {
+    display: flex; gap: 8px; padding: 7px 10px;
+    background: rgba(10, 15, 28, 0.92); border: 1px solid #334155; border-radius: 999px;
+    backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+  }
+  .chap-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: transparent; color: #94a3b8; border: 1px solid transparent;
+    border-radius: 999px; padding: 8px 16px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: 0.2s;
+  }
+  .chap-btn:hover { color: #f8fafc; background: rgba(30, 41, 59, 0.7); }
+  .chap-btn.active {
+    background: linear-gradient(135deg, rgba(192, 38, 211, 0.28), rgba(34, 211, 238, 0.22));
+    border-color: #d946ef; color: #ffffff;
+    box-shadow: 0 0 18px rgba(217, 70, 239, 0.25);
+  }
+  .chap-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #1e293b; color: #e2e8f0; font-size: 11.5px; font-weight: 800;
+  }
+  .chap-btn.active .chap-num { background: #d946ef; color: #090d18; }
+
+  #hint {
+    position: fixed; bottom: 8px; right: 16px; font-size: 10.5px; color: #64748b; z-index: 10;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<!-- Top-Left Story Caption & Collapsible Drawer -->
+<div id="topLeft" class="ui-chrome">
+  <div id="storyCard">
+    <div class="kicker" id="storyKicker">STAGE 1 OF 3 · HARDWARE</div>
+    <div id="storyTitle">The 14.54 nm Microtubule Lattice</div>
+    <div id="storyBody">Real cryo-EM α/β-tubulin (PDB 6DPV) assembled into a 13-protofilament, 3-start helix. Exact scale: 14.54 nm inner lumen, 25.00 nm outer wall.</div>
+  </div>
+  <div id="topActions">
+    <button id="btnDrawer" class="pill-btn">⚙ Lab Controls (C)</button>
+    <button id="btnOrbit" class="pill-btn">⟳ Orbit: OFF</button>
+  </div>
+
+  <div id="drawer">
+    <div class="sec">Live Freeze &amp; Melt Sliders</div>
+    <div class="row">
+      <label><span>Anesthetic Occupancy ϕ (Freeze)</span><span id="phiVal">0.0%</span></label>
+      <input id="phiSlider" class="cyan" type="range" min="0" max="0.15" step="0.002" value="0" />
+    </div>
+    <div class="row">
+      <label><span>Tau Detachment η (Melt)</span><span id="etaVal">0.0%</span></label>
+      <input id="etaSlider" class="amber" type="range" min="0" max="0.25" step="0.002" value="0" />
+    </div>
+
+    <div class="sec">Geometry &amp; Water Film</div>
+    <div class="row">
+      <label><span>Visible Protofilaments (Cutaway)</span><span id="pfVal">13 / 13</span></label>
+      <input id="pfSlider" type="range" min="1" max="13" step="1" value="13" />
+    </div>
+    <div class="row">
+      <label><span>Axial Length (Dimers)</span><span id="lenVal">10 dimers (80 nm)</span></label>
+      <input id="lenSlider" type="range" min="4" max="35" step="1" value="10" />
+    </div>
+    <div class="row">
+      <label><span>Water Film Opacity</span><span id="opacVal">50%</span></label>
+      <input id="opacSlider" class="cyan" type="range" min="0.05" max="0.85" step="0.01" value="0.50" />
+    </div>
+
+    <div class="btns">
+      <button id="btnInFilm" class="ctrl">Inner Sheath: OFF</button>
+      <button id="btnOutFilm" class="ctrl">Outer Film: OFF</button>
+      <button id="btnTau" class="ctrl">Tau Bridges: OFF</button>
+      <button id="btnGuides" class="ctrl active">Rings: ON</button>
+    </div>
+
+    <div class="sec">Quick Camera Angles</div>
+    <div class="btns">
+      <button id="camIso" class="ctrl">Isometric</button>
+      <button id="camLumen" class="ctrl">Down Lumen</button>
+      <button id="camSide" class="ctrl">Side Cutaway</button>
+      <button id="camClose" class="ctrl">Pocket Close-Up</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stage 1 & Stage 2 Spec Card (Top-Right) -->
+<div id="scaleBadge" class="ui-chrome">
+  <div class="kicker" id="badgeKicker" style="color:#22d3ee;">EXACT CRYO-EM / TVE SCALE</div>
+  <div id="badgeBody">
+    <div>Inner Lumen (D_in): <b style="color:#f0abfc;">14.54 nm</b></div>
+    <div>Outer Diameter (D_out): <b style="color:#22d3ee;">25.00 nm</b></div>
+    <div>Wall Thickness: <b>5.23 nm</b></div>
+    <div>Dimer Pitch: <b>8.00 nm</b> · <b>13 PFs</b></div>
+  </div>
+</div>
+
+<!-- Stage 3 Broadcast Telemetry HUD -->
+<div id="hud" class="ui-chrome dim">
+  <div id="regimeBadge">COHERENT AWAKE WINDOW</div>
+  <div class="metric-grid">
+    <div class="metric"><div class="k">Exponent Γ</div><div class="v" id="hudGamma">21.81</div></div>
+    <div class="metric"><div class="k">Clock Shift</div><div class="v" id="hudClock">1.00×</div></div>
+    <div class="metric"><div class="k">4-Step Reentry P₄</div><div class="v" id="hudP4">98.9%</div></div>
+    <div class="metric"><div class="k">Single-Edge P₁</div><div class="v" id="hudP1">99.9%</div></div>
+  </div>
+  <div class="reentry-box">
+    <div class="reentry-title">
+      <span>20 ms 4-Step Reentry Cycle</span>
+      <span id="hudBiophoton" style="color:#34d399; font-weight:700;">562 nm: ACTIVE</span>
+    </div>
+    <div class="steps">
+      <div class="step" id="st0"></div>
+      <div class="step" id="st1"></div>
+      <div class="step" id="st2"></div>
+      <div class="step" id="st3"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Progressive 1 · 2 · 3 Dock -->
+<div id="bottomDock" class="ui-chrome">
+  <div id="subBar">
+    <button id="preAwake" class="sub-btn act-mag">Awake</button>
+    <button id="preFreeze" class="sub-btn">❄ Freeze (ϕ=11%)</button>
+    <button id="preFluro" class="sub-btn">⚡ Flurothyl Flip</button>
+    <button id="preMelt10" class="sub-btn">🔥 10% Tau Melt</button>
+    <button id="preMelt25" class="sub-btn">💥 25% Collapse</button>
+    <button id="btnAutoPlay" class="sub-btn">▶ Auto-Play</button>
+  </div>
+
+  <div id="chapterBar">
+    <button id="chap1" class="chap-btn active"><span class="chap-num">1</span>The Microtubule</button>
+    <button id="chap2" class="chap-btn"><span class="chap-num">2</span>The Water Layer</button>
+    <button id="chap3" class="chap-btn"><span class="chap-num">3</span>Freeze vs. Melt</button>
+  </div>
+</div>
+
+<div id="hint" class="ui-chrome">Keys: 1–3 Stages · C Controls · Space Orbit · H Hide UI</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// Exact TVE Constants
+const N_PF = 13, DIMER_PITCH = 8.0, STAGGER_PER_PF = 12.0 / 13;
+const R_IN = 7.27, R_OUT = 12.50, THETA_OFFSET = 0.55;
+const EPS_W = 78.4, EPS_ISO = 3.4, GAMMA0 = 21.81, R_MAX = 9.2514, LAM0 = 10.0;
+
+// Scene & Renderer
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#070a12');
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 2000);
+// ~22% more zoomed out default framing
+camera.position.set(64, 30, 66);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+
+let camGoal = null;
+controls.addEventListener('start', () => { camGoal = null; });
+function flyTo(x, y, z, tx = 0, ty = 0, tz = 0) {
+  camGoal = { pos: new THREE.Vector3(x, y, z), tgt: new THREE.Vector3(tx, ty, tz) };
+}
+
+// Studio lighting
+scene.add(new THREE.HemisphereLight('#dbeafe', '#1e293b', 0.9));
+const keyLight = new THREE.DirectionalLight('#fff7ed', 1.5);
+keyLight.position.set(55, 70, 50);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+const sh = 120;
+keyLight.shadow.camera.left = -sh; keyLight.shadow.camera.right = sh;
+keyLight.shadow.camera.top = sh;  keyLight.shadow.camera.bottom = -sh;
+keyLight.shadow.near = 10; keyLight.shadow.far = 350;
+keyLight.shadow.bias = -0.0005;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight('#38bdf8', 1.35);
+rimLight.position.set(-60, -25, -55);
+scene.add(rimLight);
+
+const camFill = new THREE.PointLight('#f8fafc', 0.5, 260, 1.2);
+camera.add(camFill);
+scene.add(camera);
+
+const lumenLight = new THREE.PointLight('#34d399', 0.0, 110, 1.4);
+scene.add(lumenLight);
+
+// Groups
+const mtGroup = new THREE.Group();
+mtGroup.rotation.y = Math.PI / 2;
+scene.add(mtGroup);
+
+const guideGroup = new THREE.Group();
+const filmGroup = new THREE.Group();
+const mechGroup = new THREE.Group();
+mtGroup.add(guideGroup, filmGroup, mechGroup);
+
+// State
+let alphaGeo = null, betaGeo = null, profile = null;
+let alphaInst = null, betaInst = null;
+
+let currentChapter = 1;
+let visiblePFs = 13, nDimers = 10;
+let innerThick = 3.5, outerThick = 0.8;
+let filmOpacity = 0.50;
+let showInnerFilm = false, showOuterFilm = false, showTau = false, showWave = false, showGuides = true;
+let autoOrbit = false, autoPlay = false, autoPlayTime = 0;
+
+let targetPhi = 0.0, targetEta = 0.0;
+let curPhi = 0.0, curEta = 0.0;
+
+// Materials
+const alphaMat = new THREE.MeshPhysicalMaterial({
+  color: '#ffffff', roughness: 0.42, metalness: 0.05, clearcoat: 0.25, clearcoatRoughness: 0.35
+});
+const betaMat = new THREE.MeshPhysicalMaterial({
+  color: '#ffffff', roughness: 0.36, metalness: 0.06, clearcoat: 0.32, clearcoatRoughness: 0.30
+});
+const innerFilmMat = new THREE.MeshPhysicalMaterial({
+  color: '#38bdf8', emissive: '#0e7490', emissiveIntensity: 0.38,
+  roughness: 0.14, metalness: 0.0, clearcoat: 0.85, clearcoatRoughness: 0.12,
+  transparent: true, opacity: filmOpacity, depthWrite: false, side: THREE.FrontSide
+});
+const outerFilmMat = new THREE.MeshPhysicalMaterial({
+  color: '#a5f3fc', emissive: '#155e75', emissiveIntensity: 0.22,
+  roughness: 0.12, metalness: 0.0, clearcoat: 0.90, clearcoatRoughness: 0.10,
+  transparent: true, opacity: filmOpacity * 0.72, depthWrite: false, side: THREE.FrontSide
+});
+
+let anestInst = null, anestSlots = [];
+let tauMeshes = [];
+let thermalPoints = null, thermalData = [];
+let waveMesh = null, pulseGlow = null, pulseRing = null;
+
+function erlang4(x) { return 1.0 - Math.exp(-x) * (1.0 + x + 0.5 * x * x + (x * x * x) / 6.0); }
+function computePhysics(phi, eta) {
+  const epsEff = EPS_W - (EPS_W - EPS_ISO) * phi;
+  const gamma = GAMMA0 * ((EPS_W / epsEff) / (1.0 + eta * (R_MAX - 1.0)));
+  const M = Math.exp(gamma - GAMMA0);
+  const p1 = 1.0 - Math.exp(-LAM0 / Math.max(M, 1e-6));
+  const p4 = erlang4(LAM0 / Math.max(M, 1e-6)) * (1.0 / (1.0 + Math.exp(-(gamma - 14.5) / 1.15)));
+  return { gamma, M, p1, p4 };
+}
+
+function ensureOutwardNormals(geo) {
+  const pos = geo.attributes.position, idx = geo.index;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), cr = new THREE.Vector3();
+  let vol = 0;
+  if (idx) {
+    for (let i = 0; i < idx.count; i += 3) {
+      a.fromBufferAttribute(pos, idx.getX(i)); b.fromBufferAttribute(pos, idx.getX(i+1)); c.fromBufferAttribute(pos, idx.getX(i+2));
+      cr.crossVectors(b, c); vol += a.dot(cr);
+    }
+    if (vol < 0) {
+      for (let i = 0; i < idx.count; i += 3) {
+        const t = idx.getX(i+1); idx.setX(i+1, idx.getX(i+2)); idx.setX(i+2, t);
+      }
+      idx.needsUpdate = true;
+    }
+  }
+  geo.computeVertexNormals();
+}
+
+function buildDimerSurfaceProfile(geoA, geoB) {
+  const NA = 20, NZ = 28, halfAng = Math.PI / N_PF;
+  const rMin = new Float32Array(NA * NZ).fill(1e9);
+  const rMax = new Float32Array(NA * NZ).fill(-1e9);
+  for (const geo of [geoA, geoB]) {
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const r = Math.hypot(x, y), ang = Math.atan2(y, x);
+      const ia = Math.max(0, Math.min(NA - 1, Math.floor(((ang + halfAng) / (2 * halfAng)) * NA)));
+      const iz = Math.max(0, Math.min(NZ - 1, Math.floor(((z + DIMER_PITCH * 0.5) / DIMER_PITCH) * NZ)));
+      const k = ia * NZ + iz;
+      if (r < rMin[k]) rMin[k] = r;
+      if (r > rMax[k]) rMax[k] = r;
+    }
+  }
+  for (let i = 0; i < NA * NZ; i++) {
+    if (rMin[i] > 1e8) rMin[i] = R_IN + 0.55;
+    if (rMax[i] < -1e8) rMax[i] = R_OUT - 0.55;
+  }
+  const smooth = (arr) => {
+    let cur = arr;
+    for (let p = 0; p < 2; p++) {
+      const nxt = new Float32Array(cur.length);
+      for (let ia = 0; ia < NA; ia++) for (let iz = 0; iz < NZ; iz++) {
+        let sum = 0;
+        for (let da = -1; da <= 1; da++) for (let dz = -1; dz <= 1; dz++)
+          sum += cur[((ia + da + NA) % NA) * NZ + ((iz + dz + NZ) % NZ)];
+        nxt[ia * NZ + iz] = sum / 9.0;
+      }
+      cur = nxt;
+    }
+    return cur;
+  };
+  return { NA, NZ, rMin: smooth(rMin), rMax: smooth(rMax) };
+}
+
+function sampleProfile(theta, z, zCenter) {
+  if (!profile) return { rIn: R_IN, rOut: R_OUT };
+  const { NA, NZ, rMin, rMax } = profile;
+  const twoPi = Math.PI * 2, pfStep = twoPi / N_PF;
+  const pfFloat = (((theta - THETA_OFFSET) / pfStep) % N_PF + N_PF) % N_PF;
+  const p = Math.floor(pfFloat + 0.5) % N_PF;
+  let dTheta = theta - (p * pfStep + THETA_OFFSET);
+  while (dTheta > Math.PI) dTheta -= twoPi;
+  while (dTheta < -Math.PI) dTheta += twoPi;
+  const u = Math.max(0, Math.min(0.9999, (dTheta / pfStep) + 0.5));
+  const zShift = z + zCenter - p * STAGGER_PER_PF + DIMER_PITCH * 0.5;
+  const v = (((zShift % DIMER_PITCH) + DIMER_PITCH) % DIMER_PITCH) / DIMER_PITCH;
+  const fa = u * NA, fz = v * NZ;
+  const a0 = Math.floor(fa) % NA, a1 = (a0 + 1) % NA, ta = fa - Math.floor(fa);
+  const z0 = Math.floor(fz) % NZ, z1 = (z0 + 1) % NZ, tz = fz - Math.floor(fz);
+  const bl = (g) => (g[a0*NZ+z0]*(1-ta) + g[a1*NZ+z0]*ta)*(1-tz) + (g[a0*NZ+z1]*(1-ta) + g[a1*NZ+z1]*ta)*tz;
+  return { rIn: bl(rMin), rOut: bl(rMax) };
+}
+
+function buildThickShell(thetaStart, thetaEnd, isClosed, zMin, zMax, nT, nZ, getRadii) {
+  const pos = [], idx = [], gIn = [], gOut = [];
+  for (let i = 0; i <= nT; i++) {
+    const t = thetaStart + (i / nT) * (thetaEnd - thetaStart);
+    const c = Math.cos(t), s = Math.sin(t);
+    const colIn = [], colOut = [];
+    for (let j = 0; j <= nZ; j++) {
+      const z = zMin + (j / nZ) * (zMax - zMin);
+      const { r0, r1 } = getRadii(t, z);
+      colIn.push(pos.length / 3);  pos.push(r0 * c, r0 * s, z);
+      colOut.push(pos.length / 3); pos.push(r1 * c, r1 * s, z);
+    }
+    gIn.push(colIn); gOut.push(colOut);
+  }
+  for (let i = 0; i < nT; i++) for (let j = 0; j < nZ; j++) {
+    idx.push(gOut[i][j], gOut[i+1][j], gOut[i+1][j+1], gOut[i][j], gOut[i+1][j+1], gOut[i][j+1]);
+    idx.push(gIn[i][j], gIn[i+1][j+1], gIn[i+1][j], gIn[i][j], gIn[i][j+1], gIn[i+1][j+1]);
+  }
+  for (let i = 0; i < nT; i++) {
+    idx.push(gIn[i][0], gOut[i+1][0], gOut[i][0], gIn[i][0], gIn[i+1][0], gOut[i+1][0]);
+    idx.push(gIn[i][nZ], gOut[i][nZ], gOut[i+1][nZ], gIn[i][nZ], gOut[i+1][nZ], gIn[i+1][nZ]);
+  }
+  if (!isClosed) {
+    for (let j = 0; j < nZ; j++) {
+      idx.push(gIn[0][j], gOut[0][j], gOut[0][j+1], gIn[0][j], gOut[0][j+1], gIn[0][j+1]);
+      idx.push(gIn[nT][j], gOut[nT][j+1], gOut[nT][j], gIn[nT][j], gIn[nT][j+1], gOut[nT][j+1]);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function rebuildFilms() {
+  while (filmGroup.children.length) {
+    const m = filmGroup.children[0]; filmGroup.remove(m); if (m.geometry) m.geometry.dispose();
+  }
+  if (!showInnerFilm && !showOuterFilm) return;
+  const pfStep = (Math.PI * 2) / N_PF;
+  const isClosed = (visiblePFs === N_PF);
+  const thetaStart = THETA_OFFSET - 0.5 * pfStep;
+  const thetaEnd = isClosed ? (thetaStart + Math.PI * 2) : (THETA_OFFSET + (visiblePFs - 0.5) * pfStep);
+  const lengthNm = nDimers * DIMER_PITCH;
+  const zMin = -lengthNm * 0.5, zMax = lengthNm * 0.5;
+  const zCenter = (nDimers - 1) * DIMER_PITCH * 0.5 + (N_PF - 1) * STAGGER_PER_PF * 0.5;
+  const nT = visiblePFs * 7, nZ = Math.min(180, nDimers * 10);
+
+  if (showInnerFilm) {
+    const geoIn = buildThickShell(thetaStart, thetaEnd, isClosed, zMin, zMax, nT, nZ, (t, z) => {
+      const { rIn } = sampleProfile(t, z, zCenter);
+      return { r0: Math.max(0.35, rIn - 0.06 - innerThick), r1: rIn - 0.06 };
+    });
+    const mIn = new THREE.Mesh(geoIn, innerFilmMat); mIn.renderOrder = 2; filmGroup.add(mIn);
+  }
+  if (showOuterFilm) {
+    const geoOut = buildThickShell(thetaStart, thetaEnd, isClosed, zMin, zMax, nT, nZ, (t, z) => {
+      const { rOut } = sampleProfile(t, z, zCenter);
+      return { r0: rOut + 0.08, r1: rOut + 0.08 + outerThick };
+    });
+    const mOut = new THREE.Mesh(geoOut, outerFilmMat); mOut.renderOrder = 3; filmGroup.add(mOut);
+  }
+}
+
+function rebuildMechanics() {
+  while (mechGroup.children.length) {
+    const m = mechGroup.children[0]; mechGroup.remove(m); if (m.geometry) m.geometry.dispose();
+  }
+  anestSlots = []; tauMeshes = []; thermalData = [];
+  const lengthNm = nDimers * DIMER_PITCH;
+  const zCenter = (nDimers - 1) * DIMER_PITCH * 0.5 + (N_PF - 1) * STAGGER_PER_PF * 0.5;
+
+  let seed = 137;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  // 1. Anesthetic docking spheres (Stage 3 only)
+  for (let p = 0; p < visiblePFs; p++) {
+    const theta = (p / N_PF) * Math.PI * 2 + THETA_OFFSET;
+    for (let d = 0; d < nDimers; d++) {
+      const z = d * DIMER_PITCH + p * STAGGER_PER_PF - zCenter;
+      anestSlots.push({ theta: theta + 0.05, r: 9.85, z: z - 1.5, thresh: rand() * 0.15, phase: rand() * 6.28 });
+      anestSlots.push({ theta: theta - 0.05, r: 9.65, z: z + 2.0, thresh: rand() * 0.15, phase: rand() * 6.28 });
+    }
+  }
+  anestInst = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.42, 12, 12),
+    new THREE.MeshStandardMaterial({ color: '#22d3ee', emissive: '#06b6d4', emissiveIntensity: 1.4, roughness: 0.15 }),
+    anestSlots.length
+  );
+  anestInst.visible = (currentChapter === 3);
+  mechGroup.add(anestInst);
+
+  // 2. Tau bridges (Stage 3 only by default)
+  const tauMat = new THREE.MeshStandardMaterial({
+    color: '#fbbf24', emissive: '#b45309', emissiveIntensity: 0.45, roughness: 0.35, metalness: 0.15
+  });
+  for (let p = 0; p < visiblePFs; p++) {
+    const theta = (p / N_PF) * Math.PI * 2 + THETA_OFFSET;
+    for (let d = 0; d < nDimers - 1; d += 2) {
+      const z0 = d * DIMER_PITCH + p * STAGGER_PER_PF - zCenter - 2.0;
+      const pts = [];
+      for (let k = 0; k <= 10; k++) {
+        const f = k / 10;
+        const r = R_OUT + 0.38 + 0.22 * Math.sin(f * Math.PI * 3);
+        const t = theta + 0.03 * Math.sin(f * Math.PI * 2);
+        pts.push(new THREE.Vector3(r * Math.cos(t), r * Math.sin(t), z0 + f * 13.5));
+      }
+      const tMesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 18, 0.34, 8, false), tauMat.clone());
+      tMesh.userData = {
+        detachThresh: rand() * 0.25,
+        driftAxis: new THREE.Vector3(Math.cos(theta), Math.sin(theta), (rand() - 0.5) * 0.4).normalize(),
+        spin: (rand() - 0.5) * 1.4
+      };
+      tMesh.visible = showTau;
+      mechGroup.add(tMesh);
+      tauMeshes.push(tMesh);
+    }
+  }
+
+  // 3. Coherent 562 nm Lumen Wave (Stage 3)
+  const wavePts = [];
+  for (let i = 0; i <= 140; i++) {
+    const f = i / 140, z = -lengthNm * 0.5 + f * lengthNm, ang = f * Math.PI * 2 * (nDimers * 0.45);
+    wavePts.push(new THREE.Vector3(2.1 * Math.cos(ang), 2.1 * Math.sin(ang), z));
+  }
+  waveMesh = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wavePts), 140, 0.22, 8, false),
+    new THREE.MeshBasicMaterial({ color: '#34d399', transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  pulseGlow = new THREE.Mesh(
+    new THREE.SphereGeometry(1.15, 20, 20),
+    new THREE.MeshBasicMaterial({ color: '#6ee7b7', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  pulseRing = new THREE.Mesh(
+    new THREE.TorusGeometry(3.4, 0.18, 12, 48),
+    new THREE.MeshBasicMaterial({ color: '#34d399', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  waveMesh.visible = pulseGlow.visible = pulseRing.visible = showWave;
+  mechGroup.add(waveMesh, pulseGlow, pulseRing);
+
+  // 4. Bulk Thermal Water Intrusion Particles (Stage 3 only)
+  const nTherm = 650, tPos = new Float32Array(nTherm * 3);
+  for (let i = 0; i < nTherm; i++) {
+    const z = (rand() - 0.5) * lengthNm, ang = rand() * Math.PI * 2, r = Math.sqrt(rand()) * (R_IN - 0.5);
+    tPos[i*3] = r * Math.cos(ang); tPos[i*3+1] = r * Math.sin(ang); tPos[i*3+2] = z;
+    thermalData.push({ thresh: rand() * 0.22 });
+  }
+  const tpGeo = new THREE.BufferGeometry();
+  tpGeo.setAttribute('position', new THREE.BufferAttribute(tPos, 3));
+  thermalPoints = new THREE.Points(tpGeo, new THREE.PointsMaterial({
+    color: '#fb923c', size: 0.85, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  thermalPoints.visible = (currentChapter === 3);
+  mechGroup.add(thermalPoints);
+}
+
+function buildGuides(lengthNm) {
+  while (guideGroup.children.length) guideGroup.remove(guideGroup.children[0]);
+  if (!showGuides) return;
+  for (const zPos of [-(lengthNm / 2 + 2.0), (lengthNm / 2 + 2.0)]) {
+    const rIn = new THREE.Mesh(new THREE.RingGeometry(R_IN - 0.14, R_IN + 0.14, 72),
+      new THREE.MeshBasicMaterial({ color: '#f0abfc', side: THREE.DoubleSide }));
+    rIn.position.z = zPos; guideGroup.add(rIn);
+    const rOut = new THREE.Mesh(new THREE.RingGeometry(R_OUT - 0.14, R_OUT + 0.14, 72),
+      new THREE.MeshBasicMaterial({ color: '#22d3ee', side: THREE.DoubleSide, transparent: true, opacity: 0.65 }));
+    rOut.position.z = zPos; guideGroup.add(rOut);
+  }
+}
+
+function rebuildAll() {
+  if (!alphaGeo || !betaGeo) return;
+  if (alphaInst) { mtGroup.remove(alphaInst); alphaInst.dispose(); }
+  if (betaInst)  { mtGroup.remove(betaInst);  betaInst.dispose(); }
+
+  const count = visiblePFs * nDimers;
+  alphaInst = new THREE.InstancedMesh(alphaGeo, alphaMat, count);
+  betaInst  = new THREE.InstancedMesh(betaGeo,  betaMat,  count);
+  alphaInst.castShadow = alphaInst.receiveShadow = true;
+  betaInst.castShadow  = betaInst.receiveShadow  = true;
+
+  const dObj = new THREE.Object3D();
+  const cAlpha = new THREE.Color('#7c8cff'), cBeta = new THREE.Color('#e09eff');
+  const zCenter = (nDimers - 1) * DIMER_PITCH * 0.5 + (N_PF - 1) * STAGGER_PER_PF * 0.5;
+  let idx = 0;
+  for (let p = 0; p < visiblePFs; p++) {
+    const theta = (p / N_PF) * Math.PI * 2 + THETA_OFFSET;
+    for (let d = 0; d < nDimers; d++) {
+      dObj.position.set(0, 0, d * DIMER_PITCH + p * STAGGER_PER_PF - zCenter);
+      dObj.rotation.set(0, 0, theta);
+      dObj.updateMatrix();
+      alphaInst.setMatrixAt(idx, dObj.matrix); betaInst.setMatrixAt(idx, dObj.matrix);
+      alphaInst.setColorAt(idx, cAlpha);       betaInst.setColorAt(idx, cBeta);
+      idx++;
+    }
+  }
+  alphaInst.instanceMatrix.needsUpdate = betaInst.instanceMatrix.needsUpdate = true;
+  alphaInst.instanceColor.needsUpdate  = betaInst.instanceColor.needsUpdate  = true;
+
+  mtGroup.add(alphaInst, betaInst);
+  buildGuides(nDimers * DIMER_PITCH);
+  rebuildFilms();
+  rebuildMechanics();
+}
+
+function syncDrawerUI() {
+  document.getElementById('pfSlider').value = visiblePFs;
+  document.getElementById('pfVal').textContent = `${visiblePFs} / 13`;
+  document.getElementById('phiSlider').value = targetPhi;
+  document.getElementById('phiVal').textContent = `${(targetPhi * 100).toFixed(1)}%`;
+  document.getElementById('etaSlider').value = targetEta;
+  document.getElementById('etaVal').textContent = `${(targetEta * 100).toFixed(1)}%`;
+
+  const bIn = document.getElementById('btnInFilm');
+  bIn.classList.toggle('active-cyan', showInnerFilm);
+  bIn.textContent = `Inner Sheath: ${showInnerFilm ? 'ON' : 'OFF'}`;
+
+  const bOut = document.getElementById('btnOutFilm');
+  bOut.classList.toggle('active-cyan', showOuterFilm);
+  bOut.textContent = `Outer Film: ${showOuterFilm ? 'ON' : 'OFF'}`;
+
+  const bTau = document.getElementById('btnTau');
+  bTau.classList.toggle('active', showTau);
+  bTau.textContent = `Tau Bridges: ${showTau ? 'ON' : 'OFF'}`;
+}
+
+// Progressive 1 -> 2 -> 3 Chapter Switcher
+function setChapter(n) {
+  currentChapter = n;
+  autoPlay = false;
+  document.getElementById('btnAutoPlay').classList.remove('act-play');
+  document.getElementById('btnAutoPlay').textContent = '▶ Auto-Play';
+
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById(`chap${i}`).classList.toggle('active', i === n);
+  }
+
+  const subBar = document.getElementById('subBar');
+  const hud = document.getElementById('hud');
+  const scaleBadge = document.getElementById('scaleBadge');
+
+  if (n === 1) {
+    visiblePFs = 13;
+    showInnerFilm = false; showOuterFilm = false; showTau = false; showWave = false;
+    targetPhi = 0; targetEta = 0; curPhi = 0; curEta = 0;
+    subBar.classList.remove('visible');
+    hud.classList.add('dim');
+    scaleBadge.classList.remove('dim');
+    document.getElementById('badgeKicker').textContent = 'EXACT CRYO-EM / TVE SCALE';
+    document.getElementById('badgeBody').innerHTML = `
+      <div>Inner Lumen (D_in): <b style="color:#f0abfc;">14.54 nm</b></div>
+      <div>Outer Diameter (D_out): <b style="color:#22d3ee;">25.00 nm</b></div>
+      <div>Wall Thickness: <b>5.23 nm</b></div>
+      <div>Dimer Pitch: <b>8.00 nm</b> · <b>13 PFs</b></div>`;
+    document.getElementById('storyKicker').textContent = 'STAGE 1 OF 3 · HARDWARE';
+    document.getElementById('storyTitle').textContent = 'The 14.54 nm Microtubule Lattice';
+    document.getElementById('storyBody').textContent =
+      'Real cryo-EM α/β-tubulin (PDB 6DPV) assembled into a 13-protofilament, 3-start helix. Exact scale: 14.54 nm inner lumen, 25.00 nm outer wall.';
+    flyTo(64, 30, 66);
+  } else if (n === 2) {
+    // STRICTLY THE WATER LAYER: cutaway + inner/outer conformal film only
+    visiblePFs = 9;
+    showInnerFilm = true; showOuterFilm = true; showTau = false; showWave = false;
+    targetPhi = 0; targetEta = 0; curPhi = 0; curEta = 0;
+    subBar.classList.remove('visible');
+    hud.classList.add('dim');
+    scaleBadge.classList.remove('dim');
+    document.getElementById('badgeKicker').textContent = 'INTERFACIAL WATER LAYER';
+    document.getElementById('badgeBody').innerHTML = `
+      <div>Inner Sheath: <b style="color:#22d3ee;">3.50 nm</b> (73.1% fill)</div>
+      <div>Outer Offset Film: <b style="color:#a5f3fc;">0.80 nm</b></div>
+      <div>Dielectric Anisotropy: <b style="color:#f0abfc;">&gt; 476×</b></div>
+      <div>Noise Suppression: <b>9.25×</b> (Γ₀ = 21.81)</div>`;
+    document.getElementById('storyKicker').textContent = 'STAGE 2 OF 3 · THE WATER LAYER';
+    document.getElementById('storyTitle').textContent = 'Conformal Interfacial Hydration Sheath';
+    document.getElementById('storyBody').textContent =
+      'Slicing the wall reveals the 3.5 nm structured inner water sheath (73% lumen fill) and 0.8 nm outer conformal film—creating a thermal rectifier that suppresses body-temperature noise by 9.25×.';
+    flyTo(50, 22, 58);
+  } else if (n === 3) {
+    visiblePFs = 9;
+    showInnerFilm = true; showOuterFilm = true; showTau = true; showWave = true;
+    subBar.classList.add('visible');
+    hud.classList.remove('dim');
+    scaleBadge.classList.add('dim');
+    applyRegime(0.0, 0.0, 'preAwake', 'STAGE 3 OF 3 · FREEZE vs. MELT',
+      'Two Opposite Failure Modes of One Clock',
+      'Toggle the regimes below—or press Auto-Play—to see nonpolar anesthetics freeze the numerator (13× slow) vs. Tau detachment melting the denominator (>19,000× flood).');
+    flyTo(48, 20, 60);
+  }
+
+  syncDrawerUI();
+  rebuildAll();
+}
+
+function applyRegime(phi, eta, btnId, kicker, title, body) {
+  targetPhi = phi; targetEta = eta;
+  syncDrawerUI();
+  for (const id of ['preAwake', 'preFreeze', 'preFluro', 'preMelt10', 'preMelt25']) {
+    document.getElementById(id).className = 'sub-btn';
+  }
+  const el = document.getElementById(btnId);
+  if (el) el.classList.add(eta > 0.02 ? 'act-red' : (phi > 0.02 ? 'act-cyan' : 'act-mag'));
+  if (kicker) document.getElementById('storyKicker').textContent = kicker;
+  if (title)  document.getElementById('storyTitle').textContent = title;
+  if (body)   document.getElementById('storyBody').textContent = body;
+}
+
+// Load 6DPV GLBs
+const loader = new GLTFLoader();
+Promise.all([
+  loader.loadAsync('./tubulin_alpha.glb'),
+  loader.loadAsync('./tubulin_beta.glb')
+]).then(([gA, gB]) => {
+  gA.scene.traverse(o => { if (o.isMesh && !alphaGeo) alphaGeo = o.geometry; });
+  gB.scene.traverse(o => { if (o.isMesh && !betaGeo)  betaGeo  = o.geometry; });
+  ensureOutwardNormals(alphaGeo);
+  ensureOutwardNormals(betaGeo);
+  profile = buildDimerSurfaceProfile(alphaGeo, betaGeo);
+  setChapter(1);
+}).catch(err => console.error('GLB load error:', err));
+
+// Chapter & Sub-Bar Wiring
+document.getElementById('chap1').onclick = () => setChapter(1);
+document.getElementById('chap2').onclick = () => setChapter(2);
+document.getElementById('chap3').onclick = () => setChapter(3);
+
+document.getElementById('preAwake').onclick = () => {
+  autoPlay = false;
+  applyRegime(0.0, 0.0, 'preAwake', 'AWAKE GROUND STATE (Γ₀ = 21.81)',
+    'Coherent 20 ms Reentry Online',
+    'Intact interfacial water suppresses thermal noise 9.25×. Directed 562 nm pulses complete 4-step reentry at 98.9% fidelity.');
+};
+document.getElementById('preFreeze').onclick = () => {
+  autoPlay = false;
+  applyRegime(0.11, 0.0, 'preFreeze', 'THE FREEZE WALL · GENERAL ANESTHESIA',
+    'Reversible Numerator Freeze (13× Slowdown)',
+    'Cyan nonpolar molecules dock in hydrophobic tubulin pockets, lifting U_c. Single-edge sparks stay alive (53.7%), but 4-step reentry drops >124× to 0.8%.');
+};
+document.getElementById('preFluro').onclick = () => {
+  autoPlay = false;
+  applyRegime(0.11, 0.04, 'preFluro', '8.6× TUG-OF-WAR · FLUROTHYL ANOMALY',
+    '4% Sheath Disruption Flips Freeze into Seizures',
+    'Even with 11% anesthetic docked, just 4% denominator disruption overwhelms the numerator lift—flipping calm anesthesia into 32× runaway firing.');
+};
+document.getElementById('preMelt10').onclick = () => {
+  autoPlay = false;
+  applyRegime(0.0, 0.10, 'preMelt10', 'THE MELT WALL · 10% TAU LOSS',
+    'Early Barrier Melt (>19,000× Collapse)',
+    'Before plaques or tangles appear, 10% Tau detachment lets bulk thermal water flood the lumen—melting the millisecond rectifier by >19,000×.');
+};
+document.getElementById('preMelt25').onclick = () => {
+  autoPlay = false;
+  applyRegime(0.0, 0.25, 'preMelt25', 'POST-CLIFF COLLAPSE · 25% TAU LOSS',
+    'Irreversible Thermal Flood (>2.4×10⁶× Melt)',
+    'Past the r_τ = 1/4 cliff, Tau strips away and bulk thermal static fills the lumen—dissolving 562 nm coherence completely.');
+};
+
+document.getElementById('btnAutoPlay').onclick = (e) => {
+  autoPlay = !autoPlay;
+  autoPlayTime = 0;
+  e.target.classList.toggle('act-play', autoPlay);
+  e.target.textContent = autoPlay ? '⏸ Playing...' : '▶ Auto-Play';
+};
+
+// Drawer & Controls Wiring
+document.getElementById('btnDrawer').onclick = (e) => {
+  const d = document.getElementById('drawer');
+  d.classList.toggle('open');
+  e.target.classList.toggle('active', d.classList.contains('open'));
+};
+document.getElementById('btnOrbit').onclick = (e) => {
+  autoOrbit = !autoOrbit;
+  e.target.classList.toggle('active', autoOrbit);
+  e.target.textContent = `⟳ Orbit: ${autoOrbit ? 'ON' : 'OFF'}`;
+};
+
+document.getElementById('phiSlider').oninput = (e) => {
+  autoPlay = false; targetPhi = +e.target.value;
+  if (currentChapter < 3 && targetPhi > 0) setChapter(3);
+  document.getElementById('phiVal').textContent = `${(targetPhi * 100).toFixed(1)}%`;
+};
+document.getElementById('etaSlider').oninput = (e) => {
+  autoPlay = false; targetEta = +e.target.value;
+  if (currentChapter < 3 && targetEta > 0) setChapter(3);
+  document.getElementById('etaVal').textContent = `${(targetEta * 100).toFixed(1)}%`;
+};
+document.getElementById('pfSlider').oninput = (e) => {
+  visiblePFs = +e.target.value;
+  document.getElementById('pfVal').textContent = `${visiblePFs} / 13`;
+  rebuildAll();
+};
+document.getElementById('lenSlider').oninput = (e) => {
+  nDimers = +e.target.value;
+  document.getElementById('lenVal').textContent = `${nDimers} dimers (${nDimers * 8} nm)`;
+  rebuildAll();
+};
+document.getElementById('opacSlider').oninput = (e) => {
+  filmOpacity = +e.target.value;
+  innerFilmMat.opacity = filmOpacity; outerFilmMat.opacity = filmOpacity * 0.72;
+  document.getElementById('opacVal').textContent = `${Math.round(filmOpacity * 100)}%`;
+};
+
+document.getElementById('btnInFilm').onclick = () => { showInnerFilm = !showInnerFilm; syncDrawerUI(); rebuildFilms(); };
+document.getElementById('btnOutFilm').onclick = () => { showOuterFilm = !showOuterFilm; syncDrawerUI(); rebuildFilms(); };
+document.getElementById('btnTau').onclick = () => {
+  showTau = !showTau; syncDrawerUI(); tauMeshes.forEach(m => m.visible = showTau);
+};
+document.getElementById('btnGuides').onclick = (e) => {
+  showGuides = !showGuides; e.target.classList.toggle('active', showGuides);
+  e.target.textContent = `Rings: ${showGuides ? 'ON' : 'OFF'}`; buildGuides(nDimers * DIMER_PITCH);
+};
+
+// Zoomed-out camera presets (~22% more breathing room)
+document.getElementById('camIso').onclick   = () => flyTo(52, 25, 60);
+document.getElementById('camLumen').onclick = () => flyTo(90, 0, 0);
+document.getElementById('camSide').onclick  = () => flyTo(0, 5, 82);
+document.getElementById('camClose').onclick = () => flyTo(20, 12, 32);
+
+window.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  if (k === '1') setChapter(1);
+  if (k === '2') setChapter(2);
+  if (k === '3') setChapter(3);
+  if (k === 'c') document.getElementById('btnDrawer').click();
+  if (k === 'h') document.body.classList.toggle('hide-ui');
+  if (k === ' ') { e.preventDefault(); document.getElementById('btnOrbit').click(); }
+});
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
+});
+
+// Animation Loop
+const clock = new THREE.Clock();
+const dummy = new THREE.Object3D();
+const cCalm = new THREE.Color('#38bdf8'), cFreeze = new THREE.Color('#7dd3fc'), cMelt = new THREE.Color('#f97316');
+const cEmCalm = new THREE.Color('#0e7490'), cEmFreeze = new THREE.Color('#0284c7'), cEmMelt = new THREE.Color('#9a3412');
+let pulsePhase = 0;
+
+function updateHUD(phys) {
+  const badge = document.getElementById('regimeBadge');
+  document.getElementById('hudGamma').textContent = phys.gamma.toFixed(2);
+  document.getElementById('hudP4').textContent = `${(phys.p4 * 100).toFixed(1)}%`;
+  document.getElementById('hudP1').textContent = `${(phys.p1 * 100).toFixed(1)}%`;
+  if (phys.M >= 1.05) document.getElementById('hudClock').textContent = `${phys.M.toFixed(1)}× Slow`;
+  else if (phys.M <= 0.95) {
+    const inv = 1.0 / phys.M;
+    document.getElementById('hudClock').textContent = inv > 1000 ? `${inv.toExponential(1)} Melt` : `${inv.toFixed(1)}× Fast`;
+  } else document.getElementById('hudClock').textContent = '1.00× (2 ms)';
+
+  const bio = document.getElementById('hudBiophoton');
+  if (phys.gamma > 23.4) {
+    badge.textContent = 'FREEZE WALL · ANESTHESIA';
+    badge.style.background = '#083344'; badge.style.color = '#a5f3fc'; badge.style.borderColor = '#22d3ee';
+    bio.textContent = '562 nm: FROZEN (13× ↓)'; bio.style.color = '#22d3ee';
+  } else if (phys.gamma < 16.0) {
+    badge.textContent = 'MELT WALL · TAU FLOOD';
+    badge.style.background = '#450a0a'; badge.style.color = '#fecaca'; badge.style.borderColor = '#ef4444';
+    bio.textContent = '562 nm: DISSOLVED'; bio.style.color = '#f87171';
+  } else if (phys.gamma < 19.5) {
+    badge.textContent = 'CONVULSANT · RUNAWAY';
+    badge.style.background = '#431407'; badge.style.color = '#fed7aa'; badge.style.borderColor = '#f97316';
+    bio.textContent = '562 nm: CHAOTIC'; bio.style.color = '#fb923c';
+  } else {
+    badge.textContent = 'COHERENT AWAKE WINDOW';
+    badge.style.background = '#4a1259'; badge.style.color = '#f5d0fe'; badge.style.borderColor = '#d946ef';
+    bio.textContent = '562 nm: ACTIVE'; bio.style.color = '#34d399';
+  }
+}
+
+let lastAutoStage = -1;
+(function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  if (autoPlay && currentChapter === 3) {
+    autoPlayTime = (autoPlayTime + dt) % 24.0;
+    const stage = autoPlayTime < 4.5 ? 0 : (autoPlayTime < 10.0 ? 1 : (autoPlayTime < 14.0 ? 2 : (autoPlayTime < 19.0 ? 3 : 4)));
+    if (stage !== lastAutoStage) {
+      lastAutoStage = stage;
+      if (stage === 0) applyRegime(0.0, 0.0, 'preAwake', 'AUTO-PLAY 1/5 · AWAKE', 'Coherent Awake Window (Γ₀ = 21.81)', 'Intact water sheath suppresses thermal noise 9.25×. 562 nm pulses sustain 20 ms reentry.');
+      if (stage === 1) applyRegime(0.11, 0.0, 'preFreeze', 'AUTO-PLAY 2/5 · FREEZE WALL', 'General Anesthesia (13× Clock Slowdown)', 'Nonpolar molecules dock in hydrophobic pockets, freezing 4-step reentry to 0.8% while sensory fire stays alive.');
+      if (stage === 2) applyRegime(0.11, 0.04, 'preFluro', 'AUTO-PLAY 3/5 · TUG-OF-WAR', 'Flurothyl Flip (8.6× Denominator Sensitivity)', 'Just 4% sheath disruption overwhelms 11% docked anesthetic—flipping freeze into 32× runaway firing.');
+      if (stage === 3) applyRegime(0.0, 0.10, 'preMelt10', 'AUTO-PLAY 4/5 · MELT WALL', '10% Tau Detachment (>19,000× Melt)', 'Golden Tau bridges detach and bulk thermal water floods the lumen—melting the clock before plaques form.');
+      if (stage === 4) applyRegime(0.0, 0.25, 'preMelt25', 'AUTO-PLAY 5/5 · COLLAPSE', '25% Tau Collapse (>2.4×10⁶× Melt)', 'Past the r_τ = 1/4 cliff, thermal noise completely dissolves 562 nm coherence.');
+    }
+  } else {
+    lastAutoStage = -1;
+  }
+
+  if (camGoal) {
+    camera.position.lerp(camGoal.pos, Math.min(1, dt * 4.5));
+    controls.target.lerp(camGoal.tgt, Math.min(1, dt * 4.5));
+    if (camera.position.distanceTo(camGoal.pos) < 0.2) camGoal = null;
+  } else if (autoOrbit) {
+    const r = Math.hypot(camera.position.x, camera.position.z);
+    const a = Math.atan2(camera.position.z, camera.position.x) + dt * 0.22;
+    camera.position.x = r * Math.cos(a);
+    camera.position.z = r * Math.sin(a);
+  }
+
+  if (currentChapter === 3) {
+    curPhi += (targetPhi - curPhi) * Math.min(1, dt * 4.5);
+    curEta += (targetEta - curEta) * Math.min(1, dt * 4.5);
+  } else {
+    curPhi = 0; curEta = 0;
+  }
+
+  const phys = computePhysics(curPhi, curEta);
+  if (currentChapter === 3) updateHUD(phys);
+
+  const freezeFrac = Math.min(1, curPhi / 0.11);
+  const meltFrac   = Math.min(1, curEta / 0.12);
+  const lengthNm   = nDimers * DIMER_PITCH;
+
+  innerFilmMat.color.copy(cCalm).lerp(cFreeze, freezeFrac * 0.7).lerp(cMelt, meltFrac);
+  innerFilmMat.emissive.copy(cEmCalm).lerp(cEmFreeze, freezeFrac * 0.7).lerp(cEmMelt, meltFrac);
+  innerFilmMat.emissiveIntensity = 0.36 + 0.35 * freezeFrac + 0.25 * meltFrac * (0.7 + 0.3 * Math.sin(t * 18));
+
+  if (anestInst && currentChapter === 3) {
+    for (let i = 0; i < anestSlots.length; i++) {
+      const s = anestSlots[i];
+      if (curPhi > s.thresh) {
+        const dock = Math.min(1, (curPhi - s.thresh) / 0.015);
+        const r = s.r + (1 - dock) * 7.5;
+        dummy.position.set(r * Math.cos(s.theta), r * Math.sin(s.theta) + (1 - dock) * 0.6 * Math.sin(t * 4 + s.phase), s.z);
+        dummy.scale.setScalar(0.85 + 0.25 * dock);
+      } else {
+        dummy.position.set(0, 0, 0); dummy.scale.setScalar(0.0001);
+      }
+      dummy.updateMatrix();
+      anestInst.setMatrixAt(i, dummy.matrix);
+    }
+    anestInst.instanceMatrix.needsUpdate = true;
+  }
+
+  if (showTau) {
+    for (let i = 0; i < tauMeshes.length; i++) {
+      const m = tauMeshes[i], u = m.userData;
+      const detach = Math.min(1, Math.max(0, curEta - u.detachThresh) / 0.05);
+      m.position.copy(u.driftAxis).multiplyScalar(detach * 11.5);
+      m.position.z += detach * 2.5 * Math.sin(t * 1.2 + i);
+      m.rotation.z = detach * u.spin * 0.8;
+      m.material.color.set('#fbbf24').lerp(new THREE.Color('#ef4444'), detach);
+      m.material.opacity = 1.0 - 0.55 * detach;
+      m.material.transparent = detach > 0.01;
+    }
+  }
+
+  const speed = phys.gamma > 21.81 ? 1.0 / Math.min(phys.M, 18.0) : 1.0 + Math.min(8.0, (21.81 - phys.gamma) * 0.7);
+  pulsePhase = (pulsePhase + dt * 0.65 * speed) % 1.0;
+
+  if (showWave && waveMesh && pulseGlow && pulseRing) {
+    const cohVis = Math.max(0.04, phys.p4);
+    waveMesh.rotation.z = t * 1.4 * speed;
+    waveMesh.material.opacity = 0.75 * cohVis;
+    const zPulse = -lengthNm * 0.5 + pulsePhase * lengthNm;
+    pulseGlow.position.set(0, 0, zPulse); pulseRing.position.set(0, 0, zPulse);
+    pulseGlow.material.opacity = 0.92 * Math.max(0.15, phys.p1 * (1 - meltFrac * 0.85));
+    pulseRing.material.opacity = 0.85 * cohVis;
+    const pulseCol = phys.gamma > 23.4 ? '#38bdf8' : (phys.gamma < 18.0 ? '#f97316' : '#34d399');
+    pulseGlow.material.color.set(pulseCol); pulseRing.material.color.set(pulseCol);
+    lumenLight.intensity = 2.0; lumenLight.color.set(pulseCol); lumenLight.position.set(0, 0, zPulse);
+  } else {
+    lumenLight.intensity = 0.0;
+  }
+
+  if (currentChapter === 3) {
+    const activeSteps = phys.p4 > 0.75 ? 4 : (phys.p4 > 0.35 ? 2 : (phys.p1 > 0.4 && phys.gamma > 23 ? 1 : 0));
+    const stepIdx = Math.floor(pulsePhase * 4);
+    for (let i = 0; i < 4; i++) {
+      const el = document.getElementById(`st${i}`);
+      el.className = 'step';
+      if (phys.gamma < 18.0 && Math.random() < 0.35) el.classList.add('warn');
+      else if (i <= stepIdx && i < activeSteps) el.classList.add('lit');
+    }
+  }
+
+  if (thermalPoints && currentChapter === 3) {
+    const posAttr = thermalPoints.geometry.attributes.position;
+    thermalPoints.material.opacity = Math.min(0.92, meltFrac * 1.15);
+    if (meltFrac > 0.01) {
+      const amp = 0.18 + meltFrac * 0.65;
+      for (let i = 0; i < thermalData.length; i++) {
+        if (curEta > thermalData[i].thresh) {
+          let x = posAttr.getX(i) + (Math.random() - 0.5) * amp;
+          let y = posAttr.getY(i) + (Math.random() - 0.5) * amp;
+          let z = posAttr.getZ(i) + (Math.random() - 0.5) * amp;
+          if (Math.hypot(x, y) > R_IN - 0.3) { x *= 0.85; y *= 0.85; }
+          if (Math.abs(z) > lengthNm * 0.5) z *= 0.9;
+          posAttr.setXYZ(i, x, y, z);
+        } else posAttr.setXYZ(i, 9999, 9999, 9999);
+      }
+      posAttr.needsUpdate = true;
+    }
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+})();
+</script>
+</body>
+</html>
