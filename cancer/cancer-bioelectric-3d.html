@@ -1,0 +1,3247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TVE Cancer Bioelectric Circuit — Interactive 3D Simulation</title>
+
+  <!-- Importmap placed strictly FIRST in <head>, mapped to jsDelivr examples/jsm/ (never /addons/ 404) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
+      "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg-deep: #050913;
+      --panel-bg: rgba(7, 13, 25, 0.85);
+      --panel-border: rgba(56, 189, 248, 0.22);
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --magenta: #e879f9;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #0a1528 0%, #050913 72%, #03060d 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #webglContainer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    #webglContainer canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Preloader Overlay */
+    #loaderOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 45%, #0b1629 0%, #050913 78%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #loaderOverlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #trefoilCanvas {
+      width: 220px;
+      height: 220px;
+      filter: drop-shadow(0 0 24px rgba(34, 211, 238, 0.25));
+    }
+
+    .loader-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: #f8fafc;
+      margin-top: 2px;
+    }
+
+    #loaderStatus {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
+
+    #loaderError {
+      max-width: 540px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: #fb7185;
+      padding: 0 20px;
+      word-break: break-word;
+      display: none;
+    }
+
+    #loaderContinueBtn {
+      display: none;
+      margin-top: 6px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 113, 133, 0.65);
+      background: rgba(136, 19, 55, 0.55);
+      color: #ffe4e6;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    #loaderContinueBtn:hover {
+      background: rgba(159, 18, 57, 0.78);
+      transform: translateY(-1px);
+    }
+
+    /* HUD Toggle Visibility */
+    .hud-el {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    body.hud-hidden .hud-el {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* Top-Left Control Bar */
+    #topBar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(10, 18, 34, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: all 0.18s ease;
+    }
+
+    .top-btn:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #ffffff;
+      background: rgba(14, 28, 50, 0.92);
+    }
+
+    .top-btn.active {
+      border-color: rgba(34, 211, 238, 0.75);
+      background: rgba(8, 51, 68, 0.72);
+      color: #67e8f9;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.18);
+    }
+
+    .hud-hint {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(10, 18, 34, 0.60);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      color: var(--text-muted);
+      font-size: 11px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hud-hint b {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    /* Left Teaching Card */
+    #stepCard {
+      position: fixed;
+      top: 58px;
+      left: 14px;
+      width: 384px;
+      max-width: calc(100vw - 28px);
+      max-height: calc(100vh - 132px);
+      overflow-y: auto;
+      z-index: 20;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.52);
+    }
+
+    #stepCard::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    #stepCard::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 4px;
+    }
+
+    .step-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    #stepBadge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #67e8f9;
+    }
+
+    #stepThm {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      color: #34d399;
+    }
+
+    #stepTitle {
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.28;
+      color: #ffffff;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    #stepBody {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 12.4px;
+      line-height: 1.54;
+      color: #cbd5e1;
+      user-select: text;
+    }
+
+    #stepBody strong {
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    .why-box {
+      margin-top: 2px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(8, 51, 68, 0.46);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      color: #e2e8f0;
+      font-size: 12px;
+      line-height: 1.48;
+    }
+
+    .why-box strong {
+      color: #22d3ee !important;
+    }
+
+    #stepTelemetry {
+      margin-top: 11px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(4, 9, 19, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      user-select: text;
+    }
+
+    #stepActions {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    #stepActions.visible {
+      display: grid;
+    }
+
+    .action-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.78);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .action-btn:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      background: rgba(22, 36, 61, 0.90);
+    }
+
+    .action-btn.active-purple {
+      border-color: rgba(217, 70, 239, 0.75);
+      background: rgba(112, 26, 117, 0.48);
+      color: #fae8ff;
+      box-shadow: 0 0 12px rgba(217, 70, 239, 0.20);
+    }
+
+    .action-btn.active-amber {
+      border-color: rgba(245, 158, 11, 0.80);
+      background: rgba(120, 53, 15, 0.52);
+      color: #fef3c7;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.22);
+    }
+
+    .action-btn.active-emerald {
+      border-color: rgba(16, 185, 129, 0.80);
+      background: rgba(6, 78, 59, 0.55);
+      color: #d1fae5;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .action-btn.active-cyan {
+      border-color: rgba(34, 211, 238, 0.80);
+      background: rgba(8, 51, 68, 0.65);
+      color: #cffafe;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.22);
+    }
+
+    /* Collapsible Lab Controls Drawer (Closed by Default) */
+    #controlsDrawer {
+      position: fixed;
+      top: 58px;
+      right: 240px;
+      width: 304px;
+      max-height: calc(100vh - 132px);
+      overflow-y: auto;
+      z-index: 21;
+      padding: 14px 15px;
+      border-radius: 16px;
+      background: rgba(7, 13, 26, 0.91);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.56);
+      display: none;
+    }
+
+    #controlsDrawer.open {
+      display: block;
+    }
+
+    #controlsDrawer::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    #controlsDrawer::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 4px;
+    }
+
+    .ctrl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .ctrl-sec-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin: 13px 0 7px;
+    }
+
+    #glbStatusBadge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.40);
+      background: rgba(30, 41, 59, 0.65);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    #glbStatusBadge.ok {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(6, 95, 70, 0.45);
+      color: #a7f3d0;
+    }
+
+    #glbStatusBadge.partial {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(146, 64, 14, 0.45);
+      color: #fde68a;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .chip-btn {
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: rgba(34, 211, 238, 0.50);
+      color: #ffffff;
+    }
+
+    .chip-btn.active {
+      border-color: rgba(34, 211, 238, 0.80);
+      background: rgba(8, 51, 68, 0.72);
+      color: #67e8f9;
+    }
+
+    .slider-group {
+      margin-bottom: 8px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cyan);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.75);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #22d3ee;
+      border: 2px solid #082f49;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.55);
+    }
+
+    #bandpassCanvas {
+      width: 100%;
+      height: 68px;
+      display: block;
+      margin-top: 6px;
+      border-radius: 8px;
+      background: rgba(3, 8, 18, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .overlay-checks {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .chk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 11px;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .chk-pill input {
+      accent-color: #22d3ee;
+      cursor: pointer;
+    }
+
+    /* Top-Right Two-Battery Gauge Panel */
+    #gaugePanel {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      width: 218px;
+      z-index: 20;
+      padding: 13px 13px 12px;
+      border-radius: 16px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.50);
+    }
+
+    .gauge-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .gauge-title {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    #overallBadge {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.20);
+      color: #a7f3d0;
+      white-space: nowrap;
+    }
+
+    .batteries-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .bat-card {
+      padding: 8px 6px;
+      border-radius: 11px;
+      background: rgba(4, 9, 20, 0.66);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bat-label {
+      font-size: 10px;
+      line-height: 1.25;
+      color: #94a3b8;
+      text-align: center;
+      margin-bottom: 7px;
+    }
+
+    .bat-tube {
+      position: relative;
+      width: 28px;
+      height: 104px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.90);
+      border: 1px solid rgba(148, 163, 184, 0.30);
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+
+    .bat-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 60%;
+      border-radius: 4px;
+      transition: height 0.2s ease, background 0.25s ease;
+    }
+
+    .bat-mark {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed rgba(226, 232, 240, 0.48);
+      font-family: var(--font-mono);
+      font-size: 8px;
+      color: rgba(241, 245, 249, 0.78);
+      text-align: right;
+      padding-right: 2px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .bat-mv {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .bat-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .gates-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .gate-pill {
+      padding: 5px 3px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.2;
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      background: rgba(6, 78, 59, 0.40);
+      color: #a7f3d0;
+      transition: all 0.2s ease;
+    }
+
+    .gate-pill.tripped {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(127, 29, 29, 0.46);
+      color: #fecaca;
+    }
+
+    /* Bottom Step Navigation Dock */
+    #stepBar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(7, 13, 25, 0.88);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+    }
+
+    #stepBar::-webkit-scrollbar {
+      height: 0;
+    }
+
+    .nav-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.80);
+      color: #e2e8f0;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s ease;
+    }
+
+    .nav-arrow:hover {
+      border-color: rgba(34, 211, 238, 0.60);
+      color: #ffffff;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(15, 23, 42, 0.55);
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .step-pill:hover {
+      color: #e2e8f0;
+      border-color: rgba(148, 163, 184, 0.36);
+    }
+
+    .step-pill .num {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: rgba(51, 65, 85, 0.70);
+      color: #cbd5e1;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-pill.active {
+      border-color: rgba(34, 211, 238, 0.78);
+      background: rgba(8, 51, 68, 0.75);
+      color: #f8fafc;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.20);
+    }
+
+    .step-pill.active .num {
+      background: #22d3ee;
+      color: #042f2e;
+    }
+
+    @media (max-width: 960px) {
+      #stepCard {
+        width: 320px;
+        padding: 13px 14px;
+      }
+      #controlsDrawer {
+        right: 14px;
+        top: 295px;
+        width: 280px;
+      }
+      #gaugePanel {
+        width: 202px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      #stepCard {
+        top: auto;
+        bottom: 66px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-height: 42vh;
+      }
+      #gaugePanel {
+        top: 52px;
+        right: 10px;
+        transform: scale(0.90);
+        transform-origin: top right;
+      }
+      #controlsDrawer {
+        left: 10px;
+        right: 10px;
+        top: 52px;
+        width: auto;
+        max-height: 55vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Viewport -->
+  <div id="webglContainer"></div>
+
+  <!-- Rotating T(3,2) Trefoil Fluxline Preloader & Watchdog Error Guard -->
+  <div id="loaderOverlay">
+    <canvas id="trefoilCanvas" width="220" height="220"></canvas>
+    <div class="loader-title">TVE CANCER BIOELECTRIC CIRCUIT</div>
+    <div id="loaderStatus">Loading Cryo-EM GLBs (0/5)...</div>
+    <div id="loaderError"></div>
+    <button id="loaderContinueBtn" type="button">Continue Anyway</button>
+  </div>
+
+  <!-- Classic Non-Module Preloader, T(3,2) Trefoil Knot Animator & Strict Script-Only Error Guard -->
+  <script>
+    (function () {
+      const overlay = document.getElementById('loaderOverlay');
+      const statusEl = document.getElementById('loaderStatus');
+      const errEl = document.getElementById('loaderError');
+      const btnContinue = document.getElementById('loaderContinueBtn');
+      const canvas = document.getElementById('trefoilCanvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+      let loaderDismissed = false;
+      let animId = 0;
+
+      window.__setLoaderStatus = function (msg) {
+        if (statusEl) statusEl.textContent = msg;
+      };
+
+      window.__showTveLoaderError = function (msg) {
+        if (errEl) {
+          errEl.style.display = 'block';
+          errEl.textContent = 'Load Error: ' + msg;
+        }
+        if (btnContinue) btnContinue.style.display = 'inline-block';
+      };
+
+      window.__dismissTveLoader = function () {
+        if (loaderDismissed) return;
+        loaderDismissed = true;
+        if (overlay) overlay.classList.add('hidden');
+        if (animId) cancelAnimationFrame(animId);
+      };
+
+      if (btnContinue) {
+        btnContinue.addEventListener('click', function () {
+          window.__dismissTveLoader();
+        });
+      }
+
+      // Strict error listener: ONLY triggers on JS ErrorEvent exceptions or <script> load failures
+      window.addEventListener('error', function (e) {
+        if (e instanceof ErrorEvent) {
+          const msg = e.message || (e.error && e.error.message) || 'Runtime script error';
+          window.__showTveLoaderError(msg);
+        } else if (e && e.target && e.target.tagName === 'SCRIPT') {
+          const failedSrc = e.target.src || 'inline module script';
+          window.__showTveLoaderError('Script failed to load: ' + failedSrc);
+        }
+      }, true);
+
+      window.addEventListener('unhandledrejection', function (e) {
+        const reason = (e && e.reason) ? (e.reason.message || String(e.reason)) : 'Unhandled promise rejection';
+        window.__showTveLoaderError(reason);
+      });
+
+      // 8-second watchdog reveals Continue Anyway if slow network stalls
+      setTimeout(function () {
+        if (!loaderDismissed && btnContinue) {
+          btnContinue.style.display = 'inline-block';
+        }
+      }, 8000);
+
+      // Animate rotating 60 FPS 3D T(3,2) Trefoil Fluxline Knot (#22d3ee cyan & #e879f9 magenta)
+      function drawTrefoil(ts) {
+        if (loaderDismissed || !ctx) return;
+        const t = ts * 0.0014;
+        ctx.clearRect(0, 0, 220, 220);
+
+        const cx = 110, cy = 110, scale = 30;
+        const cosY = Math.cos(t * 0.85), sinY = Math.sin(t * 0.85);
+        const cosX = Math.cos(t * 0.52), sinX = Math.sin(t * 0.52);
+
+        for (let strand = -2; strand <= 2; strand++) {
+          const isHero = strand === 0;
+          const N = isHero ? 150 : 100;
+          const phase = strand * 0.16;
+
+          let prevX = 0, prevY = 0;
+          for (let i = 0; i <= N; i++) {
+            const u = (i / N) * Math.PI * 2;
+            const r = 2.0 + Math.cos(3.0 * u + phase);
+            const x = r * Math.cos(2.0 * u) * 0.78;
+            const y = r * Math.sin(2.0 * u) * 0.78;
+            const z = -Math.sin(3.0 * u + phase) * 1.15;
+
+            const x1 = x * cosY - z * sinY;
+            const z1 = x * sinY + z * cosY;
+            const y2 = y * cosX - z1 * sinX;
+            const z2 = y * sinX + z1 * cosX;
+
+            const persp = 4.6 / (4.6 + z2 * 0.42);
+            const sx = cx + x1 * scale * persp;
+            const sy = cy + y2 * scale * persp;
+
+            if (i > 0) {
+              ctx.beginPath();
+              ctx.moveTo(prevX, prevY);
+              ctx.lineTo(sx, sy);
+              const wave = 0.5 + 0.5 * Math.sin(u * 2.0 - t * 3.0 + strand);
+              ctx.strokeStyle = wave > 0.5
+                ? (isHero ? 'rgba(34, 211, 238, 0.96)' : 'rgba(34, 211, 238, 0.24)')
+                : (isHero ? 'rgba(232, 121, 249, 0.96)' : 'rgba(232, 121, 249, 0.24)');
+              ctx.lineWidth = isHero ? (2.6 * persp) : 0.9;
+              ctx.lineCap = 'round';
+              ctx.stroke();
+            }
+            prevX = sx;
+            prevY = sy;
+          }
+        }
+        animId = requestAnimationFrame(drawTrefoil);
+      }
+      animId = requestAnimationFrame(drawTrefoil);
+    })();
+  </script>
+
+  <!-- Top-Left Toolbar -->
+  <div id="topBar" class="hud-el">
+    <a href="../index.html" class="top-btn">&larr; TVE Home</a>
+    <button id="btnControls" class="top-btn" type="button">&#9881; Lab Controls (C)</button>
+    <button id="btnOrbit" class="top-btn" type="button">&#10227; Orbit: OFF</button>
+    <button id="btnCutaway" class="top-btn active" type="button">&#9986; Cutaway: ON</button>
+    <span class="hud-hint">Press <b>H</b> to hide HUD</span>
+  </div>
+
+  <!-- Left 3-Beat Teaching Card -->
+  <aside id="stepCard" class="hud-el">
+    <div class="step-card-header">
+      <span id="stepBadge">STEP 1 / 7</span>
+      <span id="stepThm">Thms 1 &amp; 3 &middot; Lean 4</span>
+    </div>
+    <h1 id="stepTitle">Healthy Cell: Two Batteries in Balance</h1>
+    <div id="stepBody"></div>
+    <div id="stepTelemetry"></div>
+    <div id="stepActions"></div>
+  </aside>
+
+  <!-- Collapsible Lab Controls Drawer (Closed by Default) -->
+  <aside id="controlsDrawer" class="hud-el">
+    <div class="ctrl-top">
+      <span class="ctrl-sec-title" style="margin:0;">CELL PRESETS (3-GATE)</span>
+      <span id="glbStatusBadge">Cryo-EM GLBs: 0 / 5 Loaded</span>
+    </div>
+    <div class="chip-row" id="presetChips">
+      <button class="chip-btn active" data-preset="healthy" type="button">Healthy</button>
+      <button class="chip-btn" data-preset="tumor" type="button">Solid Tumor</button>
+      <button class="chip-btn" data-preset="cardio" type="button">Cardiomyocyte</button>
+      <button class="chip-btn" data-preset="esc" type="button">ESC</button>
+      <button class="chip-btn" data-preset="polyp" type="button">Benign Polyp</button>
+    </div>
+
+    <div class="ctrl-sec-title">PLASMA &amp; TISSUE CONTROLS</div>
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Conductance Ratio &rho; = g<sub>Na</sub>/g<sub>K</sub></span>
+        <span class="slider-val" id="valRho">0.120</span>
+      </div>
+      <input id="slRho" type="range" min="0.02" max="1.50" step="0.005" value="0.120" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Gap-Junction Coupling &gamma; (Cx43)</span>
+        <span class="slider-val" id="valGamma">1.20</span>
+      </div>
+      <input id="slGamma" type="range" min="0.00" max="2.00" step="0.02" value="1.20" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Inflammatory Patch Radius k</span>
+        <span class="slider-val" id="valK">1</span>
+      </div>
+      <input id="slK" type="range" min="1" max="8" step="1" value="1" />
+    </div>
+
+    <div class="ctrl-sec-title">MITOCHONDRIAL CIRCUIT</div>
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>ATP Synthase Load g<sub>load</sub></span>
+        <span class="slider-val" id="valLoad">0.43</span>
+      </div>
+      <input id="slLoad" type="range" min="0.00" max="0.80" step="0.01" value="0.43" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Uncoupler Leak g<sub>leak</sub></span>
+        <span class="slider-val" id="valLeak">0.00</span>
+      </div>
+      <input id="slLeak" type="range" min="0.00" max="1.60" step="0.02" value="0.00" />
+    </div>
+    <div class="chip-row" id="drugChips">
+      <button class="chip-btn active" data-drug="none" type="button">None</button>
+      <button class="chip-btn" data-drug="oligomycin" type="button">Oligomycin</button>
+      <button class="chip-btn" data-drug="bam15" type="button">BAM15</button>
+      <button class="chip-btn" data-drug="dca" type="button">DCA</button>
+      <button class="chip-btn" data-drug="venetoclax" type="button">Venetoclax</button>
+      <button class="chip-btn" data-drug="hyperpolarizer" type="button">Hyperpolarizer</button>
+    </div>
+
+    <div class="ctrl-sec-title">TTFIELDS HOURGLASS &amp; CELL SIZE</div>
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>AC Frequency f (log)</span>
+        <span class="slider-val" id="valFreq">170 kHz</span>
+      </div>
+      <input id="slFreq" type="range" min="1.477" max="3.000" step="0.005" value="2.2304" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Cell Radius R (Osmotic Shift)</span>
+        <span class="slider-val" id="valRadius">10.0 &mu;m</span>
+      </div>
+      <input id="slRadius" type="range" min="6.0" max="18.0" step="0.2" value="10.0" />
+    </div>
+    <canvas id="bandpassCanvas" width="250" height="68"></canvas>
+
+    <div class="ctrl-sec-title">VISUAL OVERLAYS</div>
+    <div class="overlay-checks">
+      <label class="chk-pill">
+        <input id="chkCutaway" type="checkbox" checked />
+        <span>Cutaway Shell</span>
+      </label>
+      <label class="chk-pill">
+        <input id="chkEfield" type="checkbox" checked />
+        <span>E-Field Lines</span>
+      </label>
+    </div>
+  </aside>
+
+  <!-- Top-Right Two-Battery Gauge -->
+  <aside id="gaugePanel" class="hud-el">
+    <div class="gauge-header">
+      <span class="gauge-title">TWO-BATTERY GAUGE</span>
+      <span id="overallBadge">HEALTHY</span>
+    </div>
+
+    <div class="batteries-grid">
+      <!-- Battery 1: Mito |dPsi_m| -->
+      <div class="bat-card">
+        <div class="bat-label">Battery 1<br />Mito |&Delta;&Psi;<sub>m</sub>|</div>
+        <div class="bat-tube">
+          <div id="bat1Fill" class="bat-fill"></div>
+          <div class="bat-mark" style="bottom: 89%;">209</div>
+          <div class="bat-mark" style="bottom: 64%;">150</div>
+        </div>
+        <div id="bat1Mv" class="bat-mv">150.3 mV</div>
+        <div id="bat1Sub" class="bat-sub" style="color:#34d399;">mPTP Armed</div>
+      </div>
+
+      <!-- Battery 2: Outer |V_m| -->
+      <div class="bat-card">
+        <div class="bat-label">Battery 2<br />Outer |V<sub>m</sub>|</div>
+        <div class="bat-tube">
+          <div id="bat2Fill" class="bat-fill"></div>
+          <div class="bat-mark" style="bottom: 31%;">29.4</div>
+          <div class="bat-mark" style="bottom: 6%;">5</div>
+        </div>
+        <div id="bat2Mv" class="bat-mv">-69.8 mV</div>
+        <div id="bat2Sub" class="bat-sub" style="color:#38bdf8;">Pinned</div>
+      </div>
+    </div>
+
+    <div class="gates-row">
+      <div id="gate1Pill" class="gate-pill">G1: Mitosis</div>
+      <div id="gate2Pill" class="gate-pill">G2: Apop<br />Lock</div>
+      <div id="gate3Pill" class="gate-pill">G3: hTERT</div>
+    </div>
+  </aside>
+
+  <!-- Bottom 7-Step Navigation Bar -->
+  <nav id="stepBar" class="hud-el">
+    <button id="btnPrev" class="nav-arrow" type="button" title="Previous Step">&larr;</button>
+    <button class="step-pill active" data-step="0" type="button"><span class="num">1</span>Healthy Cell</button>
+    <button class="step-pill" data-step="1" type="button"><span class="num">2</span>Two-Battery Flip</button>
+    <button class="step-pill" data-step="2" type="button"><span class="num">3</span>Tissue Clamp</button>
+    <button class="step-pill" data-step="3" type="button"><span class="num">4</span>Metabolism Flip</button>
+    <button class="step-pill" data-step="4" type="button"><span class="num">5</span>Acid Moat &amp; MRI</button>
+    <button class="step-pill" data-step="5" type="button"><span class="num">6</span>200 kHz TTFields</button>
+    <button class="step-pill" data-step="6" type="button"><span class="num">7</span>Two-Hit Protocol</button>
+    <button id="btnNext" class="nav-arrow" type="button" title="Next Step">&rarr;</button>
+  </nav>
+
+  <!-- Main ES-Module 3D Biophysics Simulation -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+    // =========================================================================
+    // 1. EXACT LEAN 4 BIOPHYSICS ENGINE (TVE/Biophysics/CancerBioelectricCircuit.lean)
+    // =========================================================================
+    const V_T = 26.73;            // mV thermal voltage at 310.15 K
+    const V_HALF = 29.36;         // mV thermal pinning cliff (V_T * ln 3)
+    const GAMMA_ESCAPE = 0.353;   // Cx43 gap-junction escape threshold
+    const E_OC = 215.0;           // mV IMM open-circuit ceiling
+
+    let scene, camera, renderer, controls;
+    const targetCamPos = new THREE.Vector3(0, 0.12, 7.35);
+    const targetLookAt = new THREE.Vector3(0, 0, 0);
+    let isCameraTransitioning = false;
+
+    const state = {
+      step: 0,
+      preset: 'healthy',
+      rho: 0.120,
+      gamma: 1.20,
+      k: 1,
+      g_load: 0.43,
+      g_leak: 0.00,
+      freq_kHz: 170.0,
+      R: 10.0,
+      telomerase: false,
+      drug: 'none',
+      V_mptp_thresh: 145.0,
+      forceHeartVm: false,
+      synergyKill: false,
+      cutaway: true,
+      showEfield: true,
+      autoOrbit: false
+    };
+
+    // Exact Dumbbell Membrane Radial Boundary Helper for Intracellular Containment
+    function getMembraneRadiusAtX(x, furrowFrac) {
+      const f = Math.max(0.0, Math.min(1.0, furrowFrac));
+      const baseR = 2.35;
+      const maxHalfX = baseR * (1.0 + 0.255 * f);
+      const ax = Math.abs(x);
+      if (ax >= maxHalfX) return 0.0;
+
+      const u = ax / maxHalfX;
+      const sphereTerm = Math.sqrt(Math.max(0.0, 1.0 - u * u));
+      const nx = x / baseR;
+      const pinch = 1.0 - 0.625 * f * Math.exp(-3.1 * nx * nx);
+      const lobe = 1.0 + 0.135 * f * (nx * nx);
+      return baseR * sphereTerm * pinch * lobe;
+    }
+
+    function computeBioelectricState() {
+      const V_iso = state.forceHeartVm ? -90.0 : (-85.0 + 60.0 * state.rho) / (1.0 + state.rho);
+      const gamma_eff = state.gamma / Math.max(1, state.k);
+      const V_cell = state.forceHeartVm
+        ? -90.0
+        : (V_iso + gamma_eff * (-70.0)) / (1.0 + gamma_eff);
+      const V_abs = Math.abs(V_cell);
+
+      // Electrostatic pinning loss: 13% at -69.8 mV, 96% at -15.0 mV
+      const capLossPct = Math.round(
+        Math.max(0.0, 1.0 - Math.pow(Math.min(V_abs, 75.0) / 75.0, 2)) * 100.0
+      );
+
+      // Mitochondrial inner-membrane battery & z=3 mPTP suppression (1x at 150.3 mV, 702x at 208.7 mV)
+      const dPsi_m = E_OC / (1.0 + state.g_load + state.g_leak);
+      const mptpSupp3 = Math.max(1, Math.round(Math.exp(3.0 * Math.max(0.0, dPsi_m - 150.35) / V_T)));
+      const apopMargin = dPsi_m - state.V_mptp_thresh;
+
+      // Galvanotaxis sech^2 gain vs -75 mV (4.31x at -15.0 mV)
+      const galvGain = Math.pow(
+        Math.cosh(75.0 / (2.0 * V_T)) / Math.cosh(Math.min(V_abs, 75.0) / (2.0 * V_T)),
+        2
+      );
+
+      // Damadian MRI T2 relaxation shift (55 ms -> 110 ms)
+      const mriT2 = Math.round(55.0 + 55.0 * Math.max(0.0, Math.min(1.0, (70.0 - V_abs) / 55.0)));
+
+      // TTFields dumbbell RC bandpass peaking at f_opt_kHz
+      const f_opt_kHz = 170.0 * (10.0 / state.R);
+      const f1 = 0.55 * f_opt_kHz;
+      const f2 = 1.818 * f_opt_kHz;
+      const evalBand = (fq) => {
+        const r1 = fq / f1;
+        const r2 = fq / f2;
+        return (r1 * r1) / ((1.0 + r1 * r1) * (1.0 + r2 * r2));
+      };
+      const H_norm = Math.max(0.0, Math.min(1.0, evalBand(state.freq_kHz) / Math.max(1e-6, evalBand(f_opt_kHz))));
+
+      // 3-Gate Malignancy Lock (G2 strictly > 165.0 so Step 1 Healthy at 150.3 mV keeps all 3 gates GREEN)
+      const G1 = (V_abs < V_HALF) && (gamma_eff < GAMMA_ESCAPE);
+      const G2 = (dPsi_m > 165.0) && !(state.drug === 'venetoclax' && dPsi_m < 195.0);
+      const G3 = state.telomerase;
+      const mptpOpen = (dPsi_m < state.V_mptp_thresh) || state.synergyKill;
+
+      return {
+        V_cell, V_abs, gamma_eff, capLossPct,
+        dPsi_m, mptpSupp3, apopMargin, mptpOpen,
+        mriT2, galvGain, f_opt_kHz, H_norm,
+        G1, G2, G3
+      };
+    }
+
+    // =========================================================================
+    // 2. PRESETS, DRUGS & 7 TEACHING-MODE WALKTHROUGH STEPS
+    // =========================================================================
+    function applyPreset(presetId, refreshUI = true) {
+      state.preset = presetId;
+      state.drug = 'none';
+      state.V_mptp_thresh = 145.0;
+      state.forceHeartVm = false;
+      state.synergyKill = false;
+
+      if (presetId === 'healthy') {
+        state.rho = 0.120; state.gamma = 1.20; state.k = 1;
+        state.g_load = 0.43; state.g_leak = 0.00; state.telomerase = false;
+      } else if (presetId === 'tumor') {
+        state.rho = 0.933; state.gamma = 0.00; state.k = 1;
+        state.g_load = 0.03; state.g_leak = 0.00; state.telomerase = true;
+      } else if (presetId === 'cardio') {
+        state.rho = 0.050; state.gamma = 1.80; state.k = 1;
+        state.g_load = 0.45; state.g_leak = 0.00; state.telomerase = false;
+        state.forceHeartVm = true;
+      } else if (presetId === 'esc') {
+        state.rho = 0.850; state.gamma = 0.15; state.k = 1;
+        state.g_load = 0.42; state.g_leak = 0.00; state.telomerase = true;
+      } else if (presetId === 'polyp') {
+        state.rho = 0.880; state.gamma = 0.10; state.k = 1;
+        state.g_load = 0.08; state.g_leak = 0.00; state.telomerase = false;
+      }
+
+      if (refreshUI) {
+        syncControlsUI();
+        renderStepActionButtons();
+      }
+    }
+
+    function applyDrug(drugId, refreshUI = true) {
+      state.drug = drugId;
+      state.V_mptp_thresh = 145.0;
+      state.synergyKill = false;
+
+      if (drugId === 'none') {
+        if (state.preset === 'healthy' || state.preset === 'cardio' || state.preset === 'esc') {
+          state.g_load = 0.43; state.g_leak = 0.00;
+        } else {
+          state.rho = 0.933; state.g_load = 0.03; state.g_leak = 0.00;
+        }
+      } else if (drugId === 'oligomycin') {
+        state.g_load = 0.03; state.g_leak = 0.00; // 208.7 mV bolted shut
+      } else if (drugId === 'bam15') {
+        state.g_load = 0.03; state.g_leak = 1.50; // 85.0 mV mPTP open
+      } else if (drugId === 'dca') {
+        state.rho = 0.933;
+        state.g_load = 0.55; state.g_leak = 0.00; // 138.7 mV mPTP armed/open
+        if (state.step === 6) state.synergyKill = true;
+      } else if (drugId === 'venetoclax') {
+        state.g_load = 0.22; state.g_leak = 0.00; // 176.2 mV < 185.0 mV raised threshold
+        state.V_mptp_thresh = 185.0;
+      } else if (drugId === 'hyperpolarizer') {
+        state.rho = 0.135; state.gamma = 0.00;    // -67.6 mV dormant arrest
+        state.g_load = 0.03; state.g_leak = 0.00; // Mito still locked at 208.7 mV
+      }
+
+      if (refreshUI) {
+        syncControlsUI();
+        renderStepActionButtons();
+      }
+    }
+
+    const STEPS = [
+      {
+        thm: 'Thms 1 & 3 \u00b7 Lean 4',
+        title: 'Healthy Cell: Two Batteries in Balance',
+        seeing: '<strong>What you\u2019re seeing:</strong> A mature, healthy cell (glowing cyan) wired to six neighboring tissue cells through open <strong>Connexin-43 (PDB 7XQ9)</strong> docking bridges. Inside, its translucent green mitochondrion actively spins <strong>ATP synthase (PDB 8H9T)</strong> turbines to generate fuel.',
+        works: '<strong>How it works:</strong> Every healthy cell runs on two separate electrical batteries. The <strong>outer skin battery</strong> sits strongly charged at <strong>-70 mV</strong>, acting like an electrical parking brake that locks the cell in a calm, adult state. Meanwhile, the <strong>inner mitochondrial battery</strong> works under load at <strong>150 mV</strong>, keeping its built-in self-destruct valves (<strong>mPTP</strong>) armed in case the cell gets damaged.',
+        why: '<strong>Why it matters:</strong> Look at the gauges on the right\u2014Battery 2 stays high above the 29.4 mV cliff (Pinned), Battery 1 stays loaded at 150 mV (mPTP Armed), and all three malignancy gates remain locked green.',
+        camPos: [0, 0.12, 7.35],
+        camTarget: [0, 0, 0],
+        setup: () => {
+          applyPreset('healthy', false);
+          state.cutaway = true;
+        }
+      },
+      {
+        thm: 'Thms 1, 3 & 4 \u00b7 Lean 4',
+        title: 'The Two-Battery Flip: Warburg + 29.4 mV Cliff',
+        seeing: '<strong>What you\u2019re seeing:</strong> Watch both gauges on the right flip in opposite directions. The outer membrane shifts from calm cyan to warning red, while the mitochondrion flares bright magenta and its <strong>8H9T</strong> fuel turbines stall.',
+        works: '<strong>How it works:</strong> In cancer (the Warburg effect), the cell unplugs its mitochondria from normal fuel production and switches to fast sugar fermentation. Just like a car battery when you disconnect the headlights, <strong>an unplugged mitochondrion\u2019s voltage spikes upward</strong>\u2014from 150 mV to <strong>209 mV</strong>\u2014bolting the self-destruct door shut (~702\u00d7). At the same time, the outer battery drains past a strict body-temperature cliff (<strong>29.4 mV</strong>) down to <strong>-15 mV</strong>, losing <strong>96%</strong> of its electrical parking brake.',
+        why: '<strong>Why it matters:</strong> Watch both batteries invert on the right\u2014Battery 1 spikes into magenta (209 mV, bolting Gate 2 shut) while Battery 2 drops below 29.4 mV (unlocking Gate 1), tripping all three red malignancy gates at once.',
+        camPos: [0, 0.12, 7.15],
+        camTarget: [0, -0.05, 0],
+        setup: () => {
+          applyPreset('tumor', false);
+          state.cutaway = true;
+        }
+      },
+      {
+        thm: 'Thms 2 & 5 \u00b7 Lean 4',
+        title: 'Tissue Clamp vs. Escape: Cx43 & 1/k Patch',
+        seeing: '<strong>What you\u2019re seeing:</strong> Pulling back to a sheet of epithelial cells. Healthy cyan neighbors are physically wired to the central cell via <strong>Cx43 gap junctions</strong>, while the glowing golden ring marks the <strong>Krogh oxygen limit</strong> (~141\u2013174 \u03bcm).',
+        works: '<strong>How it works:</strong> Healthy neighbors act like jumper cables\u2014clamping a single rogue cell back down toward -70 mV so it cannot divide. To escape, a lone mutant must sever its gap junctions below a sharp threshold (<strong>&gamma; &lt; 0.353</strong>). Or, in chronic inflammation, if a depolarized patch grows wide enough (past <strong>1/k</strong>), the healthy border can no longer reach the center\u2014forming a hypoxic core that spills potassium (+61.5 mV halo).',
+        why: '<strong>Why it matters:</strong> Notice Battery 2 stays pinned safely above 29.4 mV as long as healthy neighbors stay wired in\u2014only when coupling falls below 0.353 (or the patch outgrows 1/k) does Gate 1 flip red.',
+        camPos: [0, 0.25, 14.5],
+        camTarget: [0, 0, 0],
+        setup: () => {
+          applyPreset('tumor', false);
+          state.gamma = 1.20;
+          state.k = 5;
+          state.cutaway = false;
+        }
+      },
+      {
+        thm: 'Thm 3 (Flurothyl Flip) \u00b7 Lean 4',
+        title: 'The Metabolism Flip: Oligomycin vs. Uncouplers',
+        seeing: '<strong>What you\u2019re seeing:</strong> Zoomed directly onto the translucent cutaway mitochondrion, its curved lamellar cristae, forward-docked sculpted <strong>8H9T</strong> rotors, and three embedded <strong>mPTP</strong> iris apertures. Use the two buttons below to compare two drugs that both stop ATP fuel production.',
+        works: '<strong>How it works:</strong> <strong>Oligomycin</strong> plugs the ATP synthase turbine\u2014unplugging the load so voltage spikes to <strong>209 mV</strong>, pinching the mPTP self-destruct apertures bolted shut (the cancer cell survives). <strong>BAM15</strong> (like brown fat\u2019s UCP1) opens a proton leak across the inner membrane instead\u2014crashing voltage down to <strong>85 mV</strong>, flinging the mPTP pores wide open and spilling golden cytochrome <em>c</em>.',
+        why: '<strong>Why it matters:</strong> Keep your eyes on Battery 1 as you toggle the two drugs\u2014both stop ATP fuel, yet Oligomycin pegs Battery 1 at 209 mV (Gate 2 stays bolted red) while BAM15 crashes it to 85 mV (flipping Gate 2 green and triggering Apoptotic Kill).',
+        camPos: [0, -0.32, 2.85],
+        camTarget: [0, -0.35, 0.05],
+        setup: () => {
+          applyPreset('tumor', false);
+          applyDrug('oligomycin', false);
+          state.cutaway = true;
+        }
+      },
+      {
+        thm: 'Thms 5, 6 & 7 \u00b7 Lean 4',
+        title: 'Acid Moat, MRI Glow & The Electric Compass',
+        seeing: '<strong>What you\u2019re seeing:</strong> The depolarized red tumor cell extending smooth leading-edge ruffles while venting an acidic orange haze toward an approaching ruffled cytotoxic T-cell studded with <strong>TCR-CD3 (PDB 6JXR)</strong> receptors, inside a <strong>1 V/cm</strong> tissue electric field.',
+        works: '<strong>How it works:</strong> Collapsing the outer membrane to -15 mV gives the tumor a <strong>46% energy discount</strong> to pump acid outside. That acid moat physically <strong>reverses</strong> the attacking T-cell\u2019s waste pumps (-73.9 &rarr; +67.6 mV), flooding it with acid and stalling it. Meanwhile, bulk water rushing into the tumor doubles its hospital <strong>MRI T<sub>2</sub> signal</strong> (55 &rarr; 110 ms), and the lowered voltage makes the cell <strong>4.3\u00d7 more sensitive</strong> (sech\u00b2) to tiny body electric fields.',
+        why: '<strong>Why it matters:</strong> Battery 2\u2019s collapse to -15 mV isn\u2019t just about division\u2014it pays for the acid moat that stalls the T-cell, doubles the MRI T<sub>2</sub> signal, and turns the cell into a 4.3\u00d7 sharper electric compass for metastasis.',
+        camPos: [1.05, 0.10, 8.20],
+        camTarget: [0.95, -0.05, 0],
+        setup: () => {
+          applyPreset('tumor', false);
+          state.cutaway = false;
+        }
+      },
+      {
+        thm: 'Thm 8 \u00b7 Lean 4',
+        title: 'The 200 kHz TTFields Hourglass',
+        seeing: '<strong>What you\u2019re seeing:</strong> The cancer cell morphs into a dividing <strong>dumbbell</strong>, with 18 slender pole-to-pole mitotic spindle microtubules studded with <strong>tubulin (PDB 6DPV)</strong> dimers stretching between two reforming daughter nuclei across the pinched cleavage furrow as alternating electric field lines sweep across it.',
+        works: '<strong>How it works:</strong> At 2 V/cm, Tumor Treating Fields are &gt;1,000\u00d7 too weak to twist a single protein in open water. Instead, the dividing dumbbell acts as a tuned <strong>electrical hourglass</strong>. Below 50 kHz the outer skin blocks the field; above 1 MHz it passes straight through without focusing. Right around <strong>170\u2013200 kHz</strong> (scaling as 1/R with cell size), the field funnels <strong>25\u2013100\u00d7 stronger</strong> through the narrow furrow\u2014shattering the spindle right where its 47 nm counter-ion sheath resonates (290 kHz).',
+        why: '<strong>Why it matters:</strong> Notice all three malignancy gates on the right are still red\u2014TTFields physically shatters the dividing spindle at the furrow, which is why it hits hardest when paired with a second therapy that unlocks Gate 2.',
+        camPos: [0, 0.12, 8.35],
+        camTarget: [0, 0, 0],
+        setup: () => {
+          applyPreset('tumor', false);
+          state.freq_kHz = 170.0;
+          state.R = 10.0;
+          state.cutaway = true;
+          state.showEfield = true;
+        }
+      },
+      {
+        thm: 'Thm 9 \u00b7 Lean 4',
+        title: 'The Two-Hit Protocol: Synergy vs. Antagonism',
+        seeing: '<strong>What you\u2019re seeing:</strong> Toggle between the two therapy orders below to see why <em>sequence</em> decides whether a dividing tumor collapses internally into apoptosis or simply rounds up and goes to sleep.',
+        works: '<strong>How it works:</strong> <strong>DCA + TTFields (Synergy):</strong> Giving DCA (or Venetoclax) first pulls the mitochondrial battery back down from 209 &rarr; 139 mV, re-arming the self-destruct switch right before TTFields shatters the dividing spindle inside the cell\u2014causing full <strong>apoptotic collapse</strong>. <strong>Hyperpolarizer + TTFields (Antagonism):</strong> Recharging the outer membrane first (-68 mV) puts the cell into <strong>dormant arrest</strong>\u2014it rounds back into a sphere, the cleavage furrow vanishes, and TTFields passes harmlessly right past it.',
+        why: '<strong>Why it matters:</strong> Watch the top-right status badge flip between the two buttons\u2014DCA drops Battery 1 to 139 mV (turning Gate 2 green &rarr; Apoptotic Kill), whereas a Hyperpolarizer recharges Battery 2 to -68 mV (turning Gate 1 green &rarr; Dormant Arrest, leaving Gate 2 still locked).',
+        camPos: [0, 0.12, 8.35],
+        camTarget: [0, 0, 0],
+        setup: () => {
+          applyPreset('tumor', false);
+          applyDrug('dca', false);
+          state.synergyKill = true;
+          state.freq_kHz = 170.0;
+          state.R = 10.0;
+          state.cutaway = true;
+          state.showEfield = true;
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 3. CRYO-EM GEOMETRY WELDING, OUTWARD WINDING & ZOOM-INVARIANT 1-RING AO
+    // =========================================================================
+    function prepareCryoGeometry(rawGeo, isClosedSolid = true, normalizeUnit = true) {
+      if (!rawGeo || !rawGeo.attributes || !rawGeo.attributes.position) return rawGeo;
+
+      // 1. O(N) spatial grid quantization (1e4) welding trimesh/marching_cubes triangle soup
+      const srcPos = rawGeo.attributes.position;
+      const srcIdx = rawGeo.index ? rawGeo.index.array : null;
+      const triVertCount = srcIdx ? srcIdx.length : srcPos.count;
+
+      const weldMap = new Map();
+      const uniquePos = [];
+      const weldedIndices = new Uint32Array(triVertCount);
+      let nextIdx = 0;
+      const invGrid = 1e4;
+
+      for (let i = 0; i < triVertCount; i++) {
+        const vi = srcIdx ? srcIdx[i] : i;
+        const x = srcPos.getX(vi);
+        const y = srcPos.getY(vi);
+        const z = srcPos.getZ(vi);
+        const key = `${Math.round(x * invGrid)},${Math.round(y * invGrid)},${Math.round(z * invGrid)}`;
+        let wIdx = weldMap.get(key);
+        if (wIdx === undefined) {
+          wIdx = nextIdx++;
+          weldMap.set(key, wIdx);
+          uniquePos.push(x, y, z);
+        }
+        weldedIndices[i] = wIdx;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(uniquePos, 3));
+      geo.setIndex(new THREE.BufferAttribute(weldedIndices, 1));
+
+      const pos = geo.attributes.position;
+      const nVerts = pos.count;
+      const idxArr = geo.index.array;
+
+      // 2. Center at (0,0,0) and scale to unit radius 1.0 when normalizeUnit is true
+      if (normalizeUnit && nVerts > 0) {
+        geo.computeBoundingBox();
+        const center = new THREE.Vector3();
+        geo.boundingBox.getCenter(center);
+        let maxR = 1e-5;
+        for (let i = 0; i < nVerts; i++) {
+          const dx = pos.getX(i) - center.x;
+          const dy = pos.getY(i) - center.y;
+          const dz = pos.getZ(i) - center.z;
+          const r = Math.hypot(dx, dy, dz);
+          if (r > maxR) maxR = r;
+        }
+        const invScale = 1.0 / maxR;
+        for (let i = 0; i < nVerts; i++) {
+          pos.setXYZ(
+            i,
+            (pos.getX(i) - center.x) * invScale,
+            (pos.getY(i) - center.y) * invScale,
+            (pos.getZ(i) - center.z) * invScale
+          );
+        }
+        pos.needsUpdate = true;
+      }
+
+      // 3. Gauss Divergence signed volume check so closed solids wind strictly outward
+      if (isClosedSolid && idxArr.length >= 3) {
+        let cx = 0, cy = 0, cz = 0;
+        for (let i = 0; i < nVerts; i++) {
+          cx += pos.getX(i);
+          cy += pos.getY(i);
+          cz += pos.getZ(i);
+        }
+        cx /= Math.max(1, nVerts);
+        cy /= Math.max(1, nVerts);
+        cz /= Math.max(1, nVerts);
+
+        let signedVol6 = 0;
+        for (let i = 0; i + 2 < idxArr.length; i += 3) {
+          const a = idxArr[i], b = idxArr[i + 1], c = idxArr[i + 2];
+          const ax = pos.getX(a) - cx, ay = pos.getY(a) - cy, az = pos.getZ(a) - cz;
+          const bx = pos.getX(b) - cx, by = pos.getY(b) - cy, bz = pos.getZ(b) - cz;
+          const ccx = pos.getX(c) - cx, ccy = pos.getY(c) - cy, ccz = pos.getZ(c) - cz;
+          signedVol6 += ax * (by * ccz - bz * ccy) - ay * (bx * ccz - bz * ccx) + az * (bx * ccy - by * ccx);
+        }
+
+        if (signedVol6 < 0) {
+          for (let i = 0; i + 2 < idxArr.length; i += 3) {
+            const tmp = idxArr[i + 1];
+            idxArr[i + 1] = idxArr[i + 2];
+            idxArr[i + 2] = tmp;
+          }
+          geo.index.needsUpdate = true;
+        }
+      }
+
+      // 4. Recompute smooth vertex normals
+      geo.computeVertexNormals();
+      geo.normalizeNormals();
+
+      // 5. Zoom-invariant 1-ring Laplacian concavity ambient occlusion (aAO in [0.30, 1.0])
+      const norm = geo.attributes.normal;
+      const sumX = new Float32Array(nVerts);
+      const sumY = new Float32Array(nVerts);
+      const sumZ = new Float32Array(nVerts);
+      const sumDist = new Float32Array(nVerts);
+      const deg = new Uint16Array(nVerts);
+
+      const accumEdge = (u, v) => {
+        const ux = pos.getX(u), uy = pos.getY(u), uz = pos.getZ(u);
+        const vx = pos.getX(v), vy = pos.getY(v), vz = pos.getZ(v);
+        const d = Math.hypot(vx - ux, vy - uy, vz - uz);
+        sumX[u] += vx; sumY[u] += vy; sumZ[u] += vz; sumDist[u] += d; deg[u]++;
+        sumX[v] += ux; sumY[v] += uy; sumZ[v] += uz; sumDist[v] += d; deg[v]++;
+      };
+
+      for (let i = 0; i + 2 < idxArr.length; i += 3) {
+        const a = idxArr[i], b = idxArr[i + 1], c = idxArr[i + 2];
+        accumEdge(a, b);
+        accumEdge(b, c);
+        accumEdge(c, a);
+      }
+
+      const rawAo = new Float32Array(nVerts);
+      for (let i = 0; i < nVerts; i++) {
+        const count = deg[i];
+        if (count === 0) {
+          rawAo[i] = 1.0;
+          continue;
+        }
+        const invC = 1.0 / count;
+        const dx = sumX[i] * invC - pos.getX(i);
+        const dy = sumY[i] * invC - pos.getY(i);
+        const dz = sumZ[i] * invC - pos.getZ(i);
+        const avgD = Math.max(1e-6, sumDist[i] * invC);
+        const concavity = (dx * norm.getX(i) + dy * norm.getY(i) + dz * norm.getZ(i)) / avgD;
+        rawAo[i] = Math.min(1.0, Math.max(0.30, 1.0 - Math.max(concavity, 0.0) * 1.45));
+      }
+
+      // 1 neighbor-smoothing pass for organic cryo-EM crevice gradients
+      const smoothAo = new Float32Array(nVerts);
+      const aoAccum = new Float32Array(nVerts);
+      for (let i = 0; i + 2 < idxArr.length; i += 3) {
+        const a = idxArr[i], b = idxArr[i + 1], c = idxArr[i + 2];
+        aoAccum[a] += rawAo[b] + rawAo[c];
+        aoAccum[b] += rawAo[c] + rawAo[a];
+        aoAccum[c] += rawAo[a] + rawAo[b];
+      }
+      for (let i = 0; i < nVerts; i++) {
+        const count = deg[i];
+        smoothAo[i] = count > 0
+          ? Math.min(1.0, Math.max(0.30, 0.48 * rawAo[i] + 0.52 * (aoAccum[i] / count)))
+          : rawAo[i];
+      }
+
+      geo.setAttribute('aAO', new THREE.BufferAttribute(smoothAo, 1));
+      geo.computeBoundingSphere();
+      return geo;
+    }
+
+    function prepareMitoCutawayPair(rawOuter, rawInner) {
+      const box = new THREE.Box3();
+      [rawOuter, rawInner].forEach((g) => {
+        if (g) {
+          g.computeBoundingBox();
+          box.union(g.boundingBox);
+        }
+      });
+      const sharedCenter = new THREE.Vector3();
+      const sharedSize = new THREE.Vector3();
+      box.getCenter(sharedCenter);
+      box.getSize(sharedSize);
+      const maxDim = Math.max(1e-5, sharedSize.x, sharedSize.y, sharedSize.z);
+      const sharedScale = 2.34 / maxDim;
+
+      const transformAndWeld = (raw) => {
+        if (!raw) return null;
+        const cloned = raw.clone();
+        const p = cloned.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          p.setXYZ(
+            i,
+            (p.getX(i) - sharedCenter.x) * sharedScale,
+            (p.getY(i) - sharedCenter.y) * sharedScale,
+            (p.getZ(i) - sharedCenter.z) * sharedScale
+          );
+        }
+        p.needsUpdate = true;
+        return prepareCryoGeometry(cloned, false, false);
+      };
+
+      return {
+        outerGeo: transformAndWeld(rawOuter),
+        innerGeo: transformAndWeld(rawInner)
+      };
+    }
+
+    // =========================================================================
+    // 4. CUSTOM BIOPHYSICS & CRYO-EM SHADERS (STRICTLY SINGLE-DECLARED)
+    // =========================================================================
+    function createSoftRadialTexture() {
+      const cv = document.createElement('canvas');
+      cv.width = 64;
+      cv.height = 64;
+      const c = cv.getContext('2d');
+      const g = c.createRadialGradient(32, 32, 2, 32, 32, 30);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.42, 'rgba(255,255,255,0.55)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g;
+      c.fillRect(0, 0, 64, 64);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // 4A. Plasma Membrane & Nuclear Envelope Fresnel Shader
+    const membraneVertexShader = `
+      uniform float uTime;
+      uniform float uDumbbell;
+      uniform float uRuffle;
+      varying vec3 vNormalW;
+      varying vec3 vWorldPos;
+      varying vec3 vLocalPos;
+      void main() {
+        vec3 p = position;
+        if (uRuffle > 0.01) {
+          float lead = smoothstep(-0.3, 1.8, p.x);
+          float wave = sin(p.y * 4.2 + uTime * 2.2) * cos(p.z * 3.6 - uTime * 1.7);
+          p.x += uRuffle * lead * (0.28 + 0.14 * wave);
+          p.y += uRuffle * lead * 0.10 * sin(p.x * 3.0 + uTime * 2.0);
+        }
+        if (uDumbbell > 0.01) {
+          float stretchX = 1.0 + 0.255 * uDumbbell;
+          float xNew = p.x * stretchX;
+          float nx = xNew / 2.35;
+          float pinch = 1.0 - 0.625 * uDumbbell * exp(-3.1 * nx * nx);
+          float lobe = 1.0 + 0.135 * uDumbbell * (nx * nx);
+          p.x = xNew;
+          p.y *= pinch * lobe;
+          p.z *= pinch * lobe;
+        }
+        vLocalPos = p;
+        vec4 worldPos = modelMatrix * vec4(p, 1.0);
+        vWorldPos = worldPos.xyz;
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `;
+
+    const membraneFragmentShader = `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      uniform float uTime;
+      uniform float uCutaway;
+      varying vec3 vNormalW;
+      varying vec3 vWorldPos;
+      varying vec3 vLocalPos;
+
+      float caustic(vec2 uv, float t) {
+        float c1 = sin(uv.x * 3.2 + t * 0.55 + sin(uv.y * 2.8 - t * 0.42));
+        float c2 = cos(uv.y * 3.6 - t * 0.48 + cos(uv.x * 2.9 + t * 0.36));
+        return pow(max(0.0, (c1 * c2) * 0.5 + 0.5), 3.4);
+      }
+
+      void main() {
+        if (uCutaway > 0.5 && vLocalPos.z > 0.45) discard;
+        vec3 N = length(vNormalW) > 1e-4 ? normalize(vNormalW) : vec3(0.0, 0.0, 1.0);
+        if (!gl_FrontFacing) N = -N;
+        vec3 V = normalize(cameraPosition - vWorldPos);
+        float f = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.15);
+        float c = caustic(vWorldPos.xy * 0.65 + vWorldPos.z * 0.25, uTime) * 0.18;
+        vec3 col = mix(uColor * 0.22, uColor * 1.18, f) + vec3(0.35, 0.85, 1.0) * c * f;
+        float alpha = clamp(uOpacity * (0.07 + 0.86 * f), 0.05, 0.92);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `;
+
+    function makeMembraneMaterial(hex, opacity = 0.85) {
+      return new THREE.ShaderMaterial({
+        vertexShader: membraneVertexShader,
+        fragmentShader: membraneFragmentShader,
+        uniforms: {
+          uColor: { value: new THREE.Color(hex) },
+          uOpacity: { value: opacity },
+          uTime: { value: 0 },
+          uDumbbell: { value: 0 },
+          uRuffle: { value: 0 },
+          uCutaway: { value: 0 }
+        },
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+    }
+
+    // 4B. Confocal-Glass Semi-Translucent Mitochondrial Cristae Shader (alpha 0.38 - 0.82)
+    const cristaeVertexShader = `
+      attribute float aAO;
+      varying vec3 vNormalV;
+      varying vec3 vViewPos;
+      varying vec3 vWorldPos;
+      varying vec3 vLocalPos;
+      varying float vAO;
+      void main() {
+        vLocalPos = position;
+        vAO = aAO > 0.0 ? aAO : 1.0;
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vWorldPos = worldPos.xyz;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mvPos.xyz;
+        vNormalV = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `;
+
+    const cristaeFragmentShader = `
+      uniform vec3 uColor;
+      uniform float uGlow;
+      uniform float uTime;
+      uniform vec3 uLightDir;
+      uniform float uOpacity;
+      varying vec3 vNormalV;
+      varying vec3 vViewPos;
+      varying vec3 vWorldPos;
+      varying vec3 vLocalPos;
+      varying float vAO;
+
+      float causticRipple(vec2 uv, float t) {
+        float c1 = sin(uv.x * 4.2 + t * 0.65 + sin(uv.y * 3.8 - t * 0.48));
+        float c2 = cos(uv.y * 4.5 - t * 0.55 + cos(uv.x * 3.6 + t * 0.42));
+        return pow(max(0.0, (c1 * c2) * 0.5 + 0.5), 3.2);
+      }
+
+      void main() {
+        vec3 N = normalize(vNormalV);
+        vec3 V = normalize(vViewPos);
+        if (dot(N, V) < 0.0) N = -N;
+
+        vec3 L1 = normalize(uLightDir);
+        vec3 L2 = normalize(vec3(-0.68, -0.35, 0.55));
+        float diff1 = max(dot(N, L1), 0.0);
+        float diff2 = max(dot(N, L2), 0.0);
+        vec3 H1 = normalize(L1 + V);
+        float spec = pow(max(dot(N, H1), 0.0), 40.0);
+
+        float ao = clamp(vAO, 0.36, 1.0);
+        float depthGrad = mix(0.60, 1.0, smoothstep(-0.55, 0.12, vLocalPos.z));
+
+        float ndotv = clamp(dot(N, V), 0.0, 1.0);
+        float fresnel = pow(1.0 - ndotv, 2.25);
+        float ridgeCrest = smoothstep(-0.08, 0.08, vLocalPos.z);
+        float edgeGlow = (fresnel * 1.08 + 0.30 * ridgeCrest) * uGlow;
+
+        float caust = causticRipple(vWorldPos.xy * 1.35 + vWorldPos.z * 0.5, uTime) * 0.20;
+        vec3 baseTint = mix(uColor * 0.28, uColor * 0.92, diff1);
+        vec3 lit = (baseTint + vec3(0.15, 0.32, 0.48) * diff2 * 0.38) * ao * depthGrad;
+        vec3 rawCol = lit
+          + uColor * edgeGlow * 0.72
+          + vec3(0.92, 0.98, 1.0) * spec * 0.54 * ao
+          + vec3(0.32, 0.88, 1.0) * caust * (0.25 + 0.75 * fresnel);
+
+        vec3 col = rawCol / (rawCol + vec3(0.80)) * 1.45;
+        float alpha = clamp(uOpacity * (0.42 + 0.44 * fresnel + 0.14 * ridgeCrest + 0.10 * spec), 0.38, 0.82);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `;
+
+    function makeCristaeMaterial(voltageHex, opacity = 0.86) {
+      return new THREE.ShaderMaterial({
+        vertexShader: cristaeVertexShader,
+        fragmentShader: cristaeFragmentShader,
+        uniforms: {
+          uColor: { value: new THREE.Color(voltageHex) },
+          uGlow: { value: 1.0 },
+          uTime: { value: 0 },
+          uLightDir: { value: new THREE.Vector3(0.70, 0.56, 0.44) },
+          uOpacity: { value: opacity }
+        },
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+    }
+
+    // 4C. Zoom-Invariant High-Relief View-Space Cryo-EM Sculpt Shader (Opaque Depth-Written)
+    const cryoSculptVertexShader = `
+      attribute float aAO;
+      varying vec3 vNormalView;
+      varying vec3 vViewPos;
+      varying float vAO;
+      void main() {
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mvPos.xyz;
+        vNormalView = normalize(normalMatrix * normal);
+        vAO = aAO > 0.0 ? aAO : 1.0;
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `;
+
+    const cryoSculptFragmentShader = `
+      uniform vec3 uBaseColor;
+      uniform vec3 uRimColor;
+      uniform float uGlow;
+      varying vec3 vNormalView;
+      varying vec3 vViewPos;
+      varying float vAO;
+
+      void main() {
+        vec3 N = normalize(vNormalView);
+        vec3 V = normalize(vViewPos);
+        if (dot(N, V) < 0.0) N = -N;
+
+        float ao = clamp(vAO, 0.30, 1.0);
+
+        // 3-point off-axis underwater lighting rig (70-deg grazing key + cool cyan fill + top backlight)
+        vec3 L1 = normalize(vec3(0.78, 0.54, 0.31));
+        vec3 L2 = normalize(vec3(-0.64, -0.32, 0.70));
+        vec3 L3 = normalize(vec3(0.0, 0.86, -0.51));
+
+        float nl1 = dot(N, L1);
+        float diff1 = max(nl1, 0.0);
+        float wrap = smoothstep(-0.35, 0.75, nl1) * 0.36;
+        float diff2 = max(dot(N, L2), 0.0) * 0.34;
+        float backRim = max(dot(N, L3), 0.0) * 0.18;
+
+        // Lifted diffuse midtones so proteins stay clearly colored at full-cell zoom
+        vec3 ambient = uBaseColor * 0.28;
+        vec3 coolFill = mix(vec3(0.14, 0.36, 0.56), uRimColor, 0.55) * diff2;
+        vec3 body = (ambient + uBaseColor * (diff1 * 0.85 + wrap) + coolFill * 0.45 + uRimColor * backRim) * ao;
+
+        // Wet Blinn-Phong specular highlights along molecular ridges
+        vec3 H1 = normalize(L1 + V);
+        float spec = pow(max(dot(N, H1), 0.0), 36.0) * 0.54 * ao;
+
+        // Tight silhouette Fresnel rim
+        float ndotv = clamp(dot(N, V), 0.0, 1.0);
+        float fresnel = pow(1.0 - ndotv, 3.6) * 0.44;
+        vec3 rim = uRimColor * fresnel * uGlow;
+
+        // Gentle filmic tone-mapping preventing neon blowout while preserving 3D relief
+        vec3 col = body + rim + mix(vec3(1.0), uRimColor, 0.35) * spec;
+        col = (col / (col + vec3(0.68))) * 1.42;
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    function makeCryoSculptMaterial(baseHex, rimHex, glow = 1.0) {
+      return new THREE.ShaderMaterial({
+        vertexShader: cryoSculptVertexShader,
+        fragmentShader: cryoSculptFragmentShader,
+        uniforms: {
+          uBaseColor: { value: new THREE.Color(baseHex) },
+          uRimColor: { value: new THREE.Color(rimHex) },
+          uGlow: { value: glow }
+        },
+        transparent: false,
+        depthWrite: true,
+        side: THREE.DoubleSide
+      });
+    }
+
+    // 4D. Circular Radial-Gaussian mPTP Iris Aperture Disc Shader (Zero Square Artifacts)
+    const mptpDiscVertexShader = `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    const mptpDiscFragmentShader = `
+      uniform vec3 uColor;
+      uniform float uAlpha;
+      varying vec2 vUv;
+      void main() {
+        vec2 c = (vUv - 0.5) * 2.0;
+        float r = length(c);
+        if (r > 1.0) discard;
+        float radial = exp(-r * r * 3.6) * (1.0 - smoothstep(0.72, 1.0, r));
+        gl_FragColor = vec4(uColor, uAlpha * radial);
+      }
+    `;
+
+    function makeMptpDiscMaterial(hex, alpha = 0.25) {
+      return new THREE.ShaderMaterial({
+        vertexShader: mptpDiscVertexShader,
+        fragmentShader: mptpDiscFragmentShader,
+        uniforms: {
+          uColor: { value: new THREE.Color(hex) },
+          uAlpha: { value: alpha }
+        },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide
+      });
+    }
+
+    // =========================================================================
+    // 5. PARALLEL 5-ASSET CRYO-EM .GLB LOADER & MULTI-PART PROCEDURAL FALLBACKS
+    // =========================================================================
+    function mergeSimpleGeometries(geos) {
+      const positions = [];
+      const indices = [];
+      let vertexOffset = 0;
+
+      geos.forEach((g) => {
+        const pos = g.attributes.position;
+        const idx = g.index ? g.index.array : null;
+        for (let i = 0; i < pos.count; i++) {
+          positions.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+        }
+        if (idx) {
+          for (let i = 0; i < idx.length; i++) indices.push(idx[i] + vertexOffset);
+        } else {
+          for (let i = 0; i < pos.count; i++) indices.push(i + vertexOffset);
+        }
+        vertexOffset += pos.count;
+      });
+
+      const merged = new THREE.BufferGeometry();
+      merged.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      merged.setIndex(indices);
+      return merged;
+    }
+
+    function buildFallbackAtpGeo() {
+      // Sculpted F0 stalk + 6-subunit F1 catalytic crown
+      const parts = [];
+      const stalk = new THREE.CylinderGeometry(0.14, 0.20, 0.72, 12);
+      parts.push(stalk);
+      const baseRing = new THREE.TorusGeometry(0.22, 0.09, 10, 18);
+      baseRing.rotateX(Math.PI * 0.5);
+      baseRing.translate(0, -0.36, 0);
+      parts.push(baseRing);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const lobe = new THREE.SphereGeometry(0.19, 12, 10);
+        lobe.scale(0.85, 1.25, 0.85);
+        lobe.translate(Math.cos(a) * 0.22, 0.34, Math.sin(a) * 0.22);
+        parts.push(lobe);
+      }
+      return mergeSimpleGeometries(parts);
+    }
+
+    function buildFallbackCx43Geo() {
+      // 6-connexin hexameric barrel
+      const parts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const sub = new THREE.CapsuleGeometry(0.14, 0.92, 6, 12);
+        sub.translate(Math.cos(a) * 0.28, 0, Math.sin(a) * 0.28);
+        parts.push(sub);
+      }
+      return mergeSimpleGeometries(parts);
+    }
+
+    function buildFallbackTubulinGeo() {
+      // Twin-lobed alpha/beta-tubulin heterodimer
+      const alpha = new THREE.SphereGeometry(0.36, 14, 12);
+      alpha.translate(0, 0.26, 0);
+      const beta = new THREE.SphereGeometry(0.36, 14, 12);
+      beta.translate(0, -0.26, 0);
+      return mergeSimpleGeometries([alpha, beta]);
+    }
+
+    function buildFallbackTcrGeo() {
+      // Multi-arm TCR-CD3 extracellular receptor complex
+      const core = new THREE.CapsuleGeometry(0.18, 0.56, 6, 12);
+      const armL = new THREE.CapsuleGeometry(0.13, 0.42, 6, 10);
+      armL.rotateZ(0.45);
+      armL.translate(-0.24, 0.18, 0);
+      const armR = new THREE.CapsuleGeometry(0.13, 0.42, 6, 10);
+      armR.rotateZ(-0.45);
+      armR.translate(0.24, 0.18, 0);
+      return mergeSimpleGeometries([core, armL, armR]);
+    }
+
+    function buildFallbackMitoGeometries() {
+      const outerRaw = new THREE.SphereGeometry(1.0, 40, 28, 0, Math.PI * 2, 0, Math.PI * 0.66);
+      outerRaw.scale(1.16, 0.54, 0.52);
+      outerRaw.rotateX(Math.PI * 0.5);
+      const folds = [];
+      for (let i = -3; i <= 3; i++) {
+        const fold = new THREE.CapsuleGeometry(0.11, 0.56, 8, 14);
+        fold.scale(0.85, 1.0, 0.72);
+        fold.translate(i * 0.27, (i % 2 === 0 ? 0.04 : -0.04), -0.06);
+        folds.push(fold);
+      }
+      const rim = new THREE.TorusGeometry(0.76, 0.10, 12, 36);
+      rim.scale(1.36, 0.58, 0.70);
+      folds.push(rim);
+      const innerRaw = mergeSimpleGeometries(folds);
+      return prepareMitoCutawayPair(outerRaw, innerRaw);
+    }
+
+    function extractPreparedProteinGeometry(gltf, fallbackGeo) {
+      const meshParts = [];
+      if (gltf && gltf.scene) {
+        gltf.scene.updateMatrixWorld(true);
+        gltf.scene.traverse((obj) => {
+          if (obj.isMesh && obj.geometry) {
+            const baked = obj.geometry.clone();
+            baked.applyMatrix4(obj.matrixWorld);
+            meshParts.push(baked);
+          }
+        });
+      }
+      if (meshParts.length === 1) {
+        return prepareCryoGeometry(meshParts[0], true, true);
+      } else if (meshParts.length > 1) {
+        return prepareCryoGeometry(mergeSimpleGeometries(meshParts), true, true);
+      }
+      return prepareCryoGeometry(fallbackGeo, true, true);
+    }
+
+    async function loadAllCryoGLBs() {
+      const gltfLoader = new GLTFLoader();
+      const targets = [
+        { key: 'mito', url: './data/mitochondrion_cutaway.glb' },
+        { key: 'atp',  url: './data/atp_synthase_8h9t.glb' },
+        { key: 'cx43', url: './data/cx43_7xq9.glb' },
+        { key: 'tub',  url: './data/tubulin_6dpv.glb' },
+        { key: 'tcr',  url: './data/tcr_6jxr.glb' }
+      ];
+
+      let doneCount = 0;
+
+      const loadSingleGLB = async (url) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 6000);
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+          const buf = await res.arrayBuffer();
+          if (buf.byteLength < 12) throw new Error(`Empty GLB: ${url}`);
+          const magic = new DataView(buf).getUint32(0, true);
+          if (magic !== 0x46546C67) throw new Error(`Invalid glTF header: ${url}`);
+          return await new Promise((resolve, reject) => {
+            gltfLoader.parse(buf, './data/', resolve, reject);
+          });
+        } finally {
+          clearTimeout(timer);
+          doneCount++;
+          if (typeof window.__setLoaderStatus === 'function') {
+            window.__setLoaderStatus(`Loading Cryo-EM GLBs (${doneCount}/5)...`);
+          }
+        }
+      };
+
+      const settled = await Promise.allSettled(targets.map((t) => loadSingleGLB(t.url)));
+      const results = {};
+      let okCount = 0;
+
+      settled.forEach((entry, idx) => {
+        const key = targets[idx].key;
+        if (entry.status === 'fulfilled' && entry.value) {
+          results[key] = { ok: true, gltf: entry.value };
+          okCount++;
+        } else {
+          console.warn(`[TVE GLB Fallback] ${key}:`, entry.reason);
+          results[key] = { ok: false, gltf: null };
+        }
+      });
+
+      const badge = document.getElementById('glbStatusBadge');
+      if (badge) {
+        badge.textContent = `Cryo-EM GLBs: ${okCount} / 5 Loaded`;
+        badge.className = okCount === 5 ? 'ok' : (okCount > 0 ? 'partial' : '');
+      }
+
+      return results;
+    }
+
+    // =========================================================================
+    // 6. UI SYNCHRONIZATION, TWO-BATTERY GAUGE & BANDPASS PLOTTER
+    // =========================================================================
+    function syncControlsUI() {
+      document.getElementById('slRho').value = state.rho;
+      document.getElementById('valRho').textContent = state.rho.toFixed(3);
+
+      document.getElementById('slGamma').value = state.gamma;
+      document.getElementById('valGamma').textContent = state.gamma.toFixed(2);
+
+      document.getElementById('slK').value = state.k;
+      document.getElementById('valK').textContent = String(state.k);
+
+      document.getElementById('slLoad').value = state.g_load;
+      document.getElementById('valLoad').textContent = state.g_load.toFixed(2);
+
+      document.getElementById('slLeak').value = state.g_leak;
+      document.getElementById('valLeak').textContent = state.g_leak.toFixed(2);
+
+      document.getElementById('slFreq').value = Math.log10(Math.max(30, state.freq_kHz));
+      document.getElementById('valFreq').textContent = `${Math.round(state.freq_kHz)} kHz`;
+
+      document.getElementById('slRadius').value = state.R;
+      document.getElementById('valRadius').textContent = `${state.R.toFixed(1)} \u03bcm`;
+
+      document.getElementById('chkCutaway').checked = state.cutaway;
+      document.getElementById('chkEfield').checked = state.showEfield;
+
+      const btnCut = document.getElementById('btnCutaway');
+      btnCut.textContent = `\u2702 Cutaway: ${state.cutaway ? 'ON' : 'OFF'}`;
+      btnCut.classList.toggle('active', state.cutaway);
+
+      document.querySelectorAll('#presetChips .chip-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.preset === state.preset);
+      });
+      document.querySelectorAll('#drugChips .chip-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.drug === state.drug);
+      });
+
+      drawBandpassCurve();
+    }
+
+    function drawBandpassCurve() {
+      const cv = document.getElementById('bandpassCanvas');
+      if (!cv) return;
+      const c = cv.getContext('2d');
+      const W = cv.width, H = cv.height;
+      c.clearRect(0, 0, W, H);
+
+      const fOpt = 170.0 * (10.0 / state.R);
+      const f1 = 0.55 * fOpt;
+      const f2 = 1.818 * fOpt;
+      const evalB = (fq) => {
+        const r1 = fq / f1, r2 = fq / f2;
+        return (r1 * r1) / ((1 + r1 * r1) * (1 + r2 * r2));
+      };
+      const peak = Math.max(1e-6, evalB(fOpt));
+      const logMin = Math.log10(30), logMax = Math.log10(1000);
+      const xOf = (fq) => ((Math.log10(fq) - logMin) / (logMax - logMin)) * (W - 16) + 8;
+      const yOf = (hn) => H - 10 - hn * (H - 22);
+
+      // 290 kHz 47-nm counter-ion diffusion marker
+      const x290 = xOf(290.0);
+      c.save();
+      c.strokeStyle = 'rgba(232, 121, 249, 0.55)';
+      c.setLineDash([3, 3]);
+      c.beginPath();
+      c.moveTo(x290, 8);
+      c.lineTo(x290, H - 8);
+      c.stroke();
+      c.setLineDash([]);
+      c.fillStyle = '#e879f9';
+      c.font = '9px Consolas, monospace';
+      c.fillText('290k', x290 + 3, 14);
+      c.restore();
+
+      // Bandpass curve
+      c.beginPath();
+      for (let i = 0; i <= 90; i++) {
+        const lg = logMin + (i / 90) * (logMax - logMin);
+        const fq = Math.pow(10, lg);
+        const hn = Math.max(0, Math.min(1, evalB(fq) / peak));
+        const px = xOf(fq), py = yOf(hn);
+        if (i === 0) c.moveTo(px, py);
+        else c.lineTo(px, py);
+      }
+      c.strokeStyle = '#22d3ee';
+      c.lineWidth = 2;
+      c.stroke();
+
+      // Active frequency dot
+      const curH = Math.max(0, Math.min(1, evalB(state.freq_kHz) / peak));
+      const cx = xOf(state.freq_kHz), cy = yOf(curH);
+      c.beginPath();
+      c.arc(cx, cy, 3.8, 0, Math.PI * 2);
+      c.fillStyle = '#ffffff';
+      c.fill();
+    }
+
+    function renderStepActionButtons() {
+      const box = document.getElementById('stepActions');
+      box.innerHTML = '';
+      if (state.step === 3) {
+        box.classList.add('visible');
+        const bOligo = document.createElement('button');
+        bOligo.type = 'button';
+        bOligo.className = 'action-btn' + (state.drug === 'oligomycin' ? ' active-purple' : '');
+        bOligo.textContent = 'Oligomycin (209 mV \u00b7 Survives)';
+        bOligo.addEventListener('click', () => applyDrug('oligomycin', true));
+
+        const bBam = document.createElement('button');
+        bBam.type = 'button';
+        bBam.className = 'action-btn' + (state.drug === 'bam15' ? ' active-amber' : '');
+        bBam.textContent = 'BAM15 Uncoupler (85 mV \u00b7 mPTP Open)';
+        bBam.addEventListener('click', () => applyDrug('bam15', true));
+
+        box.appendChild(bOligo);
+        box.appendChild(bBam);
+      } else if (state.step === 6) {
+        box.classList.add('visible');
+        const bSyn = document.createElement('button');
+        bSyn.type = 'button';
+        bSyn.className = 'action-btn' + (state.synergyKill ? ' active-emerald' : '');
+        bSyn.textContent = 'DCA + TTFields (Synergy Kill)';
+        bSyn.addEventListener('click', () => {
+          applyPreset('tumor', false);
+          applyDrug('dca', false);
+          state.synergyKill = true;
+          syncControlsUI();
+          renderStepActionButtons();
+        });
+
+        const bAnt = document.createElement('button');
+        bAnt.type = 'button';
+        bAnt.className = 'action-btn' + (state.drug === 'hyperpolarizer' ? ' active-cyan' : '');
+        bAnt.textContent = 'Hyperpolarizer + TTFields (Antagonism)';
+        bAnt.addEventListener('click', () => {
+          applyPreset('tumor', false);
+          applyDrug('hyperpolarizer', false);
+          state.synergyKill = false;
+          syncControlsUI();
+          renderStepActionButtons();
+        });
+
+        box.appendChild(bSyn);
+        box.appendChild(bAnt);
+      } else {
+        box.classList.remove('visible');
+      }
+    }
+
+    function goToStep(idx) {
+      const clamped = Math.max(0, Math.min(STEPS.length - 1, idx));
+      state.step = clamped;
+      const st = STEPS[clamped];
+      st.setup();
+
+      document.getElementById('stepBadge').textContent = `STEP ${clamped + 1} / ${STEPS.length}`;
+      document.getElementById('stepThm').textContent = st.thm;
+      document.getElementById('stepTitle').textContent = st.title;
+      document.getElementById('stepBody').innerHTML =
+        `<p>${st.seeing}</p><p>${st.works}</p><div class="why-box">${st.why}</div>`;
+
+      document.querySelectorAll('#stepBar .step-pill').forEach((p) => {
+        p.classList.toggle('active', Number(p.dataset.step) === clamped);
+      });
+
+      targetCamPos.set(st.camPos[0], st.camPos[1], st.camPos[2]);
+      targetLookAt.set(st.camTarget[0], st.camTarget[1], st.camTarget[2]);
+      isCameraTransitioning = true;
+
+      syncControlsUI();
+      renderStepActionButtons();
+    }
+
+    function updateHudAndTelemetry(phys) {
+      // Battery 1: Mitochondrial |dPsi_m|
+      const b1Pct = Math.max(6, Math.min(96, (phys.dPsi_m / 235.0) * 100.0));
+      const b1Fill = document.getElementById('bat1Fill');
+      b1Fill.style.height = `${b1Pct}%`;
+      const b1Sub = document.getElementById('bat1Sub');
+      document.getElementById('bat1Mv').textContent = `${phys.dPsi_m.toFixed(1)} mV`;
+
+      if (phys.mptpOpen) {
+        b1Fill.style.background = 'linear-gradient(180deg, #fbbf24 0%, #d97706 100%)';
+        b1Sub.textContent = 'mPTP OPEN!';
+        b1Sub.style.color = '#fbbf24';
+      } else if (phys.dPsi_m > 165.0) {
+        b1Fill.style.background = 'linear-gradient(180deg, #f0abfc 0%, #d946ef 100%)';
+        b1Sub.textContent = `Shut >${phys.mptpSupp3}\u00d7`;
+        b1Sub.style.color = '#f0abfc';
+      } else {
+        b1Fill.style.background = 'linear-gradient(180deg, #34d399 0%, #059669 100%)';
+        b1Sub.textContent = 'mPTP Armed';
+        b1Sub.style.color = '#34d399';
+      }
+
+      // Battery 2: Outer |V_m|
+      const b2Pct = Math.max(5, Math.min(96, (phys.V_abs / 95.0) * 100.0));
+      const b2Fill = document.getElementById('bat2Fill');
+      b2Fill.style.height = `${b2Pct}%`;
+      const b2Sub = document.getElementById('bat2Sub');
+      document.getElementById('bat2Mv').textContent = `${phys.V_cell.toFixed(1)} mV`;
+
+      if (phys.V_abs < V_HALF) {
+        b2Fill.style.background = 'linear-gradient(180deg, #fb7185 0%, #ea580c 100%)';
+        b2Sub.textContent = 'Mitosis Open';
+        b2Sub.style.color = '#fb7185';
+      } else {
+        b2Fill.style.background = 'linear-gradient(180deg, #38bdf8 0%, #0284c7 100%)';
+        b2Sub.textContent = 'Pinned';
+        b2Sub.style.color = '#38bdf8';
+      }
+
+      // 3-Gate Pills
+      document.getElementById('gate1Pill').classList.toggle('tripped', phys.G1);
+      document.getElementById('gate2Pill').classList.toggle('tripped', phys.G2);
+      document.getElementById('gate3Pill').classList.toggle('tripped', phys.G3);
+
+      // Single-line Overall Status Badge
+      const badge = document.getElementById('overallBadge');
+      const gatesTripped = (phys.G1 ? 1 : 0) + (phys.G2 ? 1 : 0) + (phys.G3 ? 1 : 0);
+      if (phys.mptpOpen) {
+        badge.textContent = 'APOPTOTIC KILL';
+        badge.style.borderColor = 'rgba(245, 158, 11, 0.55)';
+        badge.style.background = 'rgba(245, 158, 11, 0.24)';
+        badge.style.color = '#fde68a';
+      } else if (state.forceHeartVm) {
+        badge.textContent = 'CARDIOMYOCYTE';
+        badge.style.borderColor = 'rgba(16, 185, 129, 0.50)';
+        badge.style.background = 'rgba(16, 185, 129, 0.22)';
+        badge.style.color = '#a7f3d0';
+      } else if ((state.drug === 'hyperpolarizer' && phys.V_abs > 45.0) || (!phys.G1 && phys.G2 && phys.G3)) {
+        badge.textContent = 'DORMANT (ARRESTED)';
+        badge.style.borderColor = 'rgba(34, 211, 238, 0.50)';
+        badge.style.background = 'rgba(34, 211, 238, 0.20)';
+        badge.style.color = '#a5f3fc';
+      } else if (gatesTripped === 3) {
+        badge.textContent = 'MALIGNANT 3/3';
+        badge.style.borderColor = 'rgba(239, 68, 68, 0.55)';
+        badge.style.background = 'rgba(239, 68, 68, 0.24)';
+        badge.style.color = '#fecaca';
+      } else if (gatesTripped === 0) {
+        badge.textContent = 'HEALTHY';
+        badge.style.borderColor = 'rgba(16, 185, 129, 0.48)';
+        badge.style.background = 'rgba(16, 185, 129, 0.22)';
+        badge.style.color = '#a7f3d0';
+      } else {
+        badge.textContent = 'BENIGN / ESC';
+        badge.style.borderColor = 'rgba(56, 189, 248, 0.48)';
+        badge.style.background = 'rgba(56, 189, 248, 0.20)';
+        badge.style.color = '#bae6fd';
+      }
+
+      // Live Step Telemetry
+      let tele = '';
+      if (state.step === 0 || state.step === 1) {
+        tele = `V_m = ${phys.V_cell.toFixed(1)} mV (cliff: 29.4 mV) \u00b7 Pinning loss: ${phys.capLossPct}%\n` +
+               `\u0394\u03a8_m = ${phys.dPsi_m.toFixed(1)} mV \u00b7 mPTP suppression (z=3): ${phys.mptpSupp3}\u00d7`;
+      } else if (state.step === 2) {
+        const escTag = phys.gamma_eff < GAMMA_ESCAPE ? 'escape < 0.353' : 'clamped \u2265 0.353';
+        tele = `\u03b3_eff = \u03b3/k = ${phys.gamma_eff.toFixed(2)} (${escTag}) \u00b7 V_cell = ${phys.V_cell.toFixed(1)} mV\n` +
+               `Krogh R_hypox = 141\u2013174 \u03bcm \u00b7 Necrotic K\u207a halo: +61.5 mV`;
+      } else if (state.step === 3) {
+        const gateTxt = phys.mptpOpen ? 'mPTP OPEN (Cytochrome-c Spill)' : 'BOLTED SHUT';
+        tele = `g_load = ${state.g_load.toFixed(2)}, g_leak = ${state.g_leak.toFixed(2)} \u2192 \u0394\u03a8_m = ${phys.dPsi_m.toFixed(1)} mV\n` +
+               `\u0394V_apop = ${phys.apopMargin.toFixed(1)} mV \u00b7 Gate: ${gateTxt}`;
+      } else if (state.step === 4) {
+        tele = `T-Cell MCT: -73.9 \u2192 +67.6 mV (reversed) \u00b7 MRI T2: ${phys.mriT2} ms\n` +
+               `1 V/cm Galvanotaxis Gain (sech\u00b2): ${phys.galvGain.toFixed(2)}\u00d7 vs -75 mV`;
+      } else if (state.step === 5) {
+        tele = `f = ${Math.round(state.freq_kHz)} kHz \u00b7 f_opt(R=${state.R.toFixed(1)} \u03bcm) = ${Math.round(phys.f_opt_kHz)} kHz\n` +
+               `Furrow Bandpass Gain: ${Math.round(phys.H_norm * 100)}% \u00b7 47 nm Diff Band: 290 kHz`;
+      } else {
+        if (phys.mptpOpen) {
+          tele = `SYNERGY: mPTP armed + furrow arrest \u2192 Apoptotic Kill\n` +
+                 `\u0394\u03a8_m = ${phys.dPsi_m.toFixed(1)} mV \u00b7 |V_m| = ${phys.V_abs.toFixed(1)} mV \u00b7 Furrow: 100%`;
+        } else {
+          tele = `ANTAGONISM: |V_m| > 45 mV rounds cell (Dormant, no furrow)\n` +
+                 `\u0394\u03a8_m = ${phys.dPsi_m.toFixed(1)} mV \u00b7 |V_m| = ${phys.V_abs.toFixed(1)} mV \u00b7 Furrow: 0%`;
+        }
+      }
+      document.getElementById('stepTelemetry').textContent = tele;
+    }
+
+    // =========================================================================
+    // 7. SCENE INITIALIZATION, MOLECULAR HEROES & 60 FPS ANIMATION LOOP
+    // =========================================================================
+    async function initApp() {
+      const container = document.getElementById('webglContainer');
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+      camera.position.set(0, 0.12, 7.35);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      container.appendChild(renderer.domElement);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.minDistance = 1.5;
+      controls.maxDistance = 26.0;
+
+      // Immediately cancel step camera transition on ANY user wheel/pointer/orbit action (ZERO snap-back)
+      const cancelCamTransition = () => {
+        isCameraTransitioning = false;
+      };
+      controls.addEventListener('start', cancelCamTransition);
+      renderer.domElement.addEventListener('wheel', cancelCamTransition, { passive: true });
+      renderer.domElement.addEventListener('pointerdown', cancelCamTransition, { passive: true });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Load all 5 local Cryo-EM GLBs in parallel, ALWAYS dismissing loader in finally
+      let glbs = {
+        mito: { ok: false, gltf: null },
+        atp:  { ok: false, gltf: null },
+        cx43: { ok: false, gltf: null },
+        tub:  { ok: false, gltf: null },
+        tcr:  { ok: false, gltf: null }
+      };
+      try {
+        glbs = await loadAllCryoGLBs();
+      } catch (loadErr) {
+        console.warn('[TVE Loader Warning]', loadErr);
+      } finally {
+        if (typeof window.__dismissTveLoader === 'function') {
+          window.__dismissTveLoader();
+        }
+      }
+
+      const softDotTex = createSoftRadialTexture();
+
+      // -----------------------------------------------------------------------
+      // A. CENTRAL CELL MEMBRANE, SYMMETRICAL DAUGHTER NUCLEI & SALINE MOTES
+      // -----------------------------------------------------------------------
+      const cellGroup = new THREE.Group();
+      scene.add(cellGroup);
+
+      const mainMembraneMat = makeMembraneMaterial(0x06b6d4, 0.86);
+      const mainCellMesh = new THREE.Mesh(new THREE.SphereGeometry(2.35, 64, 48), mainMembraneMat);
+      cellGroup.add(mainCellMesh);
+
+      // Symmetrical Daughter Nuclei: Interphase at (0.22, 0.56, -0.10), splitting to (-1.48) & (+1.48) when furrow >= 0.45
+      const nucMat = makeMembraneMaterial(0x3b82f6, 0.72);
+      const nucleusRight = new THREE.Mesh(new THREE.SphereGeometry(0.68, 36, 28), nucMat);
+      nucleusRight.position.set(0.22, 0.56, -0.10);
+      cellGroup.add(nucleusRight);
+
+      const nucleusLeft = new THREE.Mesh(new THREE.SphereGeometry(0.68, 36, 28), nucMat);
+      nucleusLeft.position.set(-1.48, 0.0, -0.10);
+      nucleusLeft.visible = false;
+      cellGroup.add(nucleusLeft);
+
+      function makeChromatinPoints(count, radius) {
+        const pts = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+          const u = Math.random(), v = Math.random();
+          const th = u * Math.PI * 2, ph = Math.acos(2 * v - 1);
+          const r = radius * Math.cbrt(Math.random()) * 0.82;
+          pts[i * 3] = r * Math.sin(ph) * Math.cos(th);
+          pts[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th);
+          pts[i * 3 + 2] = r * Math.cos(ph);
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+        return new THREE.Points(g, new THREE.PointsMaterial({
+          size: 0.065, map: softDotTex, transparent: true, opacity: 0.65,
+          depthWrite: false, color: 0xcbd5e1
+        }));
+      }
+      nucleusRight.add(makeChromatinPoints(85, 0.64));
+      nucleusLeft.add(makeChromatinPoints(85, 0.64));
+
+      // Subtle intracellular cytoskeletal filaments
+      const cytoFilMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.16 });
+      for (let f = 0; f < 10; f++) {
+        const a = (f / 10) * Math.PI * 2;
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(Math.cos(a) * 0.4, Math.sin(a) * 0.4, -0.25),
+          new THREE.Vector3(Math.cos(a + 0.4) * 1.15, Math.sin(a + 0.4) * 1.15, -0.30),
+          new THREE.Vector3(Math.cos(a + 0.7) * 1.95, Math.sin(a + 0.7) * 1.95, -0.20)
+        ]);
+        const lGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(18));
+        cellGroup.add(new THREE.Line(lGeo, cytoFilMat));
+      }
+
+      // Drifting underwater saline motes
+      const moteCount = 260;
+      const motePos = new Float32Array(moteCount * 3);
+      for (let i = 0; i < moteCount; i++) {
+        motePos[i * 3] = (Math.random() - 0.5) * 34;
+        motePos[i * 3 + 1] = (Math.random() - 0.5) * 22;
+        motePos[i * 3 + 2] = (Math.random() - 0.5) * 18 - 2;
+      }
+      const moteGeo = new THREE.BufferGeometry();
+      moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+      const salineMotes = new THREE.Points(moteGeo, new THREE.PointsMaterial({
+        size: 0.09, map: softDotTex, transparent: true, opacity: 0.28,
+        depthWrite: false, color: 0x7dd3fc
+      }));
+      scene.add(salineMotes);
+
+      // -----------------------------------------------------------------------
+      // B. CONFOCAL-GLASS MITOCHONDRION CUTAWAY + 12 8H9T ROTORS + 3 mPTP IRISES
+      // -----------------------------------------------------------------------
+      const mitoGroup = new THREE.Group();
+      mitoGroup.position.set(0.0, -0.35, 0.05);
+      cellGroup.add(mitoGroup);
+
+      let rawOuter = null;
+      let rawInner = null;
+      if (glbs.mito.ok && glbs.mito.gltf) {
+        glbs.mito.gltf.scene.updateMatrixWorld(true);
+        glbs.mito.gltf.scene.traverse((obj) => {
+          if (obj.isMesh && obj.geometry) {
+            const nm = (obj.name || '').toLowerCase();
+            const baked = obj.geometry.clone();
+            baked.applyMatrix4(obj.matrixWorld);
+            if (nm.includes('outer')) rawOuter = baked;
+            else if (nm.includes('inner') || nm.includes('crist')) rawInner = baked;
+            else if (!rawInner) rawInner = baked;
+          }
+        });
+      }
+
+      let mitoOuterGeo = null;
+      let mitoInnerGeo = null;
+      if (rawOuter || rawInner) {
+        const pair = prepareMitoCutawayPair(rawOuter, rawInner);
+        mitoOuterGeo = pair.outerGeo;
+        mitoInnerGeo = pair.innerGeo;
+      }
+      if (!mitoOuterGeo || !mitoInnerGeo) {
+        const fb = buildFallbackMitoGeometries();
+        if (!mitoOuterGeo) mitoOuterGeo = fb.outerGeo;
+        if (!mitoInnerGeo) mitoInnerGeo = fb.innerGeo;
+      }
+
+      const mitoOuterMat = makeMembraneMaterial(0x10b981, 0.46);
+      const mitoInnerMat = makeCristaeMaterial(0x10b981, 0.86);
+
+      mitoGroup.add(new THREE.Mesh(mitoOuterGeo, mitoOuterMat));
+      mitoGroup.add(new THREE.Mesh(mitoInnerGeo, mitoInnerMat));
+
+      // 2 Secondary Background Companion Mitochondria
+      const bgMitos = [];
+      const bgPlacements = [
+        {
+          interPos: new THREE.Vector3(-0.98, 0.72, -0.52),
+          dumbPos:  new THREE.Vector3(-1.26, 0.82, -0.34),
+          rot: [0.25, 0.4, 0.52], sc: 0.40
+        },
+        {
+          interPos: new THREE.Vector3(1.04, -0.78, -0.46),
+          dumbPos:  new THREE.Vector3(1.32, -0.82, -0.34),
+          rot: [-0.2, -0.35, -0.62], sc: 0.36
+        }
+      ];
+      bgPlacements.forEach((cfg) => {
+        const g = new THREE.Group();
+        g.position.copy(cfg.interPos);
+        g.rotation.set(cfg.rot[0], cfg.rot[1], cfg.rot[2]);
+        g.scale.setScalar(cfg.sc);
+        g.add(new THREE.Mesh(mitoOuterGeo, mitoOuterMat));
+        g.add(new THREE.Mesh(mitoInnerGeo, mitoInnerMat));
+        cellGroup.add(g);
+        bgMitos.push({ group: g, interPos: cfg.interPos, dumbPos: cfg.dumbPos });
+      });
+
+      // 12 Individual Forward-Docked Sculpted ATP Synthase Rotors (atp_synthase_8h9t.glb)
+      const atpGeo = extractPreparedProteinGeometry(
+        glbs.atp.ok ? glbs.atp.gltf : null,
+        buildFallbackAtpGeo()
+      );
+      const atpMat = makeCryoSculptMaterial(0x14b8a6, 0xfde047, 1.0);
+      const atpRotors = [];
+      const cristaXs = [-0.72, -0.43, -0.14, 0.15, 0.44, 0.72];
+      cristaXs.forEach((xc, idx) => {
+        for (let row = 0; row < 2; row++) {
+          const yOff = row === 0 ? 0.18 : -0.17;
+          const holder = new THREE.Group();
+          holder.position.set(xc, yOff + (idx % 2 === 0 ? 0.03 : -0.03), 0.08);
+          holder.rotation.z = (row === 0 ? -0.18 : 0.18) + (idx - 2.5) * 0.04;
+          const mesh = new THREE.Mesh(atpGeo, atpMat);
+          mesh.scale.setScalar(0.145);
+          holder.add(mesh);
+          mitoGroup.add(holder);
+          atpRotors.push({ mesh, phase: idx * 0.9 + row * 1.7 });
+        }
+      });
+
+      // 3 Recessed mPTP Iris Apertures (Chamfered Torus Rims + Circular Radial-Gaussian Disc)
+      const mptpPores = [];
+      const mptpCoords = [
+        [-0.36, 0.02, 0.09],
+        [0.02, -0.08, 0.10],
+        [0.38, 0.03, 0.09]
+      ];
+      const irisTorusGeo = new THREE.TorusGeometry(0.085, 0.020, 14, 32);
+      const irisInnerGeo = new THREE.TorusGeometry(0.046, 0.011, 10, 24);
+      const irisDiscGeo = new THREE.PlaneGeometry(0.28, 0.28);
+
+      mptpCoords.forEach((pt) => {
+        const g = new THREE.Group();
+        g.position.set(pt[0], pt[1], pt[2]);
+
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0x0d9488, transparent: true, opacity: 0.45, depthWrite: false
+        });
+        const innerMat = new THREE.MeshBasicMaterial({
+          color: 0x5eead4, transparent: true, opacity: 0.32, depthWrite: false
+        });
+        const discMat = makeMptpDiscMaterial(0x14b8a6, 0.22);
+
+        const discMesh = new THREE.Mesh(irisDiscGeo, discMat);
+        discMesh.position.z = -0.005;
+        g.add(discMesh);
+        g.add(new THREE.Mesh(irisTorusGeo, ringMat));
+        g.add(new THREE.Mesh(irisInnerGeo, innerMat));
+
+        mitoGroup.add(g);
+        mptpPores.push({ group: g, ringMat, innerMat, discMat });
+      });
+
+      // Golden Cytochrome-c Particles Streaming Outward & Bounded Inside 0.80 * R_membrane(x)
+      const cytoCount = 135;
+      const cytoPos = new Float32Array(cytoCount * 3);
+      const cytoVel = [];
+      for (let i = 0; i < cytoCount; i++) {
+        const poreIdx = i % 3;
+        const prog = Math.random();
+        const vx = (Math.random() - 0.38) * 1.35;
+        const vy = 0.18 + Math.random() * 1.15;
+        const vz = (Math.random() - 0.30) * 1.05;
+        cytoVel.push({ poreIdx, vx, vy, vz, prog });
+        cytoPos[i * 3] = 0;
+        cytoPos[i * 3 + 1] = -0.35;
+        cytoPos[i * 3 + 2] = 0.1;
+      }
+      const cytoGeo = new THREE.BufferGeometry();
+      cytoGeo.setAttribute('position', new THREE.BufferAttribute(cytoPos, 3));
+      const cytoPoints = new THREE.Points(cytoGeo, new THREE.PointsMaterial({
+        size: 0.125, map: softDotTex, color: 0xfbbf24,
+        transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      cellGroup.add(cytoPoints);
+
+      // -----------------------------------------------------------------------
+      // C. HEXAGONAL TISSUE SHEET + 6 SCULPTED Cx43 GAP JUNCTIONS + KROGH RING
+      // -----------------------------------------------------------------------
+      const tissueGroup = new THREE.Group();
+      scene.add(tissueGroup);
+
+      const neighborCells = [];
+      const innerRingDist = 5.45;
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * Math.PI) / 3;
+        const mat = makeMembraneMaterial(0x06b6d4, 0.76);
+        const m = new THREE.Mesh(new THREE.SphereGeometry(2.05, 40, 30), mat);
+        m.position.set(Math.cos(ang) * innerRingDist, Math.sin(ang) * innerRingDist, -0.15);
+        tissueGroup.add(m);
+        neighborCells.push({ mesh: m, mat, ring: 1 });
+      }
+      const outerRingDist = 9.4;
+      for (let i = 0; i < 12; i++) {
+        const ang = (i * Math.PI) / 6 + 0.26;
+        const mat = makeMembraneMaterial(0x06b6d4, 0.62);
+        const m = new THREE.Mesh(new THREE.SphereGeometry(1.95, 32, 24), mat);
+        m.position.set(Math.cos(ang) * outerRingDist, Math.sin(ang) * outerRingDist, -0.35);
+        tissueGroup.add(m);
+        neighborCells.push({ mesh: m, mat, ring: 2 });
+      }
+
+      // 6 Individual Sculpted Cx43 Gap Junctions (cx43_7xq9.glb) + Luminous Inner Pore Core
+      const cxGeo = extractPreparedProteinGeometry(
+        glbs.cx43.ok ? glbs.cx43.gltf : null,
+        buildFallbackCx43Geo()
+      );
+      const cxMat = makeCryoSculptMaterial(0x0ea5e9, 0x67e8f9, 1.05);
+      const cxCoreMat = new THREE.MeshBasicMaterial({
+        color: 0x67e8f9, transparent: true, opacity: 0.74,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const cxCoreGeo = new THREE.CylinderGeometry(0.088, 0.088, 1.38, 14);
+      const cxBridges = [];
+
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * Math.PI) / 3;
+        const bridgeGroup = new THREE.Group();
+        const midR = 2.74;
+        bridgeGroup.position.set(Math.cos(ang) * midR, Math.sin(ang) * midR, -0.05);
+        bridgeGroup.rotation.z = ang - Math.PI * 0.5;
+
+        const proteinMesh = new THREE.Mesh(cxGeo, cxMat);
+        proteinMesh.scale.set(0.56, 0.88, 0.56);
+        const coreMesh = new THREE.Mesh(cxCoreGeo, cxCoreMat);
+
+        bridgeGroup.add(coreMesh);
+        bridgeGroup.add(proteinMesh);
+        tissueGroup.add(bridgeGroup);
+        cxBridges.push({ group: bridgeGroup, proteinMesh, coreMesh });
+      }
+
+      // Golden Krogh Oxygen Diffusion Limit Ring (Step 3)
+      const kroghRing = new THREE.Mesh(
+        new THREE.RingGeometry(4.45, 4.68, 84),
+        new THREE.MeshBasicMaterial({
+          color: 0xf59e0b, transparent: true, opacity: 0.0,
+          side: THREE.DoubleSide, depthWrite: false
+        })
+      );
+      kroghRing.position.z = -0.10;
+      tissueGroup.add(kroghRing);
+
+      // -----------------------------------------------------------------------
+      // D. STEP 5: ACID MOAT HAZE, RUFFLED T-CELL + 8 TCR-CD3 (6JXR) + 1 V/cm ARROWS
+      // -----------------------------------------------------------------------
+      const step5Group = new THREE.Group();
+      step5Group.visible = false;
+      scene.add(step5Group);
+
+      // Acidic extracellular proton haze
+      const acidCount = 280;
+      const acidPos = new Float32Array(acidCount * 3);
+      for (let i = 0; i < acidCount; i++) {
+        const r = 2.2 + Math.random() * 4.4;
+        const a = (Math.random() - 0.5) * Math.PI * 1.75;
+        acidPos[i * 3] = Math.cos(a) * r + 0.6;
+        acidPos[i * 3 + 1] = Math.sin(a) * r * 0.78;
+        acidPos[i * 3 + 2] = (Math.random() - 0.5) * 2.6;
+      }
+      const acidGeo = new THREE.BufferGeometry();
+      acidGeo.setAttribute('position', new THREE.BufferAttribute(acidPos, 3));
+      const acidHalo = new THREE.Points(acidGeo, new THREE.PointsMaterial({
+        size: 0.16, map: softDotTex, color: 0xf97316,
+        transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      step5Group.add(acidHalo);
+
+      // Approaching Ruffled Cytotoxic T-Cell
+      const tcellGroup = new THREE.Group();
+      tcellGroup.position.set(4.55, -0.10, 0.0);
+      step5Group.add(tcellGroup);
+
+      const tcellGeo = new THREE.IcosahedronGeometry(1.42, 4);
+      const tp = tcellGeo.attributes.position;
+      for (let i = 0; i < tp.count; i++) {
+        const vx = tp.getX(i), vy = tp.getY(i), vz = tp.getZ(i);
+        const ruff = 1.0 + 0.065 * Math.sin(vx * 5.2) * Math.cos(vy * 5.2) * Math.sin(vz * 5.2);
+        tp.setXYZ(i, vx * ruff, vy * ruff, vz * ruff);
+      }
+      tcellGeo.computeVertexNormals();
+      const tcellMat = makeMembraneMaterial(0x3b82f6, 0.84);
+      tcellGroup.add(new THREE.Mesh(tcellGeo, tcellMat));
+
+      // 8 Individual Sculpted TCR-CD3 Receptors (tcr_6jxr.glb)
+      const tcrGeo = extractPreparedProteinGeometry(
+        glbs.tcr.ok ? glbs.tcr.gltf : null,
+        buildFallbackTcrGeo()
+      );
+      const tcrMat = makeCryoSculptMaterial(0x2563eb, 0x93c5fd, 1.0);
+      const tcrOffsets = [
+        [-1.32, 0.0, 0.0],
+        [-1.22, 0.48, 0.22],
+        [-1.22, -0.48, 0.22],
+        [-1.18, 0.32, -0.45],
+        [-1.18, -0.32, -0.45],
+        [-1.02, 0.82, -0.08],
+        [-1.02, -0.82, -0.08],
+        [-1.26, 0.05, 0.52]
+      ];
+      const upAxis = new THREE.Vector3(0, 1, 0);
+      tcrOffsets.forEach((off) => {
+        const m = new THREE.Mesh(tcrGeo, tcrMat);
+        const dir = new THREE.Vector3(off[0], off[1], off[2]).normalize();
+        m.position.copy(dir).multiplyScalar(1.38);
+        m.quaternion.setFromUnitVectors(upAxis, dir);
+        m.scale.setScalar(0.32);
+        tcellGroup.add(m);
+      });
+
+      // 3 Cyan 1 V/cm Galvanotaxis Electric Field Arrows
+      const arrowYs = [1.88, 0.0, -1.88];
+      arrowYs.forEach((ay) => {
+        const dir = new THREE.Vector3(1, 0, 0);
+        const orig = new THREE.Vector3(-3.3, ay, 0.2);
+        const arr = new THREE.ArrowHelper(dir, orig, 7.2, 0x22d3ee, 0.46, 0.24);
+        step5Group.add(arr);
+      });
+
+      // -----------------------------------------------------------------------
+      // E. STEPS 6 & 7: 18 POLE-TO-POLE MICROTUBULES + 42 6DPV DIMERS + SLIM AC PULSES
+      // -----------------------------------------------------------------------
+      const spindleGroup = new THREE.Group();
+      spindleGroup.visible = false;
+      cellGroup.add(spindleGroup);
+
+      const mtMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8, transparent: true, opacity: 0.85
+      });
+      const spindleStrands = [];
+      for (let i = 0; i < 18; i++) {
+        const ang = (i / 18) * Math.PI * 2;
+        const ringR = (i % 2 === 0 ? 0.48 : 0.28);
+        const yMid = Math.cos(ang) * ringR;
+        const zMid = Math.sin(ang) * ringR;
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-1.48, 0, -0.10),
+          new THREE.Vector3(-0.76, yMid * 1.15, zMid * 1.15 - 0.05),
+          new THREE.Vector3(0.0, yMid * 0.72, zMid * 0.72),
+          new THREE.Vector3(0.76, yMid * 1.15, zMid * 1.15 - 0.05),
+          new THREE.Vector3(1.48, 0, -0.10)
+        ]);
+        const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.017, 7, false);
+        const strandMesh = new THREE.Mesh(tubeGeo, mtMat);
+        spindleGroup.add(strandMesh);
+        spindleStrands.push({ mesh: strandMesh, phase: i * 0.65 });
+      }
+
+      // 42 Sculpted Orchid-Lavender Tubulin Dimers (tubulin_6dpv.glb across 3 central bands, Intracellularly Contained)
+      const tubGeo = extractPreparedProteinGeometry(
+        glbs.tub.ok ? glbs.tub.gltf : null,
+        buildFallbackTubulinGeo()
+      );
+      const tubMat = makeCryoSculptMaterial(0xa855f7, 0xf0abfc, 1.0);
+      const tubDimers = [];
+      const ringXs = [-0.40, 0.0, 0.40];
+      ringXs.forEach((rx, rIdx) => {
+        for (let j = 0; j < 14; j++) {
+          const ang = (j / 14) * Math.PI * 2 + rIdx * 0.32;
+          const rad = (rIdx === 1 ? 0.34 : 0.44) * (j % 2 === 0 ? 1.0 : 0.68);
+          const basePos = new THREE.Vector3(rx, Math.cos(ang) * rad, Math.sin(ang) * rad);
+
+          // Axial recoil into wider left & right daughter lobes, clamped strictly inside 0.70 * R_membrane(x)
+          const sideSign = rx < -0.05 ? -1.0 : (rx > 0.05 ? 1.0 : (j % 2 === 0 ? -1.0 : 1.0));
+          const targetLobeX = sideSign * (0.64 + ((j * 3 + rIdx) % 8) * 0.14);
+          const lobeSpreadR = 0.26 + ((j * 5 + rIdx) % 7) * 0.09;
+          const recoilAng = ang + (j % 2 === 0 ? 0.40 : -0.36);
+          const recoilTarget = new THREE.Vector3(
+            targetLobeX,
+            Math.cos(recoilAng) * lobeSpreadR,
+            Math.sin(recoilAng) * lobeSpreadR
+          );
+
+          const m = new THREE.Mesh(tubGeo, tubMat);
+          m.position.copy(basePos);
+          m.rotation.set(ang, rIdx * 0.8, 0.4);
+          m.scale.setScalar(0.068);
+          spindleGroup.add(m);
+          tubDimers.push({ mesh: m, basePos, recoilTarget, phase: j * 0.7 + rIdx });
+        }
+      });
+
+      // Hourglass Focusing AC Electric Field Lines + Slim Translucent Cyan Wave Packets
+      const efieldGroup = new THREE.Group();
+      efieldGroup.visible = false;
+      scene.add(efieldGroup);
+
+      const eLineMat = new THREE.LineBasicMaterial({
+        color: 0x94a3b8, transparent: true, opacity: 0.30
+      });
+      const efieldCurves = [];
+      const fieldRows = [-2.3, -1.75, -1.2, -0.65, 0.65, 1.2, 1.75, 2.3];
+      fieldRows.forEach((y0) => {
+        const pts = [];
+        for (let s = 0; s <= 44; s++) {
+          const x = -5.6 + (s / 44) * 11.2;
+          pts.push(new THREE.Vector3(x, y0, -0.25));
+        }
+        const g = new THREE.BufferGeometry().setFromPoints(pts);
+        const line = new THREE.Line(g, eLineMat);
+        efieldGroup.add(line);
+        efieldCurves.push({ line, y0 });
+      });
+
+      const pulseCapsules = [];
+      const pulseGeo = new THREE.CapsuleGeometry(0.018, 0.22, 4, 8);
+      pulseGeo.rotateZ(Math.PI * 0.5);
+      const pulseMat = new THREE.MeshBasicMaterial({
+        color: 0x67e8f9,
+        transparent: true,
+        opacity: 0.62,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      for (let i = 0; i < 16; i++) {
+        const pm = new THREE.Mesh(pulseGeo, pulseMat);
+        efieldGroup.add(pm);
+        pulseCapsules.push({
+          mesh: pm,
+          rowIdx: i % fieldRows.length,
+          offset: i / 16
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // F. UI EVENT LISTENERS & KEYBOARD SHORTCUTS
+      // -----------------------------------------------------------------------
+      const drawer = document.getElementById('controlsDrawer');
+      const btnControls = document.getElementById('btnControls');
+      const toggleDrawer = () => {
+        const open = drawer.classList.toggle('open');
+        btnControls.classList.toggle('active', open);
+      };
+      btnControls.addEventListener('click', toggleDrawer);
+
+      const btnOrbit = document.getElementById('btnOrbit');
+      btnOrbit.addEventListener('click', () => {
+        state.autoOrbit = !state.autoOrbit;
+        btnOrbit.textContent = `\u27f3 Orbit: ${state.autoOrbit ? 'ON' : 'OFF'}`;
+        btnOrbit.classList.toggle('active', state.autoOrbit);
+      });
+
+      const btnCutaway = document.getElementById('btnCutaway');
+      btnCutaway.addEventListener('click', () => {
+        state.cutaway = !state.cutaway;
+        syncControlsUI();
+      });
+
+      document.querySelectorAll('#presetChips .chip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset, true));
+      });
+      document.querySelectorAll('#drugChips .chip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyDrug(btn.dataset.drug, true));
+      });
+
+      document.getElementById('slRho').addEventListener('input', (e) => {
+        state.rho = parseFloat(e.target.value);
+        state.forceHeartVm = false;
+        syncControlsUI();
+      });
+      document.getElementById('slGamma').addEventListener('input', (e) => {
+        state.gamma = parseFloat(e.target.value);
+        syncControlsUI();
+      });
+      document.getElementById('slK').addEventListener('input', (e) => {
+        state.k = parseInt(e.target.value, 10);
+        syncControlsUI();
+      });
+      document.getElementById('slLoad').addEventListener('input', (e) => {
+        state.g_load = parseFloat(e.target.value);
+        syncControlsUI();
+      });
+      document.getElementById('slLeak').addEventListener('input', (e) => {
+        state.g_leak = parseFloat(e.target.value);
+        syncControlsUI();
+      });
+      document.getElementById('slFreq').addEventListener('input', (e) => {
+        state.freq_kHz = Math.pow(10, parseFloat(e.target.value));
+        syncControlsUI();
+      });
+      document.getElementById('slRadius').addEventListener('input', (e) => {
+        state.R = parseFloat(e.target.value);
+        syncControlsUI();
+      });
+      document.getElementById('chkCutaway').addEventListener('change', (e) => {
+        state.cutaway = e.target.checked;
+        syncControlsUI();
+      });
+      document.getElementById('chkEfield').addEventListener('change', (e) => {
+        state.showEfield = e.target.checked;
+        syncControlsUI();
+      });
+
+      document.querySelectorAll('#stepBar .step-pill').forEach((pill) => {
+        pill.addEventListener('click', () => goToStep(Number(pill.dataset.step)));
+      });
+      document.getElementById('btnPrev').addEventListener('click', () => goToStep(state.step - 1));
+      document.getElementById('btnNext').addEventListener('click', () => goToStep(state.step + 1));
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const k = e.key.toLowerCase();
+        if (k === 'h') {
+          document.body.classList.toggle('hud-hidden');
+        } else if (k === 'c') {
+          toggleDrawer();
+        } else if (e.key === 'ArrowRight') {
+          goToStep(state.step + 1);
+        } else if (e.key === 'ArrowLeft') {
+          goToStep(state.step - 1);
+        } else if (k >= '1' && k <= '7') {
+          goToStep(parseInt(k, 10) - 1);
+        }
+      });
+
+      // Initialize Step 1
+      goToStep(0);
+
+      // -----------------------------------------------------------------------
+      // G. 60 FPS REAL-TIME BIOPHYSICS & SHADER ANIMATION LOOP
+      // -----------------------------------------------------------------------
+      const clock = new THREE.Clock();
+      const tmpColA = new THREE.Color();
+      const tmpColB = new THREE.Color();
+      const tmpVecA = new THREE.Vector3();
+      const tmpVecB = new THREE.Vector3();
+      let dumbbellLerp = 0.0;
+      let scatterLerp = 0.0;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, clock.getDelta());
+        const t = clock.elapsedTime;
+        const phys = computeBioelectricState();
+        updateHudAndTelemetry(phys);
+
+        // 1. Free Zoom/Orbit Camera Transition (ONLY moves until arrival within 0.02 or user interaction)
+        if (isCameraTransitioning) {
+          camera.position.lerp(targetCamPos, 0.085);
+          controls.target.lerp(targetLookAt, 0.085);
+          if (camera.position.distanceTo(targetCamPos) < 0.02 &&
+              controls.target.distanceTo(targetLookAt) < 0.02) {
+            isCameraTransitioning = false;
+          }
+        }
+        controls.autoRotate = state.autoOrbit;
+        controls.autoRotateSpeed = 1.1;
+        controls.update();
+
+        // 2. Central Plasma Membrane Morph & Voltage Color (#06b6d4 cyan -> #ef4444 warning red)
+        const depolFrac = Math.max(0.0, Math.min(1.0, (V_HALF + 20.0 - phys.V_abs) / 34.0));
+        tmpColA.setHex(0x06b6d4).lerp(tmpColB.setHex(0xef4444), depolFrac);
+        mainMembraneMat.uniforms.uColor.value.copy(tmpColA);
+        mainMembraneMat.uniforms.uTime.value = t;
+        mainMembraneMat.uniforms.uCutaway.value = state.cutaway ? 1.0 : 0.0;
+
+        const wantDumbbell = (state.step === 5 || (state.step === 6 && phys.V_abs < 45.0)) ? 1.0 : 0.0;
+        dumbbellLerp += (wantDumbbell - dumbbellLerp) * Math.min(1.0, dt * 5.0);
+        mainMembraneMat.uniforms.uDumbbell.value = dumbbellLerp;
+        mainMembraneMat.uniforms.uRuffle.value = (state.step === 4) ? 1.0 : 0.0;
+
+        const rScale = 0.85 + 0.15 * (state.R / 10.0);
+        cellGroup.scale.setScalar(rScale);
+
+        // Symmetrical Left (-1.48) & Right (+1.48) Reforming Daughter Nuclei when furrowFrac >= 0.45
+        if (dumbbellLerp >= 0.45) {
+          const splitBlend = Math.min(1.0, (dumbbellLerp - 0.45) / 0.55);
+          tmpVecA.set(0.22, 0.56, -0.10).lerp(tmpVecB.set(1.48, 0.0, -0.10), splitBlend);
+          nucleusRight.position.copy(tmpVecA);
+          nucleusRight.scale.setScalar(1.0 - 0.22 * splitBlend);
+
+          nucleusLeft.visible = true;
+          nucleusLeft.position.set(-1.48 * splitBlend, 0.0, -0.10);
+          nucleusLeft.scale.setScalar(0.25 + 0.53 * splitBlend);
+        } else {
+          nucleusRight.position.set(0.22, 0.56, -0.10);
+          nucleusRight.scale.setScalar(1.0);
+          nucleusLeft.visible = false;
+        }
+        nucMat.uniforms.uTime.value = t;
+
+        // Hero & Background Mitochondria tuck cleanly into lower-left lobe (-0.88, -0.72, 0.15), scale 0.68
+        tmpVecA.set(0.0, -0.35, 0.05).lerp(tmpVecB.set(-0.88, -0.72, 0.15), dumbbellLerp);
+        mitoGroup.position.copy(tmpVecA);
+        mitoGroup.scale.setScalar(1.0 - 0.32 * dumbbellLerp);
+
+        bgMitos.forEach((bm) => {
+          bm.group.position.lerpVectors(bm.interPos, bm.dumbPos, dumbbellLerp);
+        });
+
+        // 3. Confocal-Glass Mitochondrion Voltage Palette, 8H9T Rotors & 3 mPTP Irises
+        let mitoHex = 0x10b981;
+        if (phys.mptpOpen || phys.dPsi_m < 145.0) mitoHex = 0xf59e0b;
+        else if (phys.dPsi_m > 165.0) mitoHex = 0xd946ef;
+
+        mitoInnerMat.uniforms.uColor.value.lerp(tmpColA.setHex(mitoHex), 0.12);
+        mitoInnerMat.uniforms.uTime.value = t;
+        mitoInnerMat.uniforms.uGlow.value = phys.dPsi_m > 165.0 ? 1.18 : 0.96;
+        mitoOuterMat.uniforms.uColor.value.copy(mitoInnerMat.uniforms.uColor.value);
+        mitoOuterMat.uniforms.uTime.value = t;
+
+        // 8H9T ATP Synthase turbines: #14b8a6/#fde047 spinning -> #0ea5e9/#fbbf24 stalled
+        const activeLoad = state.g_load > 0.15;
+        atpMat.uniforms.uBaseColor.value.lerp(tmpColA.setHex(activeLoad ? 0x14b8a6 : 0x0ea5e9), 0.12);
+        atpMat.uniforms.uRimColor.value.lerp(tmpColB.setHex(activeLoad ? 0xfde047 : 0xfbbf24), 0.12);
+        const spinSpeed = state.g_load * 7.5;
+        atpRotors.forEach((r) => {
+          r.mesh.rotation.y += spinSpeed * dt;
+        });
+
+        // 3 Recessed mPTP Apertures
+        mptpPores.forEach((p, idx) => {
+          if (phys.mptpOpen) {
+            const pulse = 1.22 + 0.08 * Math.sin(t * 6.0 + idx);
+            p.group.scale.lerp(tmpVecA.set(pulse, pulse, 1.0), 0.15);
+            p.ringMat.color.setHex(0xfbbf24);
+            p.ringMat.opacity = 0.92;
+            p.innerMat.color.setHex(0xfef08a);
+            p.innerMat.opacity = 0.88;
+            p.discMat.uniforms.uColor.value.setHex(0xf59e0b);
+            p.discMat.uniforms.uAlpha.value = 0.85;
+          } else if (phys.dPsi_m > 165.0) {
+            p.group.scale.lerp(tmpVecA.set(0.65, 0.65, 1.0), 0.15);
+            p.ringMat.color.setHex(0x581c87);
+            p.ringMat.opacity = 0.42;
+            p.innerMat.color.setHex(0xa855f7);
+            p.innerMat.opacity = 0.28;
+            p.discMat.uniforms.uColor.value.setHex(0x581c87);
+            p.discMat.uniforms.uAlpha.value = 0.16;
+          } else {
+            p.group.scale.lerp(tmpVecA.set(0.92, 0.92, 1.0), 0.15);
+            p.ringMat.color.setHex(0x0d9488);
+            p.ringMat.opacity = 0.45;
+            p.innerMat.color.setHex(0x5eead4);
+            p.innerMat.opacity = 0.32;
+            p.discMat.uniforms.uColor.value.setHex(0x14b8a6);
+            p.discMat.uniforms.uAlpha.value = 0.22;
+          }
+        });
+
+        // Intracellular-Bounded Cytochrome-c Stream (strictly inside 0.80 * getMembraneRadiusAtX)
+        const targetCytoOpacity = phys.mptpOpen ? 0.92 : 0.0;
+        cytoPoints.material.opacity += (targetCytoOpacity - cytoPoints.material.opacity) * 0.12;
+        if (cytoPoints.material.opacity > 0.02) {
+          const arr = cytoGeo.attributes.position.array;
+          const mScale = mitoGroup.scale.x;
+          for (let i = 0; i < cytoCount; i++) {
+            const cv = cytoVel[i];
+            cv.prog += dt * 0.58;
+            if (cv.prog > 1.35) cv.prog = 0.0;
+
+            const srcLocal = mptpCoords[cv.poreIdx];
+            const ox = mitoGroup.position.x + srcLocal[0] * mScale;
+            const oy = mitoGroup.position.y + srcLocal[1] * mScale;
+            const oz = mitoGroup.position.z + srcLocal[2] * mScale;
+
+            let px = ox + cv.vx * cv.prog;
+            let py = oy + cv.vy * cv.prog;
+            let pz = oz + cv.vz * cv.prog;
+
+            const maxX = 2.35 * (1.0 + 0.255 * dumbbellLerp) * 0.86;
+            px = Math.max(-maxX, Math.min(maxX, px));
+            const maxR = Math.max(0.12, 0.80 * getMembraneRadiusAtX(px, dumbbellLerp));
+            const rYZ = Math.hypot(py, pz);
+            if (rYZ > maxR) {
+              const clampFactor = maxR / rYZ;
+              py *= clampFactor;
+              pz *= clampFactor;
+            }
+
+            arr[i * 3] = px;
+            arr[i * 3 + 1] = py;
+            arr[i * 3 + 2] = pz;
+          }
+          cytoGeo.attributes.position.needsUpdate = true;
+        }
+
+        // 4. Hexagonal Tissue Sheet & Sculpted Cx43 Bridges (Steps 1-3)
+        tissueGroup.visible = state.step <= 2;
+        if (tissueGroup.visible) {
+          const isOpen = phys.gamma_eff >= GAMMA_ESCAPE;
+          const openBlend = Math.max(0.0, Math.min(1.0, (phys.gamma_eff - 0.12) / 0.55));
+
+          // Cerulean-teal (#0ea5e9/#67e8f9) open -> clearly visible sculpted steel-slate blue (#5b708f/#a5b4fc) closed
+          cxMat.uniforms.uBaseColor.value.setHex(0x5b708f).lerp(tmpColA.setHex(0x0ea5e9), openBlend);
+          cxMat.uniforms.uRimColor.value.setHex(0xa5b4fc).lerp(tmpColB.setHex(0x67e8f9), openBlend);
+          cxMat.uniforms.uGlow.value = 0.92 + 0.16 * openBlend;
+          cxCoreMat.opacity = isOpen ? (0.28 + 0.50 * openBlend) : 0.02 * openBlend;
+
+          const waist = 0.44 + 0.12 * openBlend;
+          cxBridges.forEach((b) => {
+            b.proteinMesh.scale.set(waist, 0.88, waist);
+            b.coreMesh.scale.set(0.32 + 0.68 * openBlend, 1.0, 0.32 + 0.68 * openBlend);
+          });
+
+          neighborCells.forEach((nc) => {
+            nc.mat.uniforms.uTime.value = t;
+            const patchDepol = (state.step === 2 && state.k >= 3 && nc.ring === 1);
+            nc.mat.uniforms.uColor.value.lerp(
+              tmpColA.setHex(patchDepol ? 0xef4444 : 0x06b6d4), 0.1
+            );
+          });
+
+          kroghRing.material.opacity = (state.step === 2) ? 0.58 : 0.0;
+        }
+
+        // 5. Step 5: Acid Moat, Ruffled T-Cell & 6JXR Receptors
+        step5Group.visible = (state.step === 4);
+        if (step5Group.visible) {
+          acidHalo.rotation.z = t * 0.08;
+          tcellMat.uniforms.uTime.value = t;
+          tcellGroup.position.y = -0.10 + Math.sin(t * 1.3) * 0.08;
+        }
+
+        // 6. Steps 6 & 7: 18 Microtubules + Intracellular-Contained 6DPV Dimers + Slim TTFields Pulses
+        const inMitosisStep = (state.step === 5 || state.step === 6);
+        spindleGroup.visible = inMitosisStep && dumbbellLerp > 0.20;
+        efieldGroup.visible = inMitosisStep && state.showEfield;
+
+        const wantScatter = (state.step === 6 && state.synergyKill) ? 1.0 : 0.0;
+        scatterLerp += (wantScatter - scatterLerp) * Math.min(1.0, dt * 3.2);
+
+        if (spindleGroup.visible) {
+          const vibAmp = phys.H_norm * 0.050 * dumbbellLerp;
+          const maxHalfX = 2.35 * (1.0 + 0.255 * dumbbellLerp) * 0.78;
+
+          tubDimers.forEach((d) => {
+            const jx = Math.sin(t * 25.0 + d.phase) * vibAmp * (1.0 - 0.5 * scatterLerp);
+            const jy = Math.cos(t * 22.0 + d.phase * 1.3) * vibAmp;
+            const driftWobbleY = Math.sin(t * 1.8 + d.phase) * 0.07 * scatterLerp;
+            const driftWobbleZ = Math.cos(t * 1.6 + d.phase) * 0.07 * scatterLerp;
+
+            let px = THREE.MathUtils.lerp(d.basePos.x, d.recoilTarget.x, scatterLerp) + jx;
+            let py = THREE.MathUtils.lerp(d.basePos.y, d.recoilTarget.y, scatterLerp) + jy + driftWobbleY;
+            let pz = THREE.MathUtils.lerp(d.basePos.z, d.recoilTarget.z, scatterLerp) + driftWobbleZ;
+
+            // Strict intracellular boundary clamp: r_yz <= 0.70 * getMembraneRadiusAtX(x, furrowFrac)
+            px = Math.max(-maxHalfX, Math.min(maxHalfX, px));
+            const maxRadial = Math.max(0.10, 0.70 * getMembraneRadiusAtX(px, dumbbellLerp));
+            const rYZ = Math.hypot(py, pz);
+            if (rYZ > maxRadial) {
+              const cf = maxRadial / rYZ;
+              py *= cf;
+              pz *= cf;
+            }
+
+            d.mesh.position.set(px, py, pz);
+            d.mesh.rotation.x += dt * (0.35 + scatterLerp * 1.85);
+            d.mesh.rotation.y += dt * (0.45 + phys.H_norm * 1.05 + scatterLerp * 1.25);
+          });
+
+          spindleStrands.forEach((st) => {
+            const fray = scatterLerp * 0.055 * Math.sin(t * 18.0 + st.phase);
+            st.mesh.position.y = fray;
+            st.mesh.position.z = -fray * 0.7;
+          });
+          mtMat.opacity = 0.85 - 0.40 * scatterLerp;
+        }
+
+        if (efieldGroup.visible) {
+          const focusStrength = dumbbellLerp * (0.25 + 0.75 * phys.H_norm);
+          efieldCurves.forEach((ec) => {
+            const posAttr = ec.line.geometry.attributes.position;
+            for (let s = 0; s <= 44; s++) {
+              const x = -5.6 + (s / 44) * 11.2;
+              const pinch = 1.0 - 0.68 * focusStrength * Math.exp(-0.55 * x * x);
+              posAttr.setXYZ(s, x, ec.y0 * pinch, -0.25);
+            }
+            posAttr.needsUpdate = true;
+          });
+
+          const acRate = 8.0 + 6.0 * Math.min(1.5, state.freq_kHz / 170.0);
+          pulseMat.opacity = 0.62 * (0.35 + 0.65 * phys.H_norm);
+          pulseCapsules.forEach((pc) => {
+            const osc = 0.08 * Math.sin(t * acRate + pc.rowIdx);
+            const u = ((t * 0.36 + pc.offset + osc + 10.0) % 1.0);
+            const x = -5.4 + u * 10.8;
+            const y0 = fieldRows[pc.rowIdx];
+            const expTerm = Math.exp(-0.55 * x * x);
+            const pinch = 1.0 - 0.68 * focusStrength * expTerm;
+            const dy_dx = y0 * (0.68 * focusStrength * 1.10 * x * expTerm);
+            pc.mesh.position.set(x, y0 * pinch, -0.22);
+            pc.mesh.rotation.z = Math.atan(dy_dx);
+          });
+        }
+
+        salineMotes.rotation.y = t * 0.015;
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
