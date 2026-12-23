@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TVE Periodic Table — 3D Topological &amp; Vacuum-Capacity Meta-Lattice (Z = 1..137)</title>
+<style>
+  :root {
+    --bg: #04070f;
+    --panel: rgba(8, 13, 26, 0.88);
+    --panel-solid: #091021;
+    --border: rgba(96, 165, 250, 0.22);
+    --border-strong: rgba(56, 189, 248, 0.48);
+    --text: #e8f0ff;
+    --muted: #8ea3c7;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #f59e0b;
+    --magenta: #e84cff;
+    --rose: #f43f5e;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #0a1226 0%, #04070f 70%, #020409 100%);
+    color: var(--text); font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #webgl-container {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; cursor: grab;
+  }
+  #webgl-container:active { cursor: grabbing; }
+
+  /* Top Header Bar */
+  .topbar {
+    position: fixed; top: 14px; left: 16px; right: 16px; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    pointer-events: none;
+  }
+  .brand-card {
+    pointer-events: auto;
+    background: var(--panel); backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 16px; display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
+  .brand-orb {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #38bdf8, #1d4ed8 55%, #091021 100%);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.55), inset 0 0 8px rgba(255,255,255,0.4);
+    flex-shrink: 0;
+  }
+  .brand-title { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .brand-sub { font-size: 11px; color: var(--muted); font-family: var(--font-mono); margin-top: 2px; }
+  .brand-sub span { color: var(--cyan); }
+
+  .search-wrap {
+    pointer-events: auto; display: flex; align-items: center; gap: 8px;
+    background: var(--panel); backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
+  .search-input {
+    background: transparent; border: none; outline: none; color: var(--text);
+    font-family: var(--font-mono); font-size: 12px; width: 170px; padding: 4px 6px;
+  }
+  .search-input::placeholder { color: #64748b; }
+  .pill-btn {
+    background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.32);
+    color: var(--cyan); border-radius: 8px; padding: 5px 10px; font-size: 11px;
+    font-family: var(--font-mono); cursor: pointer; transition: all 0.18s ease;
+    text-decoration: none; white-space: nowrap;
+  }
+  .pill-btn:hover { background: rgba(56, 189, 248, 0.24); border-color: var(--cyan); }
+  .pill-btn.amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: var(--amber); }
+  .pill-btn.amber:hover { background: rgba(245, 158, 11, 0.26); }
+
+  /* Left Control Dock */
+  .dock {
+    position: fixed; top: 82px; left: 16px; width: 304px; max-height: calc(100vh - 140px);
+    overflow-y: auto; z-index: 20;
+    background: var(--panel); backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 14px; padding: 13px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+    display: flex; flex-direction: column; gap: 12px;
+    transition: transform 0.25s ease, opacity 0.2s ease;
+  }
+  .dock.collapsed { transform: translateX(-332px); opacity: 0; pointer-events: none; }
+  .dock::-webkit-scrollbar { width: 5px; }
+  .dock::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 4px; }
+
+  .sec-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .sec-label em { font-style: normal; color: var(--amber); font-family: var(--font-mono); font-size: 9.5px; }
+
+  .btn-stack { display: flex; flex-direction: column; gap: 5px; }
+  .layout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .layout-grid .full { grid-column: 1 / -1; }
+
+  .ctrl-btn {
+    background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.2);
+    color: #cbd5e1; border-radius: 8px; padding: 6.5px 8px; font-size: 10.8px;
+    text-align: left; cursor: pointer; transition: all 0.16s ease;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .ctrl-btn .lbl { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ctrl-btn:hover { border-color: rgba(56, 189, 248, 0.5); color: #fff; background: rgba(30, 41, 59, 0.85); }
+  .ctrl-btn.active {
+    background: rgba(56, 189, 248, 0.18); border-color: var(--cyan); color: #fff;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
+  }
+  .ctrl-btn .tag {
+    font-family: var(--font-mono); font-size: 9px; opacity: 0.82; flex-shrink: 0;
+    padding: 1px 4px; border-radius: 4px; background: rgba(0,0,0,0.38);
+  }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 2px; font-size: 11.2px; color: #cbd5e1; cursor: pointer; user-select: none;
+  }
+  .toggle-row input { accent-color: var(--cyan); width: 14px; height: 14px; cursor: pointer; }
+
+
+  /* Collapsible Why This View? Drawer inside Left Dock */
+  .why-wrap { margin-top: 7px; }
+  .why-toggle {
+    width: 100%; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(96, 165, 250, 0.24);
+    color: var(--cyan); border-radius: 8px; padding: 6px 9px; font-size: 10.5px;
+    font-family: var(--font-mono); cursor: pointer; display: flex; justify-content: space-between;
+    align-items: center; transition: all 0.16s ease;
+  }
+  .why-toggle:hover { background: rgba(56, 189, 248, 0.14); border-color: var(--cyan); }
+  .why-toggle .caret { transition: transform 0.2s ease; font-size: 10px; }
+  .why-toggle.open .caret { transform: rotate(180deg); }
+  .why-panel {
+    display: none; margin-top: 6px; padding: 9px 10px; border-radius: 9px;
+    background: rgba(4, 8, 18, 0.78); border: 1px solid rgba(56, 189, 248, 0.26);
+    font-size: 10.6px; line-height: 1.48; color: #cbd5e1;
+  }
+  .why-panel.open { display: block; }
+  .why-badge {
+    display: inline-block; font-family: var(--font-mono); font-size: 9.5px; font-weight: 700;
+    padding: 2px 6px; border-radius: 5px; margin-bottom: 6px;
+  }
+  .why-item { margin-top: 5px; }
+  .why-item strong { color: #f8fafc; }
+  .why-trade { color: #94a3b8; border-top: 1px solid rgba(148, 163, 184, 0.15); padding-top: 5px; margin-top: 6px; }
+
+  .legend-box {
+    background: rgba(4, 8, 18, 0.65); border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 9px; padding: 8px 10px; font-size: 10.4px; line-height: 1.48; color: var(--muted);
+  }
+  .legend-row { display: flex; align-items: center; gap: 7px; margin-top: 3.5px; }
+  .legend-row .ltxt { flex: 1; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Bottom Status HUD */
+  .hud-bar {
+    position: fixed; bottom: 14px; left: 16px; right: 16px; z-index: 15;
+    display: flex; align-items: center; justify-content: space-between; pointer-events: none;
+  }
+  .hud-pill {
+    pointer-events: auto;
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 7px 14px; font-size: 11px; font-family: var(--font-mono); color: var(--muted);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .hud-pill strong { color: var(--text); }
+
+  /* Hover Tooltip */
+  #hover-tip {
+    position: fixed; z-index: 40; pointer-events: none; display: none;
+    background: rgba(6, 11, 24, 0.94); backdrop-filter: blur(10px);
+    border: 1px solid var(--border-strong); border-radius: 10px;
+    padding: 9px 12px; min-width: 205px; box-shadow: 0 12px 28px rgba(0,0,0,0.7);
+    font-size: 11px; line-height: 1.45;
+  }
+  #hover-tip .ht-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; gap: 8px; }
+  #hover-tip .ht-sym { font-size: 16px; font-weight: 800; color: #fff; }
+  #hover-tip .ht-tier { font-family: var(--font-mono); font-size: 9.5px; padding: 1px 6px; border-radius: 4px; }
+  #hover-tip .ht-row { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+  #hover-tip .ht-row b { color: var(--text); }
+
+  /* Right Inspector Drawer */
+  .drawer {
+    position: fixed; top: 82px; right: 16px; bottom: 58px; width: 368px; z-index: 30;
+    background: rgba(7, 12, 24, 0.94); backdrop-filter: blur(18px);
+    border: 1px solid var(--border-strong); border-radius: 14px;
+    box-shadow: -12px 18px 48px rgba(0, 0, 0, 0.72);
+    display: flex; flex-direction: column; overflow: hidden;
+    transform: translateX(410px); opacity: 0; pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  }
+  .drawer.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+
+  .drawer-head {
+    padding: 15px 16px 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(232,76,255,0.06));
+  }
+  .el-badge {
+    width: 56px; height: 56px; border-radius: 12px;
+    background: rgba(4, 8, 20, 0.85); border: 1.5px solid var(--cyan);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .el-badge .bz { font-family: var(--font-mono); font-size: 10px; color: var(--cyan); }
+  .el-badge .bsym { font-size: 23px; font-weight: 800; line-height: 1.05; color: #fff; }
+  .el-head-info { flex: 1; }
+  .el-name { font-size: 17px; font-weight: 700; color: #fff; }
+  .el-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+  .tier-chip {
+    display: inline-block; margin-top: 5px; font-family: var(--font-mono); font-size: 10px;
+    padding: 2px 7px; border-radius: 5px; font-weight: 600;
+  }
+  .close-btn {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+    color: var(--muted); width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-size: 15px;
+  }
+  .close-btn:hover { color: #fff; border-color: var(--cyan); }
+
+  .drawer-body { padding: 14px 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .drawer-body::-webkit-scrollbar { width: 5px; }
+  .drawer-body::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 4px; }
+
+  .d-sec-title {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em;
+    color: var(--cyan); margin-bottom: 6px; display: flex; justify-content: space-between;
+  }
+  .d-sec-title span { color: var(--muted); font-family: var(--font-mono); font-weight: 500; text-transform: none; }
+
+  .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .kv-card {
+    background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 8px; padding: 7px 9px;
+  }
+  .kv-k { font-size: 10px; color: var(--muted); letter-spacing: 0.02em; font-weight: 600; }
+  .kv-v { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: #f8fafc; margin-top: 2px; }
+
+  .cert-box {
+    background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(52, 211, 153, 0.38);
+    border-radius: 10px; padding: 10px 11px; font-size: 11.5px; line-height: 1.5; color: #d1fae5;
+  }
+  .cert-box.horizon {
+    background: rgba(232, 76, 255, 0.1); border-color: rgba(232, 76, 255, 0.42); color: #f5d0fe;
+  }
+  .mod-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .mod-chip {
+    font-family: var(--font-mono); font-size: 10px; padding: 2px 7px; border-radius: 5px;
+    background: rgba(4, 12, 24, 0.78); border: 1px solid rgba(52, 211, 153, 0.45);
+    color: var(--emerald); text-decoration: none; transition: all 0.15s ease;
+  }
+  .mod-chip:hover { background: rgba(52, 211, 153, 0.22); color: #fff; }
+  .jump-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .jump-chip {
+    font-family: var(--font-mono); font-size: 10.5px; padding: 4px 8px; border-radius: 6px;
+    background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--cyan); cursor: pointer;
+  }
+  .jump-chip:hover { background: rgba(56, 189, 248, 0.25); color: #fff; }
+
+  @media (max-width: 900px) {
+    .dock { width: 248px; top: 74px; }
+    .drawer { width: calc(100vw - 32px); }
+    .brand-sub { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="webgl-container"></div>
+
+<!-- Top Header -->
+<div class="topbar">
+  <div class="brand-card">
+    <div class="brand-orb"></div>
+    <div>
+      <div class="brand-title">TVE Periodic Meta-Table</div>
+      <div class="brand-sub">Z = 1..137 &middot; <span>|2I| = 120</span> Closure &middot; <span>&alpha;<sub>1</sub><sup>&minus;1</sup> = 137.036</span> Horizon &middot; 26 Lean 4 Anchors</div>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <input id="search-input" class="search-input" type="text" placeholder="Jump to Z, Symbol, Name..." />
+    <button id="btn-inspect-core" class="pill-btn">Atom Core</button>
+    <button id="btn-toggle-dock" class="pill-btn">Controls</button>
+    <button id="btn-reset-cam" class="pill-btn">Reset View</button>
+    <a href="index.html" class="pill-btn amber">&larr; Portal</a>
+  </div>
+</div>
+
+<!-- Left Control Dock -->
+<div class="dock" id="dock">
+  <div>
+    <div class="sec-label">1. Spatial Geometry <em>7 Morphing Modes</em></div>
+    <div class="layout-grid" id="layout-buttons">
+      <button class="ctrl-btn active full" data-layout="coax"><span class="lbl">Coaxial 3D Cylinder</span><span class="tag">0.657 #1</span></button>
+      <button class="ctrl-btn" data-layout="throat"><span class="lbl">Throat Spiral</span><span class="tag">1&minus;&tau;<sub>1s</sub></span></button>
+      <button class="ctrl-btn" data-layout="torus"><span class="lbl">Horn Torus</span><span class="tag">Beltrami</span></button>
+      <button class="ctrl-btn" data-layout="rosette"><span class="lbl">4-Lobe Rosette</span><span class="tag">s&ndash;g</span></button>
+      <button class="ctrl-btn" data-layout="radial"><span class="lbl">Radial Disk</span><span class="tag">A&prop;Z&alpha;<sub>1</sub></span></button>
+      <button class="ctrl-btn" data-layout="leftstep"><span class="lbl">Left-Step 2D</span><span class="tag">Z=120</span></button>
+      <button class="ctrl-btn" data-layout="classic"><span class="lbl">Classic 2D</span><span class="tag">0.638</span></button>
+    </div>
+    <div class="why-wrap">
+      <button class="why-toggle" id="btn-why-view"><span>Why This View?</span><span class="caret">&#9662;</span></button>
+      <div class="why-panel" id="why-panel"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="sec-label">2. Live TVE Data Lens</div>
+    <div class="btn-stack" id="lens-buttons">
+      <button class="ctrl-btn active" data-lens="clock"><span class="lbl">Phase-Budget Clock (&tau;<sub>1s</sub>)</span><span class="tag">Z&rarr;137</span></button>
+      <button class="ctrl-btn" data-lens="hodge"><span class="lbl">Uns&ouml;ld / Hodge Lattice</span><span class="tag">8.71&times; BCC</span></button>
+      <button class="ctrl-btn" data-lens="sc"><span class="lbl">Superconductivity &amp; &mu;*(A)</span><span class="tag">28 SC</span></button>
+      <button class="ctrl-btn" data-lens="massey"><span class="lbl">3-Body Massey / Spin Triad</span><span class="tag">FM Peak</span></button>
+      <button class="ctrl-btn" data-lens="tier"><span class="lbl">Epistemic Proof Tier</span><span class="tag">26 Lean</span></button>
+    </div>
+  </div>
+
+  <div>
+    <div class="sec-label">3. Topological Arcs &amp; View</div>
+    <label class="toggle-row"><span>3D Relief Extrusion (Active Lens)</span><input type="checkbox" id="chk-relief" checked /></label>
+    <label class="toggle-row"><span>Billboard Cards to Camera</span><input type="checkbox" id="chk-billboard" /></label>
+    <label class="toggle-row"><span>Central Orbital Gimbal (Coax)</span><input type="checkbox" id="chk-gimbal" checked /></label>
+    <label class="toggle-row"><span>Slow Auto-Orbit</span><input type="checkbox" id="chk-orbit" /></label>
+    <label class="toggle-row"><span>Show Z = 119..137 Horizon Tail</span><input type="checkbox" id="chk-horizon" checked /></label>
+    <label class="toggle-row"><span>Continuous Z-Spine Filament</span><input type="checkbox" id="chk-spine" checked /></label>
+    <label class="toggle-row"><span>Ferromagnetic &amp; Hodge Spine</span><input type="checkbox" id="chk-fm" /></label>
+    <label class="toggle-row"><span>Superconducting &mu;* Ladder</span><input type="checkbox" id="chk-sc" /></label>
+    <label class="toggle-row"><span>Biophysics &amp; U<sub>3</sub> Massey Circuit</span><input type="checkbox" id="chk-bio" /></label>
+  </div>
+
+  <div class="legend-box" id="lens-legend"></div>
+</div>
+
+<!-- Bottom HUD -->
+<div class="hud-bar">
+  <div class="hud-pill">
+    <span>Drag: <strong>Orbit</strong></span>
+    <span>Right-Drag: <strong>Pan</strong></span>
+    <span>Scroll: <strong>Zoom</strong></span>
+    <span>&larr;/&rarr; Keys: <strong>Step Z</strong></span>
+  </div>
+  <div class="hud-pill" id="active-stats">
+    <span id="core-atom-hud">Core Gimbal: <strong>26 Fe</strong> (3d&sup6; 4s&sup2; &middot; 4 unp)</span>
+    <span>Crossover: <strong>Z=69 Tm</strong></span>
+  </div>
+</div>
+
+<!-- Hover Tooltip -->
+<div id="hover-tip"></div>
+
+<!-- Right TVE Inspector Drawer -->
+<div class="drawer" id="inspector">
+  <div class="drawer-head">
+    <div class="el-badge" id="d-badge">
+      <div class="bz" id="d-z">26</div>
+      <div class="bsym" id="d-sym">Fe</div>
+    </div>
+    <div class="el-head-info">
+      <div class="el-name" id="d-name">Iron</div>
+      <div class="el-meta" id="d-meta">A = 56 &middot; N = 30 &middot; 3d (n+&ell;=5)</div>
+      <div class="tier-chip" id="d-tier">Lean 4 []</div>
+    </div>
+    <button class="close-btn" id="btn-close-drawer">&times;</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</div>
+
+<!-- Three.js r128 + OrbitControls -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+// ============================================================================
+// 1. EMBEDDED TVE MASTER DATASET (137 ELEMENTS, AUDITED SWEEP V2)
+// ============================================================================
+const ELEMENTS = [{"Z":1,"sym":"H","name":"Hydrogen","A":1,"N":0,"n":1,"l":0,"blk":"s","npl":1,"cap":2,"pos":1,"za":0.0073,"rvc":0.9927,"tau":0.99997,"cdef":3e-05,"K1s":1.0001,"mu":0.17368,"R1":0.0001,"dft":0.0,"unp":1,"unorm":0.0,"pair":0,"triad":0,"dmN":2,"cryst":"Gas/Mol","W":null,"tier":"Lean 4 []","ford":"Order 3 (U3 Massey)","mods":["Vacuum.lean","InterfacialWaterVSC.lean","PhaseDiagramSweep.lean"],"ie1":13.598,"rad":31.0,"en":2.2,"mp":14.0,"den":9e-05,"exc":false,"fm":null,"sc":null,"cx":1,"cy":-1,"lx":49,"ly":-1,"note":"Proton (3,2) trefoil & electron (1,1) unknot anchor; interfacial water U3(Z) H3O2- triad; pressurized metallic H SC (~250 K)."},{"Z":2,"sym":"He","name":"Helium","A":4,"N":2,"n":1,"l":0,"blk":"s","npl":1,"cap":2,"pos":2,"za":0.0146,"rvc":0.9854,"tau":0.99989,"cdef":0.00011,"K1s":1.0002,"mu":0.15502,"R1":0.0002,"dft":0.7095,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":0,"cryst":"Gas/Mol","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":24.587,"rad":28.0,"en":null,"mp":0.95,"den":0.00018,"exc":false,"fm":null,"sc":null,"cx":18,"cy":-1,"lx":50,"ly":-1,"note":null},{"Z":3,"sym":"Li","name":"Lithium","A":7,"N":4,"n":2,"l":0,"blk":"s","npl":2,"cap":2,"pos":1,"za":0.02189,"rvc":0.97811,"tau":0.99976,"cdef":0.00024,"K1s":1.0005,"mu":0.14858,"R1":0.0005,"dft":0.7095,"unp":1,"unorm":0.0,"pair":0,"triad":0,"dmN":2,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":5.392,"rad":128.0,"en":0.98,"mp":453.7,"den":0.534,"exc":false,"fm":null,"sc":null,"cx":1,"cy":-2,"lx":49,"ly":-2,"note":null},{"Z":4,"sym":"Be","name":"Beryllium","A":9,"N":5,"n":2,"l":0,"blk":"s","npl":2,"cap":2,"pos":2,"za":0.02919,"rvc":0.97081,"tau":0.99957,"cdef":0.00043,"K1s":1.0009,"mu":0.14585,"R1":0.0009,"dft":0.419,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":3,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":9.323,"rad":96.0,"en":1.57,"mp":1560.0,"den":1.85,"exc":false,"fm":null,"sc":null,"cx":2,"cy":-2,"lx":50,"ly":-2,"note":null},{"Z":5,"sym":"B","name":"Boron","A":11,"N":6,"n":2,"l":1,"blk":"p","npl":3,"cap":6,"pos":1,"za":0.03649,"rvc":0.96351,"tau":0.99933,"cdef":0.00067,"K1s":1.0013,"mu":0.14375,"R1":0.0014,"dft":0.9694,"unp":1,"unorm":0.6667,"pair":0,"triad":0,"dmN":2,"cryst":"Rhomb","W":null,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["PhaseDiagramSweep.lean"],"ie1":8.298,"rad":84.0,"en":2.04,"mp":2349.0,"den":2.34,"exc":false,"fm":null,"sc":null,"cx":13,"cy":-2,"lx":43,"ly":-3,"note":"MgB2 / boron-cage two-gap phonon-coupled superconductivity anchor in PhaseDiagramSweep.lean."},{"Z":6,"sym":"C","name":"Carbon","A":12,"N":6,"n":2,"l":1,"blk":"p","npl":3,"cap":6,"pos":2,"za":0.04378,"rvc":0.95622,"tau":0.99904,"cdef":0.00096,"K1s":1.0019,"mu":0.14286,"R1":0.002,"dft":0.419,"unp":2,"unorm":0.3333,"pair":1,"triad":0,"dmN":2,"cryst":"Diamond-4","W":null,"tier":"Lean 4 []","ford":"Order 3 (U3 Massey)","mods":["PoincareDodecahedron.lean","GenomeAndAgingDynamics.lean","PhaseDiagramSweep.lean"],"ie1":11.26,"rad":76.0,"en":2.55,"mp":3823.0,"den":2.267,"exc":false,"fm":null,"sc":null,"cx":14,"cy":-2,"lx":44,"ly":-3,"note":"Poincare dodecahedral / fullerene geometry; B-DNA hydration spine & Swan band biophoton resonance; graphene/diamond SC anchor."},{"Z":7,"sym":"N","name":"Nitrogen","A":14,"N":7,"n":2,"l":1,"blk":"p","npl":3,"cap":6,"pos":3,"za":0.05108,"rvc":0.94892,"tau":0.99869,"cdef":0.00131,"K1s":1.0026,"mu":0.1413,"R1":0.0027,"dft":0.7992,"unp":3,"unorm":0.0,"pair":3,"triad":1,"dmN":1,"cryst":"Gas/Mol","W":null,"tier":"Lean 4 []","ford":"Order 3 (U3 Massey)","mods":["GenomeAndAgingDynamics.lean"],"ie1":14.534,"rad":71.0,"en":3.04,"mp":63.15,"den":0.00125,"exc":false,"fm":null,"sc":null,"cx":15,"cy":-2,"lx":45,"ly":-3,"note":"B-DNA Watson-Crick hydrogen-bond spine & interfacial counter-ion sheath in GenomeAndAgingDynamics.lean."},{"Z":8,"sym":"O","name":"Oxygen","A":16,"N":8,"n":2,"l":1,"blk":"p","npl":3,"cap":6,"pos":4,"za":0.05838,"rvc":0.94162,"tau":0.9983,"cdef":0.0017,"K1s":1.0034,"mu":0.13998,"R1":0.0036,"dft":0.1285,"unp":2,"unorm":0.3333,"pair":1,"triad":0,"dmN":0,"cryst":"Gas/Mol","W":null,"tier":"Lean 4 []","ford":"Order 3 (U3 Massey)","mods":["InterfacialWaterVSC.lean","UnconventionalDomes.lean","GenomeAndAgingDynamics.lean"],"ie1":13.618,"rad":66.0,"en":3.44,"mp":54.36,"den":0.00143,"exc":false,"fm":null,"sc":null,"cx":16,"cy":-2,"lx":46,"ly":-3,"note":"Interfacial water U3(Z) H3O2- triad (>1 day room-temp persistence); cuprate CuO2 & nickelate superconducting oxygen bridge."},{"Z":9,"sym":"F","name":"Fluorine","A":19,"N":10,"n":2,"l":1,"blk":"p","npl":3,"cap":6,"pos":5,"za":0.06568,"rvc":0.93432,"tau":0.99784,"cdef":0.00216,"K1s":1.0043,"mu":0.13831,"R1":0.0046,"dft":0.419,"unp":1,"unorm":0.6667,"pair":0,"triad":0,"dmN":2,"cryst":"Gas/Mol","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":17.423,"rad":57.0,"en":3.98,"mp":53.53,"den":0.0017,"exc":false,"fm":null,"sc":null,"cx":17,"cy":-2,"lx":47,"ly":-3,"note":null},{"Z":10,"sym":"Ne","name":"Neon","A":20,"N":10,"n":2,"l":1,"blk":"p","npl":3,"cap":6,"pos":6,"za":0.07297,"rvc":0.92703,"tau":0.99733,"cdef":0.00267,"K1s":1.0054,"mu":0.13783,"R1":0.0057,"dft":0.6789,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":2,"cryst":"Gas/Mol","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":21.565,"rad":58.0,"en":null,"mp":24.56,"den":0.0009,"exc":false,"fm":null,"sc":null,"cx":18,"cy":-2,"lx":48,"ly":-3,"note":null},{"Z":11,"sym":"Na","name":"Sodium","A":23,"N":12,"n":3,"l":0,"blk":"s","npl":3,"cap":2,"pos":1,"za":0.08027,"rvc":0.91973,"tau":0.99677,"cdef":0.00323,"K1s":1.0065,"mu":0.13651,"R1":0.007,"dft":0.9139,"unp":1,"unorm":0.0,"pair":0,"triad":0,"dmN":4,"cryst":"BCC-14","W":1.393204,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["CancerBioelectricCircuit.lean"],"ie1":5.139,"rad":166.0,"en":0.93,"mp":370.9,"den":0.968,"exc":false,"fm":null,"sc":null,"cx":1,"cy":-3,"lx":49,"ly":-3,"note":"Two-battery bioelectric Na+/K+ membrane circuit & 29.36 mV cancer depolarization cliff in CancerBioelectricCircuit.lean."},{"Z":12,"sym":"Mg","name":"Magnesium","A":24,"N":12,"n":3,"l":0,"blk":"s","npl":3,"cap":2,"pos":2,"za":0.08757,"rvc":0.91243,"tau":0.99616,"cdef":0.00384,"K1s":1.0077,"mu":0.13612,"R1":0.0084,"dft":0.1285,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":4,"cryst":"HCP-12","W":1.344661,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["PhaseDiagramSweep.lean"],"ie1":7.646,"rad":141.0,"en":1.31,"mp":923.0,"den":1.738,"exc":false,"fm":null,"sc":null,"cx":2,"cy":-3,"lx":50,"ly":-3,"note":"MgB2 canonical two-band superconductor anchor in PhaseDiagramSweep.lean."},{"Z":13,"sym":"Al","name":"Aluminum","A":27,"N":14,"n":3,"l":1,"blk":"p","npl":4,"cap":6,"pos":1,"za":0.09487,"rvc":0.90513,"tau":0.99549,"cdef":0.00451,"K1s":1.0091,"mu":0.13503,"R1":0.0099,"dft":0.3259,"unp":1,"unorm":0.6667,"pair":0,"triad":0,"dmN":6,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":5.986,"rad":121.0,"en":1.61,"mp":933.5,"den":2.7,"exc":false,"fm":null,"sc":1.18,"cx":13,"cy":-3,"lx":43,"ly":-4,"note":null},{"Z":14,"sym":"Si","name":"Silicon","A":28,"N":14,"n":3,"l":1,"blk":"p","npl":4,"cap":6,"pos":2,"za":0.10216,"rvc":0.89784,"tau":0.99477,"cdef":0.00523,"K1s":1.0105,"mu":0.1347,"R1":0.0116,"dft":0.5087,"unp":2,"unorm":0.3333,"pair":1,"triad":0,"dmN":6,"cryst":"Diamond-4","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":8.152,"rad":111.0,"en":1.9,"mp":1687.0,"den":2.329,"exc":false,"fm":null,"sc":null,"cx":14,"cy":-3,"lx":44,"ly":-4,"note":null},{"Z":15,"sym":"P","name":"Phosphorus","A":31,"N":16,"n":3,"l":1,"blk":"p","npl":4,"cap":6,"pos":3,"za":0.10946,"rvc":0.89054,"tau":0.99399,"cdef":0.00601,"K1s":1.0121,"mu":0.13379,"R1":0.0135,"dft":0.6789,"unp":3,"unorm":0.0,"pair":3,"triad":1,"dmN":4,"cryst":"Ortho","W":null,"tier":"Lean 4 []","ford":"Order 3 (U3 Massey)","mods":["GenomeAndAgingDynamics.lean"],"ie1":10.487,"rad":107.0,"en":2.19,"mp":317.3,"den":1.823,"exc":false,"fm":null,"sc":null,"cx":15,"cy":-3,"lx":45,"ly":-4,"note":"B-DNA phosphate backbone (>8.0 GV/m unscreened interfacial field) in GenomeAndAgingDynamics.lean."},{"Z":16,"sym":"S","name":"Sulfur","A":32,"N":16,"n":3,"l":1,"blk":"p","npl":4,"cap":6,"pos":4,"za":0.11676,"rvc":0.88324,"tau":0.99316,"cdef":0.00684,"K1s":1.0138,"mu":0.1335,"R1":0.0154,"dft":0.838,"unp":2,"unorm":0.3333,"pair":1,"triad":0,"dmN":4,"cryst":"Ortho","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":10.36,"rad":105.0,"en":2.58,"mp":388.4,"den":2.07,"exc":false,"fm":null,"sc":null,"cx":16,"cy":-3,"lx":46,"ly":-4,"note":null},{"Z":17,"sym":"Cl","name":"Chlorine","A":35,"N":18,"n":3,"l":1,"blk":"p","npl":4,"cap":6,"pos":5,"za":0.12405,"rvc":0.87594,"tau":0.99228,"cdef":0.00773,"K1s":1.0156,"mu":0.13271,"R1":0.0176,"dft":0.9876,"unp":1,"unorm":0.6667,"pair":0,"triad":0,"dmN":2,"cryst":"Gas/Mol","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":12.968,"rad":102.0,"en":3.16,"mp":171.6,"den":0.0032,"exc":false,"fm":null,"sc":null,"cx":17,"cy":-3,"lx":47,"ly":-4,"note":null},{"Z":18,"sym":"Ar","name":"Argon","A":40,"N":22,"n":3,"l":1,"blk":"p","npl":4,"cap":6,"pos":6,"za":0.13135,"rvc":0.86865,"tau":0.99134,"cdef":0.00866,"K1s":1.0176,"mu":0.13154,"R1":0.0199,"dft":0.1285,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":2,"cryst":"Gas/Mol","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":15.76,"rad":106.0,"en":null,"mp":83.8,"den":0.00178,"exc":false,"fm":null,"sc":null,"cx":18,"cy":-3,"lx":48,"ly":-4,"note":null},{"Z":19,"sym":"K","name":"Potassium","A":39,"N":20,"n":4,"l":0,"blk":"s","npl":4,"cap":2,"pos":1,"za":0.13865,"rvc":0.86135,"tau":0.99034,"cdef":0.00966,"K1s":1.0196,"mu":0.13176,"R1":0.0223,"dft":0.2619,"unp":1,"unorm":0.0,"pair":0,"triad":0,"dmN":0,"cryst":"BCC-14","W":1.393204,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["CancerBioelectricCircuit.lean"],"ie1":4.341,"rad":203.0,"en":0.82,"mp":336.5,"den":0.862,"exc":false,"fm":null,"sc":null,"cx":1,"cy":-4,"lx":49,"ly":-4,"note":"Two-battery bioelectric Na+/K+ membrane circuit & 29.36 mV cancer depolarization cliff in CancerBioelectricCircuit.lean."},{"Z":20,"sym":"Ca","name":"Calcium","A":40,"N":20,"n":4,"l":0,"blk":"s","npl":4,"cap":2,"pos":2,"za":0.14595,"rvc":0.85405,"tau":0.98929,"cdef":0.01071,"K1s":1.0218,"mu":0.13154,"R1":0.0249,"dft":0.3884,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":0,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.113,"rad":176.0,"en":1.0,"mp":1115.0,"den":1.55,"exc":false,"fm":null,"sc":null,"cx":2,"cy":-4,"lx":50,"ly":-4,"note":null},{"Z":21,"sym":"Sc","name":"Scandium","A":45,"N":24,"n":3,"l":2,"blk":"d","npl":5,"cap":10,"pos":1,"za":0.15324,"rvc":0.84676,"tau":0.98819,"cdef":0.01181,"K1s":1.024,"mu":0.13053,"R1":0.0277,"dft":0.5087,"unp":1,"unorm":0.8,"pair":0,"triad":0,"dmN":4,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.561,"rad":170.0,"en":1.36,"mp":1814.0,"den":2.985,"exc":false,"fm":null,"sc":null,"cx":3,"cy":-4,"lx":33,"ly":-5,"note":null},{"Z":22,"sym":"Ti","name":"Titanium","A":48,"N":26,"n":3,"l":2,"blk":"d","npl":5,"cap":10,"pos":2,"za":0.16054,"rvc":0.83946,"tau":0.98703,"cdef":0.01297,"K1s":1.0265,"mu":0.12998,"R1":0.0307,"dft":0.6234,"unp":2,"unorm":0.6,"pair":1,"triad":0,"dmN":2,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.828,"rad":160.0,"en":1.54,"mp":1941.0,"den":4.506,"exc":false,"fm":null,"sc":0.4,"cx":4,"cy":-4,"lx":34,"ly":-5,"note":null},{"Z":23,"sym":"V","name":"Vanadium","A":51,"N":28,"n":3,"l":2,"blk":"d","npl":5,"cap":10,"pos":3,"za":0.16784,"rvc":0.83216,"tau":0.98581,"cdef":0.01419,"K1s":1.029,"mu":0.12947,"R1":0.0339,"dft":0.7331,"unp":3,"unorm":0.4,"pair":3,"triad":1,"dmN":0,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.746,"rad":153.0,"en":1.63,"mp":2183.0,"den":6.11,"exc":false,"fm":null,"sc":5.4,"cx":5,"cy":-4,"lx":35,"ly":-5,"note":null},{"Z":24,"sym":"Cr","name":"Chromium","A":52,"N":28,"n":3,"l":2,"blk":"d","npl":5,"cap":10,"pos":4,"za":0.17514,"rvc":0.82486,"tau":0.98454,"cdef":0.01546,"K1s":1.0316,"mu":0.12931,"R1":0.0372,"dft":0.838,"unp":6,"unorm":0.2,"pair":15,"triad":20,"dmN":0,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.767,"rad":139.0,"en":1.66,"mp":2180.0,"den":7.15,"exc":true,"fm":null,"sc":null,"cx":6,"cy":-4,"lx":36,"ly":-5,"note":null},{"Z":25,"sym":"Mn","name":"Manganese","A":55,"N":30,"n":3,"l":2,"blk":"d","npl":5,"cap":10,"pos":5,"za":0.18243,"rvc":0.81757,"tau":0.98322,"cdef":0.01678,"K1s":1.0344,"mu":0.12884,"R1":0.0407,"dft":0.9387,"unp":5,"unorm":0.0,"pair":10,"triad":10,"dmN":2,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":7.434,"rad":139.0,"en":1.55,"mp":1519.0,"den":7.21,"exc":false,"fm":null,"sc":null,"cx":7,"cy":-4,"lx":37,"ly":-5,"note":null},{"Z":26,"sym":"Fe","name":"Iron","A":56,"N":30,"n":3,"l":2,"blk":"d","npl":5,"cap":10,"pos":6,"za":0.18973,"rvc":0.81027,"tau":0.98184,"cdef":0.01816,"K1s":1.0373,"mu":0.1287,"R1":0.0444,"dft":0.0355,"unp":4,"unorm":0.2,"pair":6,"triad":4,"dmN":2,"cryst":"BCC-14","W":1.393204,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["IronFerromagnetism.lean"],"ie1":7.902,"rad":132.0,"en":1.83,"mp":1811.0,"den":7.874,"exc":false,"fm":1043.2,"sc":null,"cx":8,"cy":-4,"lx":38,"ly":-5,"note":"Certified alpha-Fe BCC-14 Kelvin ferromagnetism: T_C^(1) in [1042.9, 1043.1] K (lab 1043.2 K), w2/w1 = 1/3, zero free parameters."},{"Z":27,"sym":"Co","name":"Cobalt","A":59,"N":32,"n":3,"l":2,"blk":"d","npl":5,"cap":10,"pos":7,"za":0.19703,"rvc":0.80297,"tau":0.9804,"cdef":0.0196,"K1s":1.0404,"mu":0.12826,"R1":0.0483,"dft":0.1285,"unp":3,"unorm":0.4,"pair":3,"triad":1,"dmN":4,"cryst":"FCC-12","W":1.344661,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["CobaltFerromagnetism.lean"],"ie1":7.881,"rad":126.0,"en":1.88,"mp":1768.0,"den":8.9,"exc":false,"fm":1394.15,"sc":null,"cx":9,"cy":-4,"lx":39,"ly":-5,"note":"Certified beta-Co FCC-12 rhombic ferromagnetism: T_C^(1) in [1394.3, 1394.4] K (lab 1394.15 K), exact W_FCC resolvent."},{"Z":28,"sym":"Ni","name":"Nickel","A":58,"N":30,"n":3,"l":2,"blk":"d","npl":5,"cap":10,"pos":8,"za":0.20433,"rvc":0.79567,"tau":0.9789,"cdef":0.0211,"K1s":1.0436,"mu":0.1284,"R1":0.0525,"dft":0.2182,"unp":2,"unorm":0.6,"pair":1,"triad":0,"dmN":2,"cryst":"FCC-12","W":1.344661,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["NickelFerromagnetism.lean","UnconventionalDomes.lean"],"ie1":7.64,"rad":124.0,"en":1.91,"mp":1728.0,"den":8.908,"exc":false,"fm":627.4,"sc":null,"cx":10,"cy":-4,"lx":40,"ly":-5,"note":"Certified Ni FCC-12 ferromagnetism: T_C^(1) in [625.5, 630.6] K (lab 627.4 K); nickelate unconventional SC dome anchor."},{"Z":29,"sym":"Cu","name":"Copper","A":63,"N":34,"n":3,"l":2,"blk":"d","npl":5,"cap":10,"pos":9,"za":0.21162,"rvc":0.78838,"tau":0.97735,"cdef":0.02265,"K1s":1.0469,"mu":0.12773,"R1":0.0568,"dft":0.3048,"unp":1,"unorm":0.8,"pair":0,"triad":0,"dmN":6,"cryst":"FCC-12","W":1.344661,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["UnconventionalDomes.lean","PhaseDiagramSweep.lean"],"ie1":7.726,"rad":132.0,"en":1.9,"mp":1357.8,"den":8.96,"exc":true,"fm":null,"sc":null,"cx":11,"cy":-4,"lx":41,"ly":-5,"note":"CuO2 high-T_c cuprate dome hub (UnconventionalDomes.lean) & non-SC elemental coinage veto control (PhaseDiagramSweep.lean)."},{"Z":30,"sym":"Zn","name":"Zinc","A":64,"N":34,"n":3,"l":2,"blk":"d","npl":5,"cap":10,"pos":10,"za":0.21892,"rvc":0.78108,"tau":0.97574,"cdef":0.02426,"K1s":1.0503,"mu":0.1276,"R1":0.0614,"dft":0.3884,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":6,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":9.394,"rad":122.0,"en":1.65,"mp":692.7,"den":7.14,"exc":false,"fm":null,"sc":0.85,"cx":12,"cy":-4,"lx":42,"ly":-5,"note":null},{"Z":31,"sym":"Ga","name":"Gallium","A":69,"N":38,"n":4,"l":1,"blk":"p","npl":5,"cap":6,"pos":1,"za":0.22622,"rvc":0.77378,"tau":0.97408,"cdef":0.02592,"K1s":1.0539,"mu":0.12699,"R1":0.0661,"dft":0.4693,"unp":1,"unorm":0.6667,"pair":0,"triad":0,"dmN":10,"cryst":"Ortho","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":5.999,"rad":122.0,"en":1.81,"mp":302.9,"den":5.91,"exc":false,"fm":null,"sc":1.08,"cx":13,"cy":-4,"lx":43,"ly":-5,"note":null},{"Z":32,"sym":"Ge","name":"Germanium","A":74,"N":42,"n":4,"l":1,"blk":"p","npl":5,"cap":6,"pos":2,"za":0.23352,"rvc":0.76648,"tau":0.97235,"cdef":0.02765,"K1s":1.0577,"mu":0.12643,"R1":0.0711,"dft":0.5476,"unp":2,"unorm":0.3333,"pair":1,"triad":0,"dmN":8,"cryst":"Diamond-4","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":7.9,"rad":120.0,"en":2.01,"mp":1211.4,"den":5.323,"exc":false,"fm":null,"sc":null,"cx":14,"cy":-4,"lx":44,"ly":-5,"note":null},{"Z":33,"sym":"As","name":"Arsenic","A":75,"N":42,"n":4,"l":1,"blk":"p","npl":5,"cap":6,"pos":3,"za":0.24081,"rvc":0.75919,"tau":0.97057,"cdef":0.02943,"K1s":1.0616,"mu":0.12632,"R1":0.0764,"dft":0.6234,"unp":3,"unorm":0.0,"pair":3,"triad":1,"dmN":8,"cryst":"Rhomb","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":9.789,"rad":119.0,"en":2.18,"mp":1090.0,"den":5.727,"exc":false,"fm":null,"sc":null,"cx":15,"cy":-4,"lx":45,"ly":-5,"note":null},{"Z":34,"sym":"Se","name":"Selenium","A":80,"N":46,"n":4,"l":1,"blk":"p","npl":5,"cap":6,"pos":4,"za":0.24811,"rvc":0.75189,"tau":0.96873,"cdef":0.03127,"K1s":1.0656,"mu":0.12581,"R1":0.0819,"dft":0.6971,"unp":2,"unorm":0.3333,"pair":1,"triad":0,"dmN":4,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":9.752,"rad":120.0,"en":2.55,"mp":494.0,"den":4.81,"exc":false,"fm":null,"sc":null,"cx":16,"cy":-4,"lx":46,"ly":-5,"note":null},{"Z":35,"sym":"Br","name":"Bromine","A":79,"N":44,"n":4,"l":1,"blk":"p","npl":5,"cap":6,"pos":5,"za":0.25541,"rvc":0.74459,"tau":0.96683,"cdef":0.03317,"K1s":1.0698,"mu":0.12591,"R1":0.0876,"dft":0.7686,"unp":1,"unorm":0.6667,"pair":0,"triad":0,"dmN":6,"cryst":"Gas/Mol","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":11.814,"rad":120.0,"en":2.96,"mp":265.8,"den":3.1028,"exc":false,"fm":null,"sc":null,"cx":17,"cy":-4,"lx":47,"ly":-5,"note":null},{"Z":36,"sym":"Kr","name":"Krypton","A":84,"N":48,"n":4,"l":1,"blk":"p","npl":5,"cap":6,"pos":6,"za":0.26271,"rvc":0.7373,"tau":0.96488,"cdef":0.03512,"K1s":1.0741,"mu":0.12542,"R1":0.0936,"dft":0.838,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":2,"cryst":"Gas/Mol","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":14.0,"rad":116.0,"en":3.0,"mp":115.8,"den":0.00375,"exc":false,"fm":null,"sc":null,"cx":18,"cy":-4,"lx":48,"ly":-5,"note":null},{"Z":37,"sym":"Rb","name":"Rubidium","A":85,"N":48,"n":5,"l":0,"blk":"s","npl":5,"cap":2,"pos":1,"za":0.27,"rvc":0.73,"tau":0.96286,"cdef":0.03714,"K1s":1.0786,"mu":0.12533,"R1":0.0999,"dft":0.9056,"unp":1,"unorm":0.0,"pair":0,"triad":0,"dmN":2,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":4.177,"rad":220.0,"en":0.82,"mp":312.5,"den":1.532,"exc":false,"fm":null,"sc":null,"cx":1,"cy":-5,"lx":49,"ly":-5,"note":null},{"Z":38,"sym":"Sr","name":"Strontium","A":88,"N":50,"n":5,"l":0,"blk":"s","npl":5,"cap":2,"pos":2,"za":0.2773,"rvc":0.7227,"tau":0.96078,"cdef":0.03922,"K1s":1.0833,"mu":0.12506,"R1":0.1064,"dft":0.9714,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":0,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":5.695,"rad":195.0,"en":0.95,"mp":1050.0,"den":2.64,"exc":false,"fm":null,"sc":null,"cx":2,"cy":-5,"lx":50,"ly":-5,"note":null},{"Z":39,"sym":"Y","name":"Yttrium","A":89,"N":50,"n":4,"l":2,"blk":"d","npl":6,"cap":10,"pos":1,"za":0.2846,"rvc":0.7154,"tau":0.95865,"cdef":0.04135,"K1s":1.0881,"mu":0.12497,"R1":0.1132,"dft":0.0355,"unp":1,"unorm":0.8,"pair":0,"triad":0,"dmN":0,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.217,"rad":190.0,"en":1.22,"mp":1799.0,"den":4.472,"exc":false,"fm":null,"sc":null,"cx":3,"cy":-5,"lx":33,"ly":-6,"note":null},{"Z":40,"sym":"Zr","name":"Zirconium","A":90,"N":50,"n":4,"l":2,"blk":"d","npl":6,"cap":10,"pos":2,"za":0.29189,"rvc":0.70811,"tau":0.95645,"cdef":0.04355,"K1s":1.0931,"mu":0.12488,"R1":0.1203,"dft":0.0979,"unp":2,"unorm":0.6,"pair":1,"triad":0,"dmN":0,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.634,"rad":175.0,"en":1.33,"mp":2128.0,"den":6.52,"exc":false,"fm":null,"sc":0.61,"cx":4,"cy":-5,"lx":34,"ly":-6,"note":null},{"Z":41,"sym":"Nb","name":"Niobium","A":93,"N":52,"n":4,"l":2,"blk":"d","npl":6,"cap":10,"pos":3,"za":0.29919,"rvc":0.70081,"tau":0.95419,"cdef":0.04581,"K1s":1.0983,"mu":0.12463,"R1":0.1277,"dft":0.1588,"unp":5,"unorm":0.4,"pair":10,"triad":10,"dmN":2,"cryst":"BCC-14","W":1.393204,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["VibronicAndIslands.lean","PhaseDiagramSweep.lean"],"ie1":6.759,"rad":164.0,"en":1.6,"mp":2750.0,"den":8.57,"exc":true,"fm":null,"sc":9.25,"cx":5,"cy":-5,"lx":35,"ly":-6,"note":"Certified elemental BCC-14 superconductor: TVE zero-knob T_c = 8.86 K (lab 9.25 K) using exact Tolmachev mu*(A)."},{"Z":42,"sym":"Mo","name":"Molybdenum","A":98,"N":56,"n":4,"l":2,"blk":"d","npl":6,"cap":10,"pos":4,"za":0.30649,"rvc":0.69351,"tau":0.95187,"cdef":0.04813,"K1s":1.1037,"mu":0.12422,"R1":0.1354,"dft":0.2182,"unp":6,"unorm":0.2,"pair":15,"triad":20,"dmN":6,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":7.092,"rad":154.0,"en":2.16,"mp":2896.0,"den":10.28,"exc":true,"fm":null,"sc":0.92,"cx":6,"cy":-5,"lx":36,"ly":-6,"note":null},{"Z":43,"sym":"Tc","name":"Technetium","A":98,"N":55,"n":4,"l":2,"blk":"d","npl":6,"cap":10,"pos":5,"za":0.31379,"rvc":0.68621,"tau":0.94949,"cdef":0.05051,"K1s":1.1092,"mu":0.12422,"R1":0.1435,"dft":0.2763,"unp":5,"unorm":0.0,"pair":10,"triad":10,"dmN":5,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":7.28,"rad":147.0,"en":1.9,"mp":2430.0,"den":11.0,"exc":false,"fm":null,"sc":7.8,"cx":7,"cy":-5,"lx":37,"ly":-6,"note":null},{"Z":44,"sym":"Ru","name":"Ruthenium","A":102,"N":58,"n":4,"l":2,"blk":"d","npl":6,"cap":10,"pos":6,"za":0.32108,"rvc":0.67892,"tau":0.94705,"cdef":0.05295,"K1s":1.1149,"mu":0.12391,"R1":0.1519,"dft":0.333,"unp":4,"unorm":0.2,"pair":6,"triad":4,"dmN":8,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":7.361,"rad":146.0,"en":2.2,"mp":2607.0,"den":12.45,"exc":true,"fm":null,"sc":0.49,"cx":8,"cy":-5,"lx":38,"ly":-6,"note":null},{"Z":45,"sym":"Rh","name":"Rhodium","A":103,"N":58,"n":4,"l":2,"blk":"d","npl":6,"cap":10,"pos":7,"za":0.32838,"rvc":0.67162,"tau":0.94454,"cdef":0.05545,"K1s":1.1209,"mu":0.12384,"R1":0.1606,"dft":0.3884,"unp":3,"unorm":0.4,"pair":3,"triad":1,"dmN":8,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":7.459,"rad":142.0,"en":2.28,"mp":2237.0,"den":12.41,"exc":true,"fm":null,"sc":0.000325,"cx":9,"cy":-5,"lx":39,"ly":-6,"note":null},{"Z":46,"sym":"Pd","name":"Palladium","A":106,"N":60,"n":4,"l":2,"blk":"d","npl":6,"cap":10,"pos":8,"za":0.33568,"rvc":0.66432,"tau":0.94198,"cdef":0.05802,"K1s":1.127,"mu":0.12362,"R1":0.1696,"dft":0.4426,"unp":0,"unorm":0.6,"pair":0,"triad":0,"dmN":10,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":8.337,"rad":139.0,"en":2.2,"mp":1828.0,"den":12.023,"exc":true,"fm":null,"sc":null,"cx":10,"cy":-5,"lx":40,"ly":-6,"note":null},{"Z":47,"sym":"Ag","name":"Silver","A":107,"N":60,"n":4,"l":2,"blk":"d","npl":6,"cap":10,"pos":9,"za":0.34298,"rvc":0.65702,"tau":0.93934,"cdef":0.06066,"K1s":1.1333,"mu":0.12355,"R1":0.179,"dft":0.4956,"unp":1,"unorm":0.8,"pair":0,"triad":0,"dmN":10,"cryst":"FCC-12","W":1.344661,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["PhaseDiagramSweep.lean"],"ie1":7.576,"rad":145.0,"en":1.93,"mp":1234.9,"den":10.49,"exc":true,"fm":null,"sc":null,"cx":11,"cy":-5,"lx":41,"ly":-6,"note":"Explicit non-superconducting elemental coinage veto control in PhaseDiagramSweep.lean (pair_cap = 0, massey_triad = 0)."},{"Z":48,"sym":"Cd","name":"Cadmium","A":114,"N":66,"n":4,"l":2,"blk":"d","npl":6,"cap":10,"pos":10,"za":0.35027,"rvc":0.64973,"tau":0.93665,"cdef":0.06335,"K1s":1.1398,"mu":0.12306,"R1":0.1888,"dft":0.5476,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":16,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":8.994,"rad":144.0,"en":1.69,"mp":594.2,"den":8.65,"exc":false,"fm":null,"sc":0.52,"cx":12,"cy":-5,"lx":42,"ly":-6,"note":null},{"Z":49,"sym":"In","name":"Indium","A":115,"N":66,"n":5,"l":1,"blk":"p","npl":6,"cap":6,"pos":1,"za":0.35757,"rvc":0.64243,"tau":0.93389,"cdef":0.06611,"K1s":1.1466,"mu":0.123,"R1":0.199,"dft":0.5984,"unp":1,"unorm":0.6667,"pair":0,"triad":0,"dmN":16,"cryst":"Tetra","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":5.786,"rad":142.0,"en":1.78,"mp":429.7,"den":7.31,"exc":false,"fm":null,"sc":3.41,"cx":13,"cy":-5,"lx":43,"ly":-6,"note":null},{"Z":50,"sym":"Sn","name":"Tin","A":120,"N":70,"n":5,"l":1,"blk":"p","npl":6,"cap":6,"pos":2,"za":0.36487,"rvc":0.63513,"tau":0.93106,"cdef":0.06894,"K1s":1.1536,"mu":0.12268,"R1":0.2096,"dft":0.6482,"unp":2,"unorm":0.3333,"pair":1,"triad":0,"dmN":12,"cryst":"Tetra","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":7.344,"rad":139.0,"en":1.96,"mp":505.1,"den":7.265,"exc":false,"fm":null,"sc":3.72,"cx":14,"cy":-5,"lx":44,"ly":-6,"note":null},{"Z":51,"sym":"Sb","name":"Antimony","A":121,"N":70,"n":5,"l":1,"blk":"p","npl":6,"cap":6,"pos":3,"za":0.37217,"rvc":0.62784,"tau":0.92817,"cdef":0.07183,"K1s":1.1608,"mu":0.12262,"R1":0.2206,"dft":0.6971,"unp":3,"unorm":0.0,"pair":3,"triad":1,"dmN":12,"cryst":"Rhomb","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":8.608,"rad":139.0,"en":2.05,"mp":903.8,"den":6.697,"exc":false,"fm":null,"sc":null,"cx":15,"cy":-5,"lx":45,"ly":-6,"note":null},{"Z":52,"sym":"Te","name":"Tellurium","A":130,"N":78,"n":5,"l":1,"blk":"p","npl":6,"cap":6,"pos":4,"za":0.37946,"rvc":0.62054,"tau":0.92521,"cdef":0.07479,"K1s":1.1682,"mu":0.12208,"R1":0.232,"dft":0.745,"unp":2,"unorm":0.3333,"pair":1,"triad":0,"dmN":4,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":9.01,"rad":138.0,"en":2.1,"mp":722.7,"den":6.24,"exc":false,"fm":null,"sc":null,"cx":16,"cy":-5,"lx":46,"ly":-6,"note":null},{"Z":53,"sym":"I","name":"Iodine","A":127,"N":74,"n":5,"l":1,"blk":"p","npl":6,"cap":6,"pos":5,"za":0.38676,"rvc":0.61324,"tau":0.92218,"cdef":0.07782,"K1s":1.1759,"mu":0.12225,"R1":0.2439,"dft":0.7919,"unp":1,"unorm":0.6667,"pair":0,"triad":0,"dmN":8,"cryst":"Ortho","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":10.451,"rad":139.0,"en":2.66,"mp":386.9,"den":4.933,"exc":false,"fm":null,"sc":null,"cx":17,"cy":-5,"lx":47,"ly":-6,"note":null},{"Z":54,"sym":"Xe","name":"Xenon","A":132,"N":78,"n":5,"l":1,"blk":"p","npl":6,"cap":6,"pos":6,"za":0.39406,"rvc":0.60594,"tau":0.91909,"cdef":0.08091,"K1s":1.1838,"mu":0.12197,"R1":0.2563,"dft":0.838,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":4,"cryst":"Gas/Mol","W":null,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["AnesthesiaDielectricThreshold.lean"],"ie1":12.13,"rad":140.0,"en":2.6,"mp":161.4,"den":0.00589,"exc":false,"fm":null,"sc":null,"cx":18,"cy":-5,"lx":48,"ly":-6,"note":"Certified 129Xe +29.6% nuclear-spin anesthesia potency shift & microtubule dielectric freeze wall (AnesthesiaDielectricThreshold.lean)."},{"Z":55,"sym":"Cs","name":"Cesium","A":133,"N":78,"n":6,"l":0,"blk":"s","npl":6,"cap":2,"pos":1,"za":0.40135,"rvc":0.59865,"tau":0.91592,"cdef":0.08408,"K1s":1.192,"mu":0.12191,"R1":0.2691,"dft":0.8833,"unp":1,"unorm":0.0,"pair":0,"triad":0,"dmN":4,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":3.894,"rad":244.0,"en":0.79,"mp":301.6,"den":1.93,"exc":false,"fm":null,"sc":null,"cx":1,"cy":-6,"lx":49,"ly":-6,"note":null},{"Z":56,"sym":"Ba","name":"Barium","A":138,"N":82,"n":6,"l":0,"blk":"s","npl":6,"cap":2,"pos":2,"za":0.40865,"rvc":0.59135,"tau":0.91269,"cdef":0.08731,"K1s":1.2005,"mu":0.12164,"R1":0.2824,"dft":0.9277,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":0,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":5.212,"rad":215.0,"en":0.89,"mp":1000.0,"den":3.51,"exc":false,"fm":null,"sc":null,"cx":2,"cy":-6,"lx":50,"ly":-6,"note":null},{"Z":57,"sym":"La","name":"Lanthanum","A":139,"N":82,"n":4,"l":3,"blk":"f","npl":7,"cap":14,"pos":1,"za":0.41595,"rvc":0.58405,"tau":0.90939,"cdef":0.09061,"K1s":1.2092,"mu":0.12158,"R1":0.2962,"dft":0.9714,"unp":1,"unorm":0.8571,"pair":0,"triad":0,"dmN":0,"cryst":"HCP-12","W":1.344661,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["UnconventionalDomes.lean","PhaseDiagramSweep.lean"],"ie1":5.577,"rad":207.0,"en":1.1,"mp":1193.0,"den":6.162,"exc":true,"fm":null,"sc":4.88,"cx":4,"cy":-9,"lx":19,"ly":-7,"note":"La-based cuprate / hydride unconventional SC hub & elemental HCP-12 superconductor (4.88 K)."},{"Z":58,"sym":"Ce","name":"Cerium","A":140,"N":82,"n":4,"l":3,"blk":"f","npl":7,"cap":14,"pos":2,"za":0.42325,"rvc":0.57675,"tau":0.90602,"cdef":0.09398,"K1s":1.2182,"mu":0.12153,"R1":0.3106,"dft":0.0143,"unp":2,"unorm":0.7143,"pair":1,"triad":0,"dmN":0,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":5.539,"rad":204.0,"en":1.12,"mp":1068.0,"den":6.77,"exc":true,"fm":null,"sc":null,"cx":5,"cy":-9,"lx":20,"ly":-7,"note":null},{"Z":59,"sym":"Pr","name":"Praseodymium","A":141,"N":82,"n":4,"l":3,"blk":"f","npl":7,"cap":14,"pos":3,"za":0.43054,"rvc":0.56946,"tau":0.90257,"cdef":0.09743,"K1s":1.2275,"mu":0.12148,"R1":0.3255,"dft":0.0564,"unp":3,"unorm":0.5714,"pair":3,"triad":1,"dmN":0,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":5.473,"rad":203.0,"en":1.13,"mp":1208.0,"den":6.77,"exc":false,"fm":null,"sc":null,"cx":6,"cy":-9,"lx":21,"ly":-7,"note":null},{"Z":60,"sym":"Nd","name":"Neodymium","A":142,"N":82,"n":4,"l":3,"blk":"f","npl":7,"cap":14,"pos":4,"za":0.43784,"rvc":0.56216,"tau":0.89905,"cdef":0.10095,"K1s":1.2372,"mu":0.12143,"R1":0.341,"dft":0.0979,"unp":4,"unorm":0.4286,"pair":6,"triad":4,"dmN":0,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":5.525,"rad":201.0,"en":1.14,"mp":1297.0,"den":7.01,"exc":false,"fm":null,"sc":null,"cx":7,"cy":-9,"lx":22,"ly":-7,"note":null},{"Z":61,"sym":"Pm","name":"Promethium","A":145,"N":84,"n":4,"l":3,"blk":"f","npl":7,"cap":14,"pos":5,"za":0.44514,"rvc":0.55486,"tau":0.89546,"cdef":0.10454,"K1s":1.2471,"mu":0.12127,"R1":0.3571,"dft":0.1387,"unp":5,"unorm":0.2857,"pair":10,"triad":10,"dmN":2,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":5.582,"rad":199.0,"en":1.13,"mp":1315.0,"den":7.26,"exc":false,"fm":null,"sc":null,"cx":8,"cy":-9,"lx":23,"ly":-7,"note":null},{"Z":62,"sym":"Sm","name":"Samarium","A":152,"N":90,"n":4,"l":3,"blk":"f","npl":7,"cap":14,"pos":6,"za":0.45244,"rvc":0.54756,"tau":0.8918,"cdef":0.1082,"K1s":1.2574,"mu":0.12093,"R1":0.3738,"dft":0.1788,"unp":6,"unorm":0.1429,"pair":15,"triad":20,"dmN":8,"cryst":"Rhomb","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":5.644,"rad":198.0,"en":1.17,"mp":1345.0,"den":7.52,"exc":false,"fm":null,"sc":null,"cx":9,"cy":-9,"lx":24,"ly":-7,"note":null},{"Z":63,"sym":"Eu","name":"Europium","A":153,"N":90,"n":4,"l":3,"blk":"f","npl":7,"cap":14,"pos":7,"za":0.45973,"rvc":0.54027,"tau":0.88806,"cdef":0.11194,"K1s":1.268,"mu":0.12088,"R1":0.3912,"dft":0.2182,"unp":7,"unorm":0.0,"pair":21,"triad":35,"dmN":8,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":5.67,"rad":198.0,"en":1.2,"mp":1099.0,"den":5.244,"exc":false,"fm":null,"sc":null,"cx":10,"cy":-9,"lx":25,"ly":-7,"note":null},{"Z":64,"sym":"Gd","name":"Gadolinium","A":158,"N":94,"n":4,"l":3,"blk":"f","npl":7,"cap":14,"pos":8,"za":0.46703,"rvc":0.53297,"tau":0.88424,"cdef":0.11576,"K1s":1.279,"mu":0.12064,"R1":0.4093,"dft":0.2571,"unp":8,"unorm":0.1429,"pair":28,"triad":56,"dmN":12,"cryst":"HCP-12","W":1.344661,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["GadoliniumFerromagnetism.lean"],"ie1":6.15,"rad":196.0,"en":1.2,"mp":1585.0,"den":7.9,"exc":true,"fm":293.2,"sc":null,"cx":11,"cy":-9,"lx":26,"ly":-7,"note":"Certified HCP-12 Gadolinium ferromagnetism: T_C^(1) in [294.1, 294.2] K (lab 293.2 K) via Horiguchi identity W_HCP = W_FCC."},{"Z":65,"sym":"Tb","name":"Terbium","A":159,"N":94,"n":4,"l":3,"blk":"f","npl":7,"cap":14,"pos":9,"za":0.47433,"rvc":0.52567,"tau":0.88035,"cdef":0.11965,"K1s":1.2903,"mu":0.1206,"R1":0.428,"dft":0.2953,"unp":5,"unorm":0.2857,"pair":10,"triad":10,"dmN":12,"cryst":"HCP-12","W":1.344661,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["GadoliniumFerromagnetism.lean"],"ie1":5.864,"rad":194.0,"en":1.2,"mp":1629.0,"den":8.23,"exc":false,"fm":219.0,"sc":null,"cx":12,"cy":-9,"lx":27,"ly":-7,"note":"Certified heavy-lanthanide de Gennes ferromagnetic ordering chain (Gd -> Tb -> Dy -> Ho -> Er -> Tm) in GadoliniumFerromagnetism.lean."},{"Z":66,"sym":"Dy","name":"Dysprosium","A":164,"N":98,"n":4,"l":3,"blk":"f","npl":7,"cap":14,"pos":10,"za":0.48163,"rvc":0.51838,"tau":0.87638,"cdef":0.12362,"K1s":1.302,"mu":0.12037,"R1":0.4475,"dft":0.333,"unp":4,"unorm":0.4286,"pair":6,"triad":4,"dmN":16,"cryst":"HCP-12","W":1.344661,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["GadoliniumFerromagnetism.lean"],"ie1":5.939,"rad":192.0,"en":1.22,"mp":1680.0,"den":8.54,"exc":false,"fm":85.0,"sc":null,"cx":13,"cy":-9,"lx":28,"ly":-7,"note":"Certified heavy-lanthanide de Gennes ferromagnetic ordering chain (Gd -> Tb -> Dy -> Ho -> Er -> Tm) in GadoliniumFerromagnetism.lean."},{"Z":67,"sym":"Ho","name":"Holmium","A":165,"N":98,"n":4,"l":3,"blk":"f","npl":7,"cap":14,"pos":11,"za":0.48892,"rvc":0.51108,"tau":0.87233,"cdef":0.12767,"K1s":1.3141,"mu":0.12033,"R1":0.4677,"dft":0.37,"unp":3,"unorm":0.5714,"pair":3,"triad":1,"dmN":16,"cryst":"HCP-12","W":1.344661,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["GadoliniumFerromagnetism.lean"],"ie1":6.022,"rad":192.0,"en":1.23,"mp":1734.0,"den":8.79,"exc":false,"fm":20.0,"sc":null,"cx":14,"cy":-9,"lx":29,"ly":-7,"note":"Certified heavy-lanthanide de Gennes ferromagnetic ordering chain (Gd -> Tb -> Dy -> Ho -> Er -> Tm) in GadoliniumFerromagnetism.lean."},{"Z":68,"sym":"Er","name":"Erbium","A":166,"N":98,"n":4,"l":3,"blk":"f","npl":7,"cap":14,"pos":12,"za":0.49622,"rvc":0.50378,"tau":0.8682,"cdef":0.1318,"K1s":1.3267,"mu":0.12028,"R1":0.4888,"dft":0.4066,"unp":2,"unorm":0.7143,"pair":1,"triad":0,"dmN":16,"cryst":"HCP-12","W":1.344661,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["GadoliniumFerromagnetism.lean"],"ie1":6.108,"rad":189.0,"en":1.24,"mp":1802.0,"den":9.066,"exc":false,"fm":20.0,"sc":null,"cx":15,"cy":-9,"lx":30,"ly":-7,"note":"Certified heavy-lanthanide de Gennes ferromagnetic ordering chain (Gd -> Tb -> Dy -> Ho -> Er -> Tm) in GadoliniumFerromagnetism.lean."},{"Z":69,"sym":"Tm","name":"Thulium","A":169,"N":100,"n":4,"l":3,"blk":"f","npl":7,"cap":14,"pos":13,"za":0.50352,"rvc":0.49648,"tau":0.86399,"cdef":0.13601,"K1s":1.3396,"mu":0.12015,"R1":0.5107,"dft":0.4426,"unp":1,"unorm":0.8571,"pair":0,"triad":0,"dmN":18,"cryst":"HCP-12","W":1.344661,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["GadoliniumFerromagnetism.lean"],"ie1":6.184,"rad":190.0,"en":1.25,"mp":1818.0,"den":9.32,"exc":false,"fm":32.0,"sc":null,"cx":16,"cy":-9,"lx":31,"ly":-7,"note":"Certified heavy-lanthanide de Gennes chain AND exact TVE fractal crossover where R1_tail = 0.5107 overtakes linear Z*alpha_1."},{"Z":70,"sym":"Yb","name":"Ytterbium","A":174,"N":104,"n":4,"l":3,"blk":"f","npl":7,"cap":14,"pos":14,"za":0.51082,"rvc":0.48918,"tau":0.85969,"cdef":0.14031,"K1s":1.3531,"mu":0.11994,"R1":0.5334,"dft":0.4781,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":22,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.254,"rad":187.0,"en":1.1,"mp":1097.0,"den":6.9,"exc":false,"fm":null,"sc":null,"cx":17,"cy":-9,"lx":32,"ly":-7,"note":null},{"Z":71,"sym":"Lu","name":"Lutetium","A":175,"N":104,"n":5,"l":2,"blk":"d","npl":7,"cap":10,"pos":1,"za":0.51811,"rvc":0.48189,"tau":0.85531,"cdef":0.14469,"K1s":1.3669,"mu":0.1199,"R1":0.5571,"dft":0.5131,"unp":1,"unorm":0.8,"pair":0,"triad":0,"dmN":22,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":5.426,"rad":187.0,"en":1.27,"mp":1925.0,"den":9.841,"exc":false,"fm":null,"sc":null,"cx":3,"cy":-6,"lx":33,"ly":-7,"note":null},{"Z":72,"sym":"Hf","name":"Hafnium","A":180,"N":108,"n":5,"l":2,"blk":"d","npl":7,"cap":10,"pos":2,"za":0.52541,"rvc":0.47459,"tau":0.85085,"cdef":0.14915,"K1s":1.3813,"mu":0.1197,"R1":0.5817,"dft":0.5476,"unp":2,"unorm":0.6,"pair":1,"triad":0,"dmN":18,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.825,"rad":175.0,"en":1.3,"mp":2506.0,"den":13.31,"exc":false,"fm":null,"sc":0.13,"cx":4,"cy":-6,"lx":34,"ly":-7,"note":null},{"Z":73,"sym":"Ta","name":"Tantalum","A":181,"N":108,"n":5,"l":2,"blk":"d","npl":7,"cap":10,"pos":3,"za":0.53271,"rvc":0.46729,"tau":0.8463,"cdef":0.1537,"K1s":1.3962,"mu":0.11966,"R1":0.6073,"dft":0.5816,"unp":3,"unorm":0.4,"pair":3,"triad":1,"dmN":18,"cryst":"BCC-14","W":1.393204,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["VibronicAndIslands.lean"],"ie1":7.55,"rad":170.0,"en":1.5,"mp":3290.0,"den":16.69,"exc":false,"fm":null,"sc":4.47,"cx":5,"cy":-6,"lx":35,"ly":-7,"note":"Certified elemental BCC-14 superconductor (4.47 K) in VibronicAndIslands.lean via zero-knob Tolmachev mu*(A)."},{"Z":74,"sym":"W","name":"Tungsten","A":184,"N":110,"n":5,"l":2,"blk":"d","npl":7,"cap":10,"pos":4,"za":0.54,"rvc":0.46,"tau":0.84166,"cdef":0.15834,"K1s":1.4116,"mu":0.11954,"R1":0.6339,"dft":0.6151,"unp":4,"unorm":0.2,"pair":6,"triad":4,"dmN":16,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":7.864,"rad":162.0,"en":2.36,"mp":3695.0,"den":19.25,"exc":false,"fm":null,"sc":0.015,"cx":6,"cy":-6,"lx":36,"ly":-7,"note":null},{"Z":75,"sym":"Re","name":"Rhenium","A":187,"N":112,"n":5,"l":2,"blk":"d","npl":7,"cap":10,"pos":5,"za":0.5473,"rvc":0.4527,"tau":0.83694,"cdef":0.16306,"K1s":1.4276,"mu":0.11943,"R1":0.6617,"dft":0.6482,"unp":5,"unorm":0.0,"pair":10,"triad":10,"dmN":14,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":7.833,"rad":151.0,"en":1.9,"mp":3459.0,"den":21.02,"exc":false,"fm":null,"sc":1.7,"cx":7,"cy":-6,"lx":37,"ly":-7,"note":null},{"Z":76,"sym":"Os","name":"Osmium","A":192,"N":116,"n":5,"l":2,"blk":"d","npl":7,"cap":10,"pos":6,"za":0.5546,"rvc":0.4454,"tau":0.83212,"cdef":0.16788,"K1s":1.4442,"mu":0.11924,"R1":0.6906,"dft":0.6809,"unp":4,"unorm":0.2,"pair":6,"triad":4,"dmN":10,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":8.438,"rad":144.0,"en":2.2,"mp":3306.0,"den":22.59,"exc":false,"fm":null,"sc":0.66,"cx":8,"cy":-6,"lx":38,"ly":-7,"note":null},{"Z":77,"sym":"Ir","name":"Iridium","A":193,"N":116,"n":5,"l":2,"blk":"d","npl":7,"cap":10,"pos":7,"za":0.5619,"rvc":0.4381,"tau":0.82721,"cdef":0.17279,"K1s":1.4614,"mu":0.1192,"R1":0.7207,"dft":0.7131,"unp":3,"unorm":0.4,"pair":3,"triad":1,"dmN":10,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":8.967,"rad":141.0,"en":2.2,"mp":2719.0,"den":22.56,"exc":false,"fm":null,"sc":0.11,"cx":9,"cy":-6,"lx":39,"ly":-7,"note":null},{"Z":78,"sym":"Pt","name":"Platinum","A":195,"N":117,"n":5,"l":2,"blk":"d","npl":7,"cap":10,"pos":8,"za":0.56919,"rvc":0.43081,"tau":0.8222,"cdef":0.1778,"K1s":1.4792,"mu":0.11913,"R1":0.752,"dft":0.745,"unp":2,"unorm":0.6,"pair":1,"triad":0,"dmN":9,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":8.959,"rad":136.0,"en":2.28,"mp":2041.4,"den":21.45,"exc":true,"fm":null,"sc":null,"cx":10,"cy":-6,"lx":40,"ly":-7,"note":null},{"Z":79,"sym":"Au","name":"Gold","A":197,"N":118,"n":5,"l":2,"blk":"d","npl":7,"cap":10,"pos":9,"za":0.57649,"rvc":0.42351,"tau":0.8171,"cdef":0.1829,"K1s":1.4978,"mu":0.11906,"R1":0.7847,"dft":0.7764,"unp":1,"unorm":0.8,"pair":0,"triad":0,"dmN":8,"cryst":"FCC-12","W":1.344661,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["PhaseDiagramSweep.lean"],"ie1":9.226,"rad":136.0,"en":2.54,"mp":1337.3,"den":19.3,"exc":true,"fm":null,"sc":null,"cx":11,"cy":-6,"lx":41,"ly":-7,"note":"Relativistic 1s clock contraction (K_1s = 1.498, tau_1s = 0.817) & explicit non-SC coinage veto control in PhaseDiagramSweep.lean."},{"Z":80,"sym":"Hg","name":"Mercury","A":202,"N":122,"n":5,"l":2,"blk":"d","npl":7,"cap":10,"pos":10,"za":0.58379,"rvc":0.41621,"tau":0.81191,"cdef":0.18809,"K1s":1.517,"mu":0.11888,"R1":0.8188,"dft":0.8074,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":4,"cryst":"Rhomb","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":10.438,"rad":132.0,"en":2.0,"mp":234.3,"den":13.534,"exc":false,"fm":null,"sc":4.15,"cx":12,"cy":-6,"lx":42,"ly":-7,"note":null},{"Z":81,"sym":"Tl","name":"Thallium","A":205,"N":124,"n":6,"l":1,"blk":"p","npl":7,"cap":6,"pos":1,"za":0.59109,"rvc":0.40891,"tau":0.80661,"cdef":0.19339,"K1s":1.537,"mu":0.11878,"R1":0.8544,"dft":0.838,"unp":1,"unorm":0.6667,"pair":0,"triad":0,"dmN":2,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.108,"rad":145.0,"en":1.62,"mp":577.0,"den":11.85,"exc":false,"fm":null,"sc":2.38,"cx":13,"cy":-6,"lx":43,"ly":-7,"note":null},{"Z":82,"sym":"Pb","name":"Lead","A":208,"N":126,"n":6,"l":1,"blk":"p","npl":7,"cap":6,"pos":2,"za":0.59838,"rvc":0.40162,"tau":0.80121,"cdef":0.19879,"K1s":1.5578,"mu":0.11867,"R1":0.8916,"dft":0.8683,"unp":2,"unorm":0.3333,"pair":1,"triad":0,"dmN":0,"cryst":"FCC-12","W":1.344661,"tier":"Lean 4 []","ford":"Order 2 (Hodge/Link)","mods":["VibronicAndIslands.lean","PhaseDiagramSweep.lean"],"ie1":7.417,"rad":146.0,"en":2.33,"mp":600.6,"den":11.34,"exc":false,"fm":null,"sc":7.196,"cx":14,"cy":-6,"lx":44,"ly":-7,"note":"Certified elemental FCC-12 strong-coupling superconductor: TVE zero-knob T_c = 7.22 K (lab 7.196 K) at doubly-magic Z=82, N=126."},{"Z":83,"sym":"Bi","name":"Bismuth","A":209,"N":126,"n":6,"l":1,"blk":"p","npl":7,"cap":6,"pos":3,"za":0.60568,"rvc":0.39432,"tau":0.79571,"cdef":0.20429,"K1s":1.5794,"mu":0.11864,"R1":0.9303,"dft":0.8982,"unp":3,"unorm":0.0,"pair":3,"triad":1,"dmN":0,"cryst":"Rhomb","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":7.286,"rad":148.0,"en":2.02,"mp":544.7,"den":9.78,"exc":false,"fm":null,"sc":null,"cx":15,"cy":-6,"lx":45,"ly":-7,"note":null},{"Z":84,"sym":"Po","name":"Polonium","A":209,"N":125,"n":6,"l":1,"blk":"p","npl":7,"cap":6,"pos":4,"za":0.61298,"rvc":0.38702,"tau":0.7901,"cdef":0.2099,"K1s":1.6019,"mu":0.11864,"R1":0.9709,"dft":0.9277,"unp":2,"unorm":0.3333,"pair":1,"triad":0,"dmN":1,"cryst":"SC-6","W":1.516386,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":8.417,"rad":140.0,"en":2.0,"mp":527.0,"den":9.196,"exc":false,"fm":null,"sc":null,"cx":16,"cy":-6,"lx":46,"ly":-7,"note":null},{"Z":85,"sym":"At","name":"Astatine","A":210,"N":125,"n":6,"l":1,"blk":"p","npl":7,"cap":6,"pos":5,"za":0.62028,"rvc":0.37972,"tau":0.78438,"cdef":0.21562,"K1s":1.6253,"mu":0.11861,"R1":1.0132,"dft":0.9569,"unp":1,"unorm":0.6667,"pair":0,"triad":0,"dmN":1,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":9.318,"rad":150.0,"en":2.2,"mp":575.0,"den":6.35,"exc":false,"fm":null,"sc":null,"cx":17,"cy":-6,"lx":47,"ly":-7,"note":null},{"Z":86,"sym":"Rn","name":"Radon","A":222,"N":136,"n":6,"l":1,"blk":"p","npl":7,"cap":6,"pos":6,"za":0.62757,"rvc":0.37243,"tau":0.77856,"cdef":0.22144,"K1s":1.6497,"mu":0.11822,"R1":1.0575,"dft":0.9858,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":10,"cryst":"Gas/Mol","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":10.748,"rad":150.0,"en":null,"mp":202.0,"den":0.00973,"exc":false,"fm":null,"sc":null,"cx":18,"cy":-6,"lx":48,"ly":-7,"note":null},{"Z":87,"sym":"Fr","name":"Francium","A":223,"N":136,"n":7,"l":0,"blk":"s","npl":7,"cap":2,"pos":1,"za":0.63487,"rvc":0.36513,"tau":0.77262,"cdef":0.22738,"K1s":1.6752,"mu":0.11819,"R1":1.1039,"dft":0.0143,"unp":1,"unorm":0.0,"pair":0,"triad":0,"dmN":10,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":4.073,"rad":260.0,"en":0.7,"mp":300.0,"den":2.48,"exc":false,"fm":null,"sc":null,"cx":1,"cy":-7,"lx":49,"ly":-7,"note":null},{"Z":88,"sym":"Ra","name":"Radium","A":226,"N":138,"n":7,"l":0,"blk":"s","npl":7,"cap":2,"pos":2,"za":0.64217,"rvc":0.35783,"tau":0.76657,"cdef":0.23344,"K1s":1.7018,"mu":0.11809,"R1":1.1524,"dft":0.0425,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":12,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":5.278,"rad":221.0,"en":0.9,"mp":973.0,"den":5.5,"exc":false,"fm":null,"sc":null,"cx":2,"cy":-7,"lx":50,"ly":-7,"note":null},{"Z":89,"sym":"Ac","name":"Actinium","A":227,"N":138,"n":5,"l":3,"blk":"f","npl":8,"cap":14,"pos":1,"za":0.64946,"rvc":0.35054,"tau":0.76039,"cdef":0.23961,"K1s":1.7295,"mu":0.11806,"R1":1.2033,"dft":0.0703,"unp":1,"unorm":0.8571,"pair":0,"triad":0,"dmN":12,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":5.17,"rad":215.0,"en":1.1,"mp":1323.0,"den":10.07,"exc":true,"fm":null,"sc":null,"cx":4,"cy":-10,"lx":19,"ly":-8,"note":null},{"Z":90,"sym":"Th","name":"Thorium","A":232,"N":142,"n":5,"l":3,"blk":"f","npl":8,"cap":14,"pos":2,"za":0.65676,"rvc":0.34324,"tau":0.7541,"cdef":0.2459,"K1s":1.7585,"mu":0.11791,"R1":1.2567,"dft":0.0979,"unp":2,"unorm":0.7143,"pair":1,"triad":0,"dmN":16,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.307,"rad":206.0,"en":1.3,"mp":2023.0,"den":11.72,"exc":true,"fm":null,"sc":1.38,"cx":5,"cy":-10,"lx":20,"ly":-8,"note":null},{"Z":91,"sym":"Pa","name":"Protactinium","A":231,"N":140,"n":5,"l":3,"blk":"f","npl":8,"cap":14,"pos":3,"za":0.66406,"rvc":0.33594,"tau":0.74768,"cdef":0.25232,"K1s":1.7888,"mu":0.11794,"R1":1.3127,"dft":0.1252,"unp":3,"unorm":0.5714,"pair":3,"triad":1,"dmN":14,"cryst":"Tetra","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":5.89,"rad":200.0,"en":1.5,"mp":1841.0,"den":15.37,"exc":true,"fm":null,"sc":1.4,"cx":6,"cy":-10,"lx":21,"ly":-8,"note":null},{"Z":92,"sym":"U","name":"Uranium","A":238,"N":146,"n":5,"l":3,"blk":"f","npl":8,"cap":14,"pos":4,"za":0.67136,"rvc":0.32864,"tau":0.74113,"cdef":0.25887,"K1s":1.8206,"mu":0.11773,"R1":1.3715,"dft":0.1521,"unp":4,"unorm":0.4286,"pair":6,"triad":4,"dmN":20,"cryst":"Ortho","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":6.194,"rad":196.0,"en":1.38,"mp":1405.3,"den":19.1,"exc":true,"fm":null,"sc":0.2,"cx":7,"cy":-10,"lx":22,"ly":-8,"note":null},{"Z":93,"sym":"Np","name":"Neptunium","A":237,"N":144,"n":5,"l":3,"blk":"f","npl":8,"cap":14,"pos":5,"za":0.67865,"rvc":0.32135,"tau":0.73446,"cdef":0.26554,"K1s":1.8538,"mu":0.11776,"R1":1.4333,"dft":0.1788,"unp":5,"unorm":0.2857,"pair":10,"triad":10,"dmN":18,"cryst":"Ortho","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":6.266,"rad":190.0,"en":1.36,"mp":917.0,"den":20.45,"exc":true,"fm":null,"sc":null,"cx":8,"cy":-10,"lx":23,"ly":-8,"note":null},{"Z":94,"sym":"Pu","name":"Plutonium","A":244,"N":150,"n":5,"l":3,"blk":"f","npl":8,"cap":14,"pos":6,"za":0.68595,"rvc":0.31405,"tau":0.72765,"cdef":0.27235,"K1s":1.8887,"mu":0.11756,"R1":1.4983,"dft":0.2051,"unp":6,"unorm":0.1429,"pair":15,"triad":20,"dmN":24,"cryst":"Mono","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":6.026,"rad":187.0,"en":1.28,"mp":912.5,"den":19.816,"exc":false,"fm":null,"sc":null,"cx":9,"cy":-10,"lx":24,"ly":-8,"note":null},{"Z":95,"sym":"Am","name":"Americium","A":243,"N":148,"n":5,"l":3,"blk":"f","npl":8,"cap":14,"pos":7,"za":0.69325,"rvc":0.30675,"tau":0.7207,"cdef":0.2793,"K1s":1.9253,"mu":0.11759,"R1":1.5667,"dft":0.2312,"unp":7,"unorm":0.0,"pair":21,"triad":35,"dmN":22,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":5.974,"rad":180.0,"en":1.3,"mp":1449.0,"den":12.0,"exc":false,"fm":null,"sc":0.6,"cx":10,"cy":-10,"lx":25,"ly":-8,"note":null},{"Z":96,"sym":"Cm","name":"Curium","A":247,"N":151,"n":5,"l":3,"blk":"f","npl":8,"cap":14,"pos":8,"za":0.70055,"rvc":0.29945,"tau":0.71361,"cdef":0.28639,"K1s":1.9637,"mu":0.11748,"R1":1.6389,"dft":0.2571,"unp":8,"unorm":0.1429,"pair":28,"triad":56,"dmN":25,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":5.991,"rad":169.0,"en":1.3,"mp":1613.0,"den":13.51,"exc":true,"fm":null,"sc":null,"cx":11,"cy":-10,"lx":26,"ly":-8,"note":null},{"Z":97,"sym":"Bk","name":"Berkelium","A":247,"N":150,"n":5,"l":3,"blk":"f","npl":8,"cap":14,"pos":9,"za":0.70784,"rvc":0.29216,"tau":0.70637,"cdef":0.29363,"K1s":2.0042,"mu":0.11748,"R1":1.715,"dft":0.2826,"unp":5,"unorm":0.2857,"pair":10,"triad":10,"dmN":24,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.198,"rad":168.0,"en":1.3,"mp":1259.0,"den":14.78,"exc":false,"fm":null,"sc":null,"cx":12,"cy":-10,"lx":27,"ly":-8,"note":null},{"Z":98,"sym":"Cf","name":"Californium","A":251,"N":153,"n":5,"l":3,"blk":"f","npl":8,"cap":14,"pos":10,"za":0.71514,"rvc":0.28486,"tau":0.69898,"cdef":0.30102,"K1s":2.0468,"mu":0.11737,"R1":1.7954,"dft":0.3079,"unp":4,"unorm":0.4286,"pair":6,"triad":4,"dmN":27,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.282,"rad":168.0,"en":1.3,"mp":1173.0,"den":15.1,"exc":false,"fm":null,"sc":null,"cx":13,"cy":-10,"lx":28,"ly":-8,"note":null},{"Z":99,"sym":"Es","name":"Einsteinium","A":252,"N":153,"n":5,"l":3,"blk":"f","npl":8,"cap":14,"pos":11,"za":0.72244,"rvc":0.27756,"tau":0.69144,"cdef":0.30856,"K1s":2.0917,"mu":0.11734,"R1":1.8804,"dft":0.333,"unp":3,"unorm":0.5714,"pair":3,"triad":1,"dmN":27,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.42,"rad":165.0,"en":1.3,"mp":1133.0,"den":8.84,"exc":false,"fm":null,"sc":null,"cx":14,"cy":-10,"lx":29,"ly":-8,"note":null},{"Z":100,"sym":"Fm","name":"Fermium","A":257,"N":157,"n":5,"l":3,"blk":"f","npl":8,"cap":14,"pos":12,"za":0.72974,"rvc":0.27026,"tau":0.68373,"cdef":0.31627,"K1s":2.1391,"mu":0.1172,"R1":1.9703,"dft":0.3578,"unp":2,"unorm":0.7143,"pair":1,"triad":0,"dmN":31,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.5,"rad":167.0,"en":1.3,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":15,"cy":-10,"lx":30,"ly":-8,"note":null},{"Z":101,"sym":"Md","name":"Mendelevium","A":258,"N":157,"n":5,"l":3,"blk":"f","npl":8,"cap":14,"pos":13,"za":0.73703,"rvc":0.26297,"tau":0.67586,"cdef":0.32414,"K1s":2.1892,"mu":0.11718,"R1":2.0657,"dft":0.3823,"unp":1,"unorm":0.8571,"pair":0,"triad":0,"dmN":31,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.58,"rad":173.0,"en":1.3,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":16,"cy":-10,"lx":31,"ly":-8,"note":null},{"Z":102,"sym":"No","name":"Nobelium","A":259,"N":157,"n":5,"l":3,"blk":"f","npl":8,"cap":14,"pos":14,"za":0.74433,"rvc":0.25567,"tau":0.66781,"cdef":0.33219,"K1s":2.2423,"mu":0.11715,"R1":2.167,"dft":0.4066,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":31,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.65,"rad":176.0,"en":1.3,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":17,"cy":-10,"lx":32,"ly":-8,"note":null},{"Z":103,"sym":"Lr","name":"Lawrencium","A":266,"N":163,"n":6,"l":2,"blk":"d","npl":8,"cap":10,"pos":1,"za":0.75163,"rvc":0.24837,"tau":0.65959,"cdef":0.34041,"K1s":2.2986,"mu":0.11697,"R1":2.2746,"dft":0.4306,"unp":1,"unorm":0.8,"pair":0,"triad":0,"dmN":37,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":4.9,"rad":161.0,"en":1.3,"mp":null,"den":null,"exc":true,"fm":null,"sc":null,"cx":3,"cy":-7,"lx":33,"ly":-8,"note":null},{"Z":104,"sym":"Rf","name":"Rutherfordium","A":267,"N":163,"n":6,"l":2,"blk":"d","npl":8,"cap":10,"pos":2,"za":0.75892,"rvc":0.24108,"tau":0.65118,"cdef":0.34882,"K1s":2.3583,"mu":0.11694,"R1":2.3892,"dft":0.4545,"unp":2,"unorm":0.6,"pair":1,"triad":0,"dmN":37,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.01,"rad":157.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":4,"cy":-7,"lx":34,"ly":-8,"note":null},{"Z":105,"sym":"Db","name":"Dubnium","A":268,"N":163,"n":6,"l":2,"blk":"d","npl":8,"cap":10,"pos":3,"za":0.76622,"rvc":0.23378,"tau":0.64258,"cdef":0.35742,"K1s":2.4219,"mu":0.11692,"R1":2.5113,"dft":0.4781,"unp":3,"unorm":0.4,"pair":3,"triad":1,"dmN":37,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":6.8,"rad":149.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":5,"cy":-7,"lx":35,"ly":-8,"note":null},{"Z":106,"sym":"Sg","name":"Seaborgium","A":269,"N":163,"n":6,"l":2,"blk":"d","npl":8,"cap":10,"pos":4,"za":0.77352,"rvc":0.22648,"tau":0.63377,"cdef":0.36623,"K1s":2.4896,"mu":0.11689,"R1":2.6419,"dft":0.5015,"unp":4,"unorm":0.2,"pair":6,"triad":4,"dmN":37,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":7.8,"rad":143.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":6,"cy":-7,"lx":36,"ly":-8,"note":null},{"Z":107,"sym":"Bh","name":"Bohrium","A":270,"N":163,"n":6,"l":2,"blk":"d","npl":8,"cap":10,"pos":5,"za":0.78082,"rvc":0.21918,"tau":0.62476,"cdef":0.37524,"K1s":2.562,"mu":0.11686,"R1":2.7816,"dft":0.5246,"unp":5,"unorm":0.0,"pair":10,"triad":10,"dmN":37,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":7.7,"rad":141.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":7,"cy":-7,"lx":37,"ly":-8,"note":null},{"Z":108,"sym":"Hs","name":"Hassium","A":277,"N":169,"n":6,"l":2,"blk":"d","npl":8,"cap":10,"pos":6,"za":0.78811,"rvc":0.21189,"tau":0.61553,"cdef":0.38447,"K1s":2.6394,"mu":0.11669,"R1":2.9314,"dft":0.5476,"unp":4,"unorm":0.2,"pair":6,"triad":4,"dmN":43,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":7.6,"rad":134.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":8,"cy":-7,"lx":38,"ly":-8,"note":null},{"Z":109,"sym":"Mt","name":"Meitnerium","A":278,"N":169,"n":6,"l":2,"blk":"d","npl":8,"cap":10,"pos":7,"za":0.79541,"rvc":0.20459,"tau":0.60607,"cdef":0.39393,"K1s":2.7224,"mu":0.11667,"R1":3.0924,"dft":0.5703,"unp":3,"unorm":0.4,"pair":3,"triad":1,"dmN":43,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":8.3,"rad":129.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":9,"cy":-7,"lx":39,"ly":-8,"note":null},{"Z":110,"sym":"Ds","name":"Darmstadtium","A":281,"N":171,"n":6,"l":2,"blk":"d","npl":8,"cap":10,"pos":8,"za":0.80271,"rvc":0.19729,"tau":0.59637,"cdef":0.40363,"K1s":2.8117,"mu":0.11659,"R1":3.2659,"dft":0.5928,"unp":2,"unorm":0.6,"pair":1,"triad":0,"dmN":45,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":9.6,"rad":128.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":10,"cy":-7,"lx":40,"ly":-8,"note":null},{"Z":111,"sym":"Rg","name":"Roentgenium","A":282,"N":171,"n":6,"l":2,"blk":"d","npl":8,"cap":10,"pos":9,"za":0.81001,"rvc":0.18999,"tau":0.58642,"cdef":0.41358,"K1s":2.9079,"mu":0.11657,"R1":3.4533,"dft":0.6151,"unp":1,"unorm":0.8,"pair":0,"triad":0,"dmN":45,"cryst":"BCC-14","W":1.393204,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":10.6,"rad":121.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":11,"cy":-7,"lx":41,"ly":-8,"note":null},{"Z":112,"sym":"Cn","name":"Copernicium","A":285,"N":173,"n":6,"l":2,"blk":"d","npl":8,"cap":10,"pos":10,"za":0.8173,"rvc":0.1827,"tau":0.57621,"cdef":0.42379,"K1s":3.0119,"mu":0.1165,"R1":3.6563,"dft":0.6372,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":47,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":11.97,"rad":122.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":12,"cy":-7,"lx":42,"ly":-8,"note":null},{"Z":113,"sym":"Nh","name":"Nihonium","A":286,"N":173,"n":7,"l":1,"blk":"p","npl":8,"cap":6,"pos":1,"za":0.8246,"rvc":0.1754,"tau":0.56571,"cdef":0.43428,"K1s":3.1247,"mu":0.11647,"R1":3.8767,"dft":0.6592,"unp":1,"unorm":0.6667,"pair":0,"triad":0,"dmN":47,"cryst":"HCP-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":7.306,"rad":136.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":13,"cy":-7,"lx":43,"ly":-8,"note":null},{"Z":114,"sym":"Fl","name":"Flerovium","A":289,"N":175,"n":7,"l":1,"blk":"p","npl":8,"cap":6,"pos":2,"za":0.8319,"rvc":0.1681,"tau":0.55493,"cdef":0.44507,"K1s":3.2473,"mu":0.1164,"R1":4.1169,"dft":0.6809,"unp":2,"unorm":0.3333,"pair":1,"triad":0,"dmN":49,"cryst":"FCC-12","W":1.344661,"tier":"TVE Analytic","ford":"Order 2 (Hodge/Link)","mods":[],"ie1":8.539,"rad":143.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":14,"cy":-7,"lx":44,"ly":-8,"note":null},{"Z":115,"sym":"Mc","name":"Moscovium","A":290,"N":175,"n":7,"l":1,"blk":"p","npl":8,"cap":6,"pos":3,"za":0.8392,"rvc":0.1608,"tau":0.54383,"cdef":0.45617,"K1s":3.3812,"mu":0.11638,"R1":4.3795,"dft":0.7024,"unp":3,"unorm":0.0,"pair":3,"triad":1,"dmN":49,"cryst":"Unknown","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":5.58,"rad":162.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":15,"cy":-7,"lx":45,"ly":-8,"note":null},{"Z":116,"sym":"Lv","name":"Livermorium","A":293,"N":177,"n":7,"l":1,"blk":"p","npl":8,"cap":6,"pos":4,"za":0.84649,"rvc":0.15351,"tau":0.5324,"cdef":0.4676,"K1s":3.528,"mu":0.11631,"R1":4.6679,"dft":0.7238,"unp":2,"unorm":0.3333,"pair":1,"triad":0,"dmN":51,"cryst":"Unknown","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":6.8,"rad":175.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":16,"cy":-7,"lx":46,"ly":-8,"note":null},{"Z":117,"sym":"Ts","name":"Tennessine","A":294,"N":177,"n":7,"l":1,"blk":"p","npl":8,"cap":6,"pos":5,"za":0.85379,"rvc":0.14621,"tau":0.52062,"cdef":0.47938,"K1s":3.6895,"mu":0.11629,"R1":4.9857,"dft":0.745,"unp":1,"unorm":0.6667,"pair":0,"triad":0,"dmN":51,"cryst":"Unknown","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":7.7,"rad":165.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":17,"cy":-7,"lx":47,"ly":-8,"note":null},{"Z":118,"sym":"Og","name":"Oganesson","A":294,"N":176,"n":7,"l":1,"blk":"p","npl":8,"cap":6,"pos":6,"za":0.86109,"rvc":0.13891,"tau":0.50846,"cdef":0.49154,"K1s":3.8681,"mu":0.11629,"R1":5.3377,"dft":0.766,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":50,"cryst":"Unknown","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":8.914,"rad":157.0,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":18,"cy":-7,"lx":48,"ly":-8,"note":null},{"Z":119,"sym":"Uue","name":"Ununennium","A":297,"N":178,"n":8,"l":0,"blk":"s","npl":8,"cap":2,"pos":1,"za":0.86838,"rvc":0.13162,"tau":0.49589,"cdef":0.50411,"K1s":4.0666,"mu":0.11622,"R1":5.7295,"dft":0.7868,"unp":1,"unorm":0.0,"pair":0,"triad":0,"dmN":52,"cryst":"Horizon","W":null,"tier":"TVE Analytic","ford":"Order 1 (Beltrami)","mods":[],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":1,"cy":-8,"lx":49,"ly":-8,"note":null},{"Z":120,"sym":"Ubn","name":"Unbinilium","A":300,"N":180,"n":8,"l":0,"blk":"s","npl":8,"cap":2,"pos":2,"za":0.87568,"rvc":0.12432,"tau":0.48289,"cdef":0.51711,"K1s":4.2885,"mu":0.11615,"R1":6.1682,"dft":0.8074,"unp":0,"unorm":1.0,"pair":0,"triad":0,"dmN":54,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 3 (U3 Massey)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":2,"cy":-8,"lx":50,"ly":-8,"note":"EXACT TOPOLOGICAL CLOSURE: Z = 120 = |2I| = alpha_0^-1(3), closing the first 8 Madelung (n+l) shells (Poincare homology sphere order)."},{"Z":121,"sym":"Ubu","name":"Unbiunium","A":302,"N":181,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":1,"za":0.88298,"rvc":0.11702,"tau":0.46941,"cdef":0.53059,"K1s":4.5383,"mu":0.1161,"R1":6.6625,"dft":0.8279,"unp":1,"unorm":0.8889,"pair":0,"triad":0,"dmN":55,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":3,"cy":-11,"lx":1,"ly":-9,"note":null},{"Z":122,"sym":"Ubb","name":"Unbibium","A":305,"N":183,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":2,"za":0.89028,"rvc":0.10972,"tau":0.45542,"cdef":0.54458,"K1s":4.8214,"mu":0.11604,"R1":7.2236,"dft":0.8482,"unp":2,"unorm":0.7778,"pair":1,"triad":0,"dmN":57,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":4,"cy":-11,"lx":2,"ly":-9,"note":null},{"Z":123,"sym":"Ubt","name":"Unbitrium","A":307,"N":184,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":3,"za":0.89757,"rvc":0.10243,"tau":0.44086,"cdef":0.55914,"K1s":5.1451,"mu":0.116,"R1":7.8656,"dft":0.8683,"unp":3,"unorm":0.6667,"pair":3,"triad":1,"dmN":58,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":5,"cy":-11,"lx":3,"ly":-9,"note":null},{"Z":124,"sym":"Ubq","name":"Unbiquadium","A":310,"N":186,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":4,"za":0.90487,"rvc":0.09513,"tau":0.42568,"cdef":0.57432,"K1s":5.5185,"mu":0.11593,"R1":8.6072,"dft":0.8883,"unp":4,"unorm":0.5556,"pair":6,"triad":4,"dmN":60,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":6,"cy":-11,"lx":4,"ly":-9,"note":null},{"Z":125,"sym":"Ubp","name":"Unbipentium","A":312,"N":187,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":5,"za":0.91217,"rvc":0.08783,"tau":0.40981,"cdef":0.59019,"K1s":5.9542,"mu":0.11589,"R1":9.4733,"dft":0.9081,"unp":5,"unorm":0.4444,"pair":10,"triad":10,"dmN":61,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":7,"cy":-11,"lx":5,"ly":-9,"note":null},{"Z":126,"sym":"Ubh","name":"Unbihexium","A":315,"N":189,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":6,"za":0.91947,"rvc":0.08053,"tau":0.39317,"cdef":0.60683,"K1s":6.4691,"mu":0.11582,"R1":10.4977,"dft":0.9277,"unp":6,"unorm":0.3333,"pair":15,"triad":20,"dmN":63,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":8,"cy":-11,"lx":6,"ly":-9,"note":null},{"Z":127,"sym":"Ubs","name":"Unbiseptium","A":318,"N":191,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":7,"za":0.92676,"rvc":0.07324,"tau":0.37565,"cdef":0.62435,"K1s":7.0867,"mu":0.11576,"R1":11.7277,"dft":0.9472,"unp":7,"unorm":0.2222,"pair":21,"triad":35,"dmN":65,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":9,"cy":-11,"lx":7,"ly":-9,"note":null},{"Z":128,"sym":"Ubo","name":"Unbioctium","A":320,"N":192,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":8,"za":0.93406,"rvc":0.06594,"tau":0.35711,"cdef":0.64289,"K1s":7.8413,"mu":0.11572,"R1":13.2315,"dft":0.9666,"unp":8,"unorm":0.1111,"pair":28,"triad":56,"dmN":66,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":10,"cy":-11,"lx":8,"ly":-9,"note":null},{"Z":129,"sym":"Ube","name":"Unbiennium","A":323,"N":194,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":9,"za":0.94136,"rvc":0.05864,"tau":0.33741,"cdef":0.66259,"K1s":8.7839,"mu":0.11565,"R1":15.1114,"dft":0.9858,"unp":9,"unorm":0.0,"pair":36,"triad":84,"dmN":68,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":11,"cy":-11,"lx":9,"ly":-9,"note":null},{"Z":130,"sym":"Utn","name":"Untrinilium","A":325,"N":195,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":10,"za":0.94866,"rvc":0.05134,"tau":0.31631,"cdef":0.68369,"K1s":9.9948,"mu":0.11561,"R1":17.5278,"dft":0.0048,"unp":8,"unorm":0.1111,"pair":28,"triad":56,"dmN":69,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":12,"cy":-11,"lx":10,"ly":-9,"note":null},{"Z":131,"sym":"Utu","name":"Untriunium","A":328,"N":197,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":11,"za":0.95595,"rvc":0.04405,"tau":0.29352,"cdef":0.70648,"K1s":11.6072,"mu":0.11555,"R1":20.7472,"dft":0.0237,"unp":7,"unorm":0.2222,"pair":21,"triad":35,"dmN":71,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":13,"cy":-11,"lx":11,"ly":-9,"note":null},{"Z":132,"sym":"Utb","name":"Untribium","A":331,"N":199,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":12,"za":0.96325,"rvc":0.03675,"tau":0.2686,"cdef":0.7314,"K1s":13.8603,"mu":0.11549,"R1":25.248,"dft":0.0425,"unp":6,"unorm":0.3333,"pair":15,"triad":20,"dmN":73,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":14,"cy":-11,"lx":12,"ly":-9,"note":null},{"Z":133,"sym":"Utt","name":"Untritrium","A":333,"N":200,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":13,"za":0.97055,"rvc":0.02945,"tau":0.24091,"cdef":0.75909,"K1s":17.2304,"mu":0.11545,"R1":31.9829,"dft":0.0611,"unp":5,"unorm":0.4444,"pair":10,"triad":10,"dmN":74,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":15,"cy":-11,"lx":13,"ly":-9,"note":null},{"Z":134,"sym":"Utq","name":"Untriquadium","A":336,"N":202,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":14,"za":0.97784,"rvc":0.02216,"tau":0.20933,"cdef":0.79067,"K1s":22.8213,"mu":0.11539,"R1":43.1592,"dft":0.0796,"unp":4,"unorm":0.5556,"pair":6,"triad":4,"dmN":76,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":16,"cy":-11,"lx":14,"ly":-9,"note":null},{"Z":135,"sym":"Utp","name":"Untripentium","A":338,"N":203,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":15,"za":0.98514,"rvc":0.01486,"tau":0.17174,"cdef":0.82826,"K1s":33.9051,"mu":0.11535,"R1":65.3213,"dft":0.0979,"unp":3,"unorm":0.6667,"pair":3,"triad":1,"dmN":77,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":17,"cy":-11,"lx":15,"ly":-9,"note":null},{"Z":136,"sym":"Uth","name":"Untrihexium","A":341,"N":205,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":16,"za":0.99244,"rvc":0.00756,"tau":0.12273,"cdef":0.87727,"K1s":66.388,"mu":0.11529,"R1":130.2817,"dft":0.1161,"unp":2,"unorm":0.7778,"pair":1,"triad":0,"dmN":79,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":18,"cy":-11,"lx":16,"ly":-9,"note":null},{"Z":137,"sym":"Uts","name":"Untriseptium","A":343,"N":206,"n":5,"l":4,"blk":"g","npl":9,"cap":18,"pos":17,"za":0.99974,"rvc":0.00026,"tau":0.02292,"cdef":0.97708,"K1s":1903.5426,"mu":0.11525,"R1":3804.5854,"dft":0.1342,"unp":1,"unorm":0.8889,"pair":0,"triad":0,"dmN":80,"cryst":"Horizon","W":null,"tier":"Horizon","ford":"Order 1 (Beltrami)","mods":["HigherOrderTopology.lean","Vacuum.lean"],"ie1":null,"rad":null,"en":null,"mp":null,"den":null,"exc":false,"fm":null,"sc":null,"cx":19,"cy":-11,"lx":17,"ly":-9,"note":"POINT-VACUUM MODE-CAPACITY HORIZON: Z = 137 approaches alpha_1^-1 = 137.0360 (tau_1s -> 0.0229, R1_tail -> 3804.6). Finite nuclear trefoil radius (R_nuc ~ 8.4-9.1 fm) regularizes the core out to the supercritical vacuum-sparking wall at Z ~ 172-173."}];
+const BY_Z = {};
+ELEMENTS.forEach(e => { BY_Z[e.Z] = e; });
+
+const LEAN_PATH_MAP = {
+  "Vacuum.lean": "TVE/Vacuum.lean",
+  "HigherOrderTopology.lean": "TVE/HigherOrderTopology.lean",
+  "PoincareDodecahedron.lean": "TVE/PoincareDodecahedron.lean",
+  "IronFerromagnetism.lean": "TVE/CondensedMatter/IronFerromagnetism.lean",
+  "CobaltFerromagnetism.lean": "TVE/CondensedMatter/CobaltFerromagnetism.lean",
+  "NickelFerromagnetism.lean": "TVE/CondensedMatter/NickelFerromagnetism.lean",
+  "GadoliniumFerromagnetism.lean": "TVE/CondensedMatter/GadoliniumFerromagnetism.lean",
+  "VibronicAndIslands.lean": "TVE/Superconductivity/VibronicAndIslands.lean",
+  "PhaseDiagramSweep.lean": "TVE/Superconductivity/PhaseDiagramSweep.lean",
+  "UnconventionalDomes.lean": "TVE/Superconductivity/UnconventionalDomes.lean",
+  "InterfacialWaterVSC.lean": "TVE/Biophysics/InterfacialWaterVSC.lean",
+  "AnesthesiaDielectricThreshold.lean": "TVE/Biophysics/AnesthesiaDielectricThreshold.lean",
+  "GenomeAndAgingDynamics.lean": "TVE/Biophysics/GenomeAndAgingDynamics.lean",
+  "CancerBioelectricCircuit.lean": "TVE/Biophysics/CancerBioelectricCircuit.lean"
+};
+const GITHUB_BASE = "https://github.com/TruthXVector/TVE-Formalization/blob/main/";
+
+const ROSETTE_CFG = {
+  s: { R: 1.55, cx:  0.0, cz:   0.0, color: 0x38bdf8 },
+  p: { R: 2.55, cx:  6.5, cz:   0.0, color: 0x34d399 },
+  d: { R: 3.75, cx: -7.7, cz:   0.0, color: 0xf59e0b },
+  f: { R: 5.15, cx:  0.0, cz:   9.1, color: 0xa78bfa },
+  g: { R: 6.65, cx:  0.0, cz: -10.6, color: 0xe84cff }
+};
+
+const STATE = {
+  layout: 'coax',
+  lens: 'clock',
+  relief: true,
+  billboard: false,
+  autoOrbit: false,
+  showGimbal: true,
+  coreAtomZ: 26,
+  showHorizon: true,
+  arcs: { spine: true, fm: false, sc: false, bio: false },
+  selectedZ: null,
+  hoveredZ: null,
+  morphT: 1.0
+};
+
+// ============================================================================
+// 2. COLOR PALETTES & METRIC FORMATTERS PER LENS
+// ============================================================================
+function lerpColor(hexA, hexB, t) {
+  const c1 = new THREE.Color(hexA), c2 = new THREE.Color(hexB);
+  return '#' + c1.lerp(c2, Math.max(0, Math.min(1, t))).getHexString();
+}
+
+function getLensStyle(el, lens) {
+  if (el.Z >= 120 && lens !== 'hodge' && lens !== 'tier') {
+    const c = el.Z === 120 ? '#34d399' : (el.Z === 137 ? '#f43f5e' : '#e84cff');
+    return {
+      border: c, bg: el.Z === 120 ? '#07241c' : '#1b0b26',
+      metric: el.Z === 120 ? '|2I|=120' : (el.Z === 137 ? 'α⁻¹ Wall' : `τ ${el.tau.toFixed(2)}`),
+      relief: el.cdef * 5.2
+    };
+  }
+  if (lens === 'clock') {
+    const t = Math.min(1, el.cdef / 0.55);
+    const col = t < 0.35 ? lerpColor('#1e40af', '#38bdf8', t / 0.35) : lerpColor('#38bdf8', '#e84cff', (t - 0.35) / 0.65);
+    return { border: col, bg: '#081226', metric: `τ ${el.tau.toFixed(3)}`, relief: el.cdef * 5.0 };
+  }
+  if (lens === 'hodge') {
+    const map = {
+      'BCC-14': ['#f59e0b', '#261805'],
+      'FCC-12': ['#38bdf8', '#061c2c'],
+      'HCP-12': ['#2dd4bf', '#062422'],
+      'Diamond-4': ['#a78bfa', '#191130'],
+      'SC-6': ['#fb7185', '#290d16'],
+      'Gas/Mol': ['#64748b', '#0d1424'],
+      'Horizon': ['#e84cff', '#1c0b29']
+    };
+    const [b, bg] = map[el.cryst] || ['#475569', '#0b1220'];
+    const rel = el.cryst === 'BCC-14' ? 2.6 : (el.cryst === 'FCC-12' || el.cryst === 'HCP-12' ? 1.2 : 0.2);
+    return { border: b, bg: bg, metric: `u ${el.unorm.toFixed(2)}`, relief: rel };
+  }
+  if (lens === 'sc') {
+    if (el.sc !== null) {
+      const t = Math.min(1, el.sc / 9.25);
+      return { border: lerpColor('#22d3ee', '#34d399', t), bg: '#062624', metric: `${el.sc.toFixed(2)}K`, relief: 0.9 + t * 3.6 };
+    }
+    if ([29, 47, 79].includes(el.Z)) {
+      return { border: '#f43f5e', bg: '#260a14', metric: 'Veto SC', relief: 0.1 };
+    }
+    return { border: '#334155', bg: '#080e1c', metric: `μ* ${el.mu.toFixed(3)}`, relief: (el.mu - 0.115) * 18.0 };
+  }
+  if (lens === 'massey') {
+    if (el.fm !== null) {
+      return { border: '#f59e0b', bg: '#2b1605', metric: `FM ${Math.round(el.fm)}K`, relief: 1.8 + Math.log10(el.fm + 10) * 1.1 };
+    }
+    if (el.triad > 0) {
+      const t = Math.min(1, Math.log10(el.triad + 1) / 1.9);
+      return { border: lerpColor('#38bdf8', '#e84cff', t), bg: '#14102b', metric: `M₃=${el.triad}`, relief: 0.6 + t * 3.4 };
+    }
+    return { border: '#334155', bg: '#080e1c', metric: `u=${el.unp}`, relief: el.unp * 0.25 };
+  }
+  if (el.tier === 'Lean 4 []') {
+    return { border: '#34d399', bg: '#06261d', metric: 'Lean 4 []', relief: 2.8 };
+  }
+  if (el.tier === 'Horizon') {
+    const c = el.Z === 120 ? '#34d399' : '#e84cff';
+    return { border: c, bg: '#1e0b2b', metric: el.Z === 120 ? '|2I|=120' : 'Horizon', relief: 1.8 };
+  }
+  return { border: '#38bdf8', bg: '#091428', metric: 'Analytic', relief: 0.35 };
+}
+
+const LENS_LEGENDS = {
+  clock: `<strong>Phase-Budget Clock (&tau;<sub>1s</sub> = &radic;(1&minus;Z&sup2;&alpha;<sub>1</sub>&sup2;))</strong>
+    <div class="legend-row"><span class="dot" style="background:#38bdf8"></span><span class="ltxt">Linear Vacuum Regime (Z &lt; 69)</span></div>
+    <div class="legend-row"><span class="dot" style="background:#fbbf24"></span><span class="ltxt">Gold Ring (Z=69 Tm): Fractal Tail R<sub>1</sub> &gt; Z&alpha;<sub>1</sub></span></div>
+    <div class="legend-row"><span class="dot" style="background:#34d399"></span><span class="ltxt">Z = 120 (|2I|): 8-Shell Closure</span></div>
+    <div class="legend-row"><span class="dot" style="background:#f43f5e"></span><span class="ltxt">Z = 137 (&alpha;<sub>1</sub><sup>&minus;1</sup>): Point-Vacuum Wall</span></div>`,
+  hodge: `<strong>Uns&ouml;ld Half-Shell &rarr; Hodge Lattice (OR=8.71)</strong>
+    <div class="legend-row"><span class="dot" style="background:#f59e0b"></span><span class="ltxt">BCC-14 Kelvin (W = 1.3932, 81% near u &le; 0.4)</span></div>
+    <div class="legend-row"><span class="dot" style="background:#38bdf8"></span><span class="ltxt">FCC-12 Rhombic (W = 1.3447)</span></div>
+    <div class="legend-row"><span class="dot" style="background:#2dd4bf"></span><span class="ltxt">HCP-12 Trapezo-Rhombic (W<sub>HCP</sub> = W<sub>FCC</sub>)</span></div>
+    <div class="legend-row"><span class="dot" style="background:#a78bfa"></span><span class="ltxt">Diamond-4 Covalent (C, Si, Ge)</span></div>`,
+  sc: `<strong>Zero-Knob Tolmachev &mu;*(A) &amp; Ambient SC</strong>
+    <div class="legend-row"><span class="dot" style="background:#34d399"></span><span class="ltxt">28 Ambient Elemental SCs (Nb 9.25K, Pb 7.20K)</span></div>
+    <div class="legend-row"><span class="dot" style="background:#f43f5e"></span><span class="ltxt">Non-SC Coinage Vetoes (Cu, Ag, Au)</span></div>
+    <div class="legend-row"><span class="dot" style="background:#475569"></span><span class="ltxt">Background Elements (Extruded by &mu;*)</span></div>`,
+  massey: `<strong>3-Body Unpaired Triad C(N<sub>unp</sub>, 3) &amp; Magnetism</strong>
+    <div class="legend-row"><span class="dot" style="background:#f59e0b"></span><span class="ltxt">Certified Ferromagnets (Fe, Co, Ni, Gd&ndash;Tm)</span></div>
+    <div class="legend-row"><span class="dot" style="background:#e84cff"></span><span class="ltxt">High 3-Body Triad Capacity (M<sub>3</sub> &ge; 10)</span></div>
+    <div class="legend-row"><span class="dot" style="background:#334155"></span><span class="ltxt">Zero Triad Capacity (N<sub>unp</sub> &lt; 3)</span></div>`,
+  tier: `<strong>Epistemic Proof Discipline</strong>
+    <div class="legend-row"><span class="dot" style="background:#34d399"></span><span class="ltxt">Lean 4 Certified (26 elements, zero axioms)</span></div>
+    <div class="legend-row"><span class="dot" style="background:#38bdf8"></span><span class="ltxt">TVE Exact Analytic (93 elements)</span></div>
+    <div class="legend-row"><span class="dot" style="background:#e84cff"></span><span class="ltxt">Topological &amp; Mode-Capacity Horizon (120&ndash;137)</span></div>`
+};
+
+// ============================================================================
+// 3. THREE.JS SCENE SETUP
+// ============================================================================
+const container = document.getElementById('webgl-container');
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x04070f, 0.0038);
+
+const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 550);
+camera.position.set(0, 10, 34);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+container.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.065;
+controls.autoRotate = false;
+controls.autoRotateSpeed = 0.65;
+controls.minDistance = 7;
+controls.maxDistance = 180;
+controls.target.set(0, -1, 0);
+
+// Subtle ambient starfield
+(function buildStars() {
+  const geo = new THREE.BufferGeometry();
+  const count = 1000;
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const r = 90 + Math.random() * 145;
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.acos(2 * Math.random() - 1);
+    pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+    pos[i * 3 + 1] = r * Math.cos(ph);
+    pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({ color: 0x60a5fa, size: 0.4, transparent: true, opacity: 0.35 });
+  scene.add(new THREE.Points(geo, mat));
+})();
+
+// Studio lighting for metallic concentric orbital gimbal (cards use unlit MeshBasicMaterial)
+const ambLight = new THREE.AmbientLight(0xdbeafe, 0.72);
+const keyLight = new THREE.DirectionalLight(0xfff1c1, 1.45);
+keyLight.position.set(14, 22, 18);
+const rimLight = new THREE.PointLight(0x38bdf8, 1.35, 60);
+rimLight.position.set(-12, -8, -14);
+const warmFill = new THREE.PointLight(0xf59e0b, 0.95, 45);
+warmFill.position.set(10, -4, 12);
+scene.add(ambLight, keyLight, rimLight, warmFill);
+
+// ============================================================================
+// 4. RAZOR-THIN HORIZON RINGS, TORUS GUIDE & ROSETTE LOBE GUIDES
+// ============================================================================
+const ringsGroup = new THREE.Group();
+scene.add(ringsGroup);
+
+function makeHairlineRing(color, opacity) {
+  const segs = 192;
+  const pts = [];
+  for (let i = 0; i < segs; i++) {
+    const a = (i / segs) * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
+  }
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+  return new THREE.LineLoop(geo, mat);
+}
+
+const ring69  = makeHairlineRing(0xfbbf24, 0.55);
+const ring120 = makeHairlineRing(0x34d399, 0.70);
+const ring137 = makeHairlineRing(0xe84cff, 0.80);
+ringsGroup.add(ring69, ring120, ring137);
+
+// Subtle wireframe guide for the Beltrami Horn Torus (R_maj=18, R_min=13)
+const torusGuideGeo = new THREE.TorusGeometry(18.0, 12.6, 24, 72);
+torusGuideGeo.rotateX(Math.PI / 2);
+const torusGuideMat = new THREE.MeshBasicMaterial({
+  color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.055
+});
+const torusGuide = new THREE.Mesh(torusGuideGeo, torusGuideMat);
+torusGuide.visible = false;
+scene.add(torusGuide);
+
+// 5 subtle hairline base rings for the 4-Lobe Harmonic Rosette Tower
+const rosetteGroup = new THREE.Group();
+rosetteGroup.visible = false;
+Object.entries(ROSETTE_CFG).forEach(([blk, cfg]) => {
+  const r = makeHairlineRing(cfg.color, blk === 'g' ? 0.55 : 0.45);
+  r.scale.set(cfg.R, 1, cfg.R);
+  r.position.set(cfg.cx, blk === 'g' ? -12.4 : -9.8, cfg.cz);
+  rosetteGroup.add(r);
+});
+scene.add(rosetteGroup);
+
+function updateGuidesForLayout(layout) {
+  torusGuide.visible = (layout === 'torus');
+  rosetteGroup.visible = (layout === 'rosette');
+  gimbalRoot.visible = (layout === 'coax' && STATE.showGimbal);
+
+  if (layout === 'coax') {
+    ringsGroup.visible = true;
+    ring69.scale.set(8.4, 1, 8.4);    ring69.position.y = -6.3;
+    ring120.scale.set(14.8, 1, 14.8); ring120.position.y = -10.7;
+    ring137.scale.set(17.8, 1, 17.8); ring137.position.y = -13.7;
+  } else if (layout === 'radial') {
+    ringsGroup.visible = true;
+    const r69  = 3.0 + 44.0 * Math.sqrt(0.50352);
+    const r120 = 3.0 + 44.0 * Math.sqrt(0.87568);
+    const r137 = 3.0 + 44.0 * Math.sqrt(1.00000);
+    ring69.scale.set(r69, 1, r69);     ring69.position.y = -0.25;
+    ring120.scale.set(r120, 1, r120);  ring120.position.y = -0.35;
+    ring137.scale.set(r137, 1, r137);  ring137.position.y = -0.45;
+  } else if (layout === 'throat') {
+    ringsGroup.visible = true;
+    const r69  = 3.0 + 44.0 * Math.sqrt(0.50352);
+    const r120 = 3.0 + 44.0 * Math.sqrt(0.87568);
+    const r137 = 3.0 + 44.0 * Math.sqrt(1.00000);
+    ring69.scale.set(r69, 1, r69);     ring69.position.y = 11.0 - 24.0 * BY_Z[69].cdef - 0.35;
+    ring120.scale.set(r120, 1, r120);  ring120.position.y = 11.0 - 24.0 * BY_Z[120].cdef - 0.35;
+    ring137.scale.set(r137, 1, r137);  ring137.position.y = 11.0 - 24.0 * BY_Z[137].cdef - 0.35;
+  } else if (layout === 'torus') {
+    ringsGroup.visible = true;
+    const Rmaj = 18.0, Rmin = 13.0;
+    const setTorusRing = (ring, z) => {
+      const s = (z - 1) / 136.0;
+      const phi = (0.5 - s) * 1.76 * Math.PI;
+      const rad = Rmaj + Rmin * Math.cos(phi);
+      ring.scale.set(rad, 1, rad);
+      ring.position.y = Rmin * Math.sin(phi);
+    };
+    setTorusRing(ring69, 69);
+    setTorusRing(ring120, 120);
+    setTorusRing(ring137, 137);
+  } else {
+    ringsGroup.visible = false;
+  }
+}
+
+
+// ============================================================================
+// 4B. LIVE CENTRAL ORBITAL GIMBAL ATOM (CONCENTRIC TILTED RINGS IN COAX CORE)
+// ============================================================================
+const SUBSHELL_SEQ = [
+  [1,0,'1s'], [2,0,'2s'], [2,1,'2p'], [3,0,'3s'], [3,1,'3p'], [4,0,'4s'],
+  [3,2,'3d'], [4,1,'4p'], [5,0,'5s'], [4,2,'4d'], [5,1,'5p'], [6,0,'6s'],
+  [4,3,'4f'], [5,2,'5d'], [6,1,'6p'], [7,0,'7s'], [5,3,'5f'], [6,2,'6d'],
+  [7,1,'7p'], [8,0,'8s'], [5,4,'5g']
+];
+
+// Exact ground-state electron-count overrides for all 20 experimental Aufbau exceptions
+const CONFIG_OVERRIDES = {
+  24: {'3d':5,'4s':1},  29: {'3d':10,'4s':1},
+  41: {'4d':4,'5s':1},  42: {'4d':5,'5s':1},  44: {'4d':7,'5s':1},
+  45: {'4d':8,'5s':1},  46: {'4d':10,'5s':0}, 47: {'4d':10,'5s':1},
+  57: {'4f':0,'5d':1,'6s':2}, 58: {'4f':1,'5d':1,'6s':2}, 64: {'4f':7,'5d':1,'6s':2},
+  78: {'5d':9,'6s':1},  79: {'5d':10,'6s':1},
+  89: {'5f':0,'6d':1,'7s':2}, 90: {'5f':0,'6d':2,'7s':2}, 91: {'5f':2,'6d':1,'7s':2},
+  92: {'5f':3,'6d':1,'7s':2}, 93: {'5f':4,'6d':1,'7s':2}, 96: {'5f':7,'6d':1,'7s':2},
+  103:{'5f':14,'6d':0,'7p':1,'7s':2}
+};
+
+function getElectronSubshells(z) {
+  let rem = z;
+  const occ = {};
+  SUBSHELL_SEQ.forEach(([n, l, lbl]) => {
+    const cap = 2 * (2 * l + 1);
+    const take = Math.min(rem, cap);
+    if (take > 0) occ[lbl] = take;
+    rem -= take;
+  });
+  if (CONFIG_OVERRIDES[z]) {
+    Object.entries(CONFIG_OVERRIDES[z]).forEach(([lbl, cnt]) => {
+      if (cnt === 0) delete occ[lbl];
+      else occ[lbl] = cnt;
+    });
+  }
+  const out = [];
+  SUBSHELL_SEQ.forEach(([n, l, lbl]) => {
+    const count = occ[lbl] || 0;
+    if (count > 0) {
+      const cap = 2 * (2 * l + 1);
+      const half = 2 * l + 1;
+      const unpaired = count <= half ? count : (cap - count);
+      out.push({ n, l, label: lbl, cap, count, unpaired });
+    }
+  });
+  return out;
+}
+
+const gimbalRoot = new THREE.Group();
+gimbalRoot.position.set(0, 0.5, 0);
+scene.add(gimbalRoot);
+
+let gimbalAnimItems = [];
+let gimbalUnpairedMeshes = [];
+
+const L_TILTS = [0.22, 0.785, 1.150, 1.278, 1.351]; // 12.6°, 45°, 65.9°, 73.2°, 77.4°
+const L_COLORS = {
+  0: 0x7dd3fc, // s: silver-cyan
+  1: 0x34d399, // p: emerald-gold
+  2: 0xfbbf24, // d: rich metallic gold
+  3: 0xc084fc, // f: violet-gold
+  4: 0xe84cff  // g: horizon magenta
+};
+
+const beadGeoPaired   = new THREE.SphereGeometry(0.075, 12, 12);
+const beadGeoUnpaired = new THREE.SphereGeometry(0.118, 14, 14);
+const beadMatPaired   = new THREE.MeshStandardMaterial({
+  color: 0xe0f2fe, emissive: 0x38bdf8, emissiveIntensity: 0.75, metalness: 0.3, roughness: 0.2
+});
+const beadMatUnpaired = new THREE.MeshStandardMaterial({
+  color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.35, metalness: 0.2, roughness: 0.15
+});
+
+function clearGimbal() {
+  gimbalAnimItems = [];
+  gimbalUnpairedMeshes = [];
+  while (gimbalRoot.children.length > 0) {
+    const ch = gimbalRoot.children.pop();
+    ch.traverse(obj => {
+      if (obj.geometry && obj.geometry !== beadGeoPaired && obj.geometry !== beadGeoUnpaired) {
+        obj.geometry.dispose();
+      }
+      if (obj.material && obj.material !== beadMatPaired && obj.material !== beadMatUnpaired) {
+        if (obj.material.map) obj.material.map.dispose();
+        obj.material.dispose();
+      }
+    });
+  }
+}
+
+function makeGlowSprite(colorHex, scale) {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.28, colorHex);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const sp = new THREE.Sprite(mat);
+  sp.scale.set(scale, scale, 1);
+  return sp;
+}
+
+function buildGimbalAtom(z) {
+  const el = BY_Z[z];
+  if (!el) return;
+  STATE.coreAtomZ = z;
+  clearGimbal();
+
+  // 1. Central Nucleus Core (scales gently with A^(1/3), color reflects verification tier)
+  const nucR = 0.24 + 0.15 * Math.pow(el.A / 343.0, 1.0 / 3.0);
+  const nucHex = el.tier === 'Lean 4 []' ? '#34d399' : (el.tier === 'Horizon' ? '#e84cff' : '#38bdf8');
+  const nucGeo = new THREE.SphereGeometry(nucR, 24, 24);
+  const nucMat = new THREE.MeshStandardMaterial({
+    color: nucHex, emissive: nucHex, emissiveIntensity: 0.75, metalness: 0.55, roughness: 0.22
+  });
+  gimbalRoot.add(new THREE.Mesh(nucGeo, nucMat));
+  gimbalRoot.add(makeGlowSprite(nucHex, nucR * 5.2));
+
+  // 2. Occupied Subshell Concentric Tilted Rings
+  const shells = getElectronSubshells(z);
+  const nHigher = Math.max(1, shells.length - 1);
+  const maxOuterR = Math.min(5.05, 1.55 + nHigher * 0.34);
+
+  shells.forEach((sh, idx) => {
+    const is1s = (sh.n === 1 && sh.l === 0);
+    // 1s physically pinches down with TVE relativistic clock rate tau_1s!
+    const radius = is1s
+      ? (0.52 + 0.56 * el.tau)
+      : (1.35 + ((idx - 1) / Math.max(1, nHigher - 1 || 1)) * (maxOuterR - 1.35));
+
+    const isOuterOrMag = (idx === shells.length - 1) || (sh.unpaired > 0);
+    const tubeR = is1s ? 0.048 : (isOuterOrMag ? 0.056 : 0.030);
+
+    // 1s shifts cyan -> amber -> crimson as Z -> 137; outer shells use metallic gold/spectral palette
+    let ringColor;
+    if (is1s) {
+      const t = Math.min(1, el.cdef / 0.65);
+      ringColor = new THREE.Color(t < 0.45
+        ? lerpColor('#38bdf8', '#fbbf24', t / 0.45)
+        : lerpColor('#fbbf24', '#f43f5e', (t - 0.45) / 0.55));
+    } else {
+      ringColor = new THREE.Color(L_COLORS[sh.l] || 0xfbbf24);
+    }
+
+    const pivot = new THREE.Group();
+    // Quantum angular-momentum cone tilt + staggered azimuthal precession
+    const tiltX = L_TILTS[sh.l] * (idx % 2 === 0 ? 1 : -1);
+    const tiltZ = (idx * 0.42) % (Math.PI * 0.65) - 0.32;
+    pivot.rotation.set(tiltX, idx * 1.18, tiltZ);
+    gimbalRoot.add(pivot);
+
+    const ringGeo = new THREE.TorusGeometry(radius, tubeR, 14, 96);
+    const ringMat = new THREE.MeshStandardMaterial({
+      color: ringColor,
+      emissive: ringColor,
+      emissiveIntensity: isOuterOrMag || is1s ? 0.42 : 0.18,
+      metalness: 0.86,
+      roughness: 0.18,
+      transparent: true,
+      opacity: isOuterOrMag || is1s ? 0.95 : 0.58
+    });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    pivot.add(ringMesh);
+
+    // Orbiting electron carrier group (rotates in torus local XY plane)
+    const carrier = new THREE.Group();
+    pivot.add(carrier);
+    for (let eIdx = 0; eIdx < sh.count; eIdx++) {
+      const ang = (eIdx / sh.count) * Math.PI * 2.0;
+      const isUnp = eIdx < sh.unpaired;
+      const bead = new THREE.Mesh(
+        isUnp ? beadGeoUnpaired : beadGeoPaired,
+        isUnp ? beadMatUnpaired : beadMatPaired
+      );
+      bead.position.set(radius * Math.cos(ang), radius * Math.sin(ang), 0);
+      carrier.add(bead);
+      if (isUnp) gimbalUnpairedMeshes.push(bead);
+    }
+
+    gimbalAnimItems.push({
+      pivot, carrier,
+      precessSpeed: (0.14 + 0.05 * (sh.l + 1)) * (idx % 2 === 0 ? 1 : -1) / (1 + 0.12 * idx),
+      orbitSpeed: (1.55 / Math.sqrt(radius)) * (idx % 2 === 0 ? 1 : -1)
+    });
+  });
+
+  // Update bottom HUD summary for the active core atom
+  const topShells = shells.slice(-2).map(s => `${s.label}<sup>${s.count}</sup>`).join(' ');
+  const totalUnp = shells.reduce((acc, s) => acc + s.unpaired, 0);
+  const hudEl = document.getElementById('core-atom-hud');
+  if (hudEl) {
+    hudEl.innerHTML = `Core Gimbal: <strong>${el.Z} ${el.sym}</strong> (${topShells} &middot; ${totalUnp} unp &middot; &tau;<sub>1s</sub>=${el.tau.toFixed(3)})`;
+  }
+}
+
+// ============================================================================
+// 5. CARD CANVAS TEXTURE GENERATOR & MESH BUILDER
+// ============================================================================
+const cardMeshes = [];
+const cardByZ = {};
+const cardGeo = new THREE.PlaneGeometry(1.72, 2.02);
+
+function drawCardCanvas(canvas, el, lens, isSelected, isHovered) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const st = getLensStyle(el, lens);
+
+  ctx.clearRect(0, 0, W, H);
+
+  const r = 20;
+  ctx.beginPath();
+  ctx.moveTo(r, 4); ctx.lineTo(W - r, 4); ctx.quadraticCurveTo(W - 4, 4, W - 4, r);
+  ctx.lineTo(W - 4, H - r); ctx.quadraticCurveTo(W - 4, H - 4, W - r, H - 4);
+  ctx.lineTo(r, H - 4); ctx.quadraticCurveTo(4, H - 4, 4, H - r);
+  ctx.lineTo(4, r); ctx.quadraticCurveTo(4, 4, r, 4);
+  ctx.closePath();
+
+  ctx.fillStyle = isSelected ? '#102542' : (isHovered ? '#0f1f3a' : st.bg);
+  ctx.fill();
+
+  ctx.lineWidth = isSelected ? 10 : (isHovered ? 7 : 4.5);
+  ctx.strokeStyle = isSelected ? '#ffffff' : st.border;
+  ctx.stroke();
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '700 30px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(String(el.Z), 18, 42);
+
+  const dotCol = el.tier === 'Lean 4 []' ? '#34d399' : (el.tier === 'Horizon' ? '#e84cff' : '#38bdf8');
+  ctx.beginPath();
+  ctx.arc(W - 28, 32, 10, 0, Math.PI * 2);
+  ctx.fillStyle = dotCol;
+  ctx.fill();
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = el.sym.length > 2 ? '800 68px sans-serif' : '800 84px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(el.sym, W / 2, 146);
+
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '500 22px sans-serif';
+  const shortName = el.name.length > 11 ? el.name.slice(0, 10) + '.' : el.name;
+  ctx.fillText(shortName, W / 2, 184);
+
+  ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(16, 206); ctx.lineTo(W - 16, 206); ctx.stroke();
+
+  ctx.fillStyle = st.border;
+  ctx.font = '700 23px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(st.metric, 16, 244);
+
+  const tag = el.cryst === 'BCC-14' ? 'BCC' : (el.cryst === 'FCC-12' ? 'FCC' : (el.cryst === 'HCP-12' ? 'HCP' : el.blk + '-blk'));
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '600 21px monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText(tag, W - 16, 244);
+}
+
+ELEMENTS.forEach(el => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 224; canvas.height = 264;
+  drawCardCanvas(canvas, el, STATE.lens, false, false);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.anisotropy = 4;
+
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex, transparent: true, opacity: el.Z > 118 ? 0.78 : 0.97, side: THREE.DoubleSide
+  });
+  const mesh = new THREE.Mesh(cardGeo, mat);
+  mesh.userData = {
+    el, canvas, tex,
+    startPos: new THREE.Vector3(), targetPos: new THREE.Vector3(),
+    startQuat: new THREE.Quaternion(), targetQuat: new THREE.Quaternion()
+  };
+  scene.add(mesh);
+  cardMeshes.push(mesh);
+  cardByZ[el.Z] = mesh;
+});
+
+function refreshAllCardTextures() {
+  cardMeshes.forEach(m => {
+    const el = m.userData.el;
+    drawCardCanvas(m.userData.canvas, el, STATE.lens, STATE.selectedZ === el.Z, STATE.hoveredZ === el.Z);
+    m.userData.tex.needsUpdate = true;
+  });
+}
+
+function refreshSingleCard(z) {
+  const m = cardByZ[z];
+  if (!m) return;
+  const el = m.userData.el;
+  drawCardCanvas(m.userData.canvas, el, STATE.lens, STATE.selectedZ === z, STATE.hoveredZ === z);
+  m.userData.tex.needsUpdate = true;
+}
+
+// ============================================================================
+// 6. 7-LAYOUT TARGET CALCULATOR (ZERO OVERLAPS VERIFIED ACROSS ALL 7 MODES)
+// ============================================================================
+const dummyObj = new THREE.Object3D();
+
+function computeTargetTransform(el, layout, reliefOn) {
+  const st = getLensStyle(el, STATE.lens);
+  const rel = reliefOn ? st.relief : 0.0;
+  const pos = new THREE.Vector3();
+  const quat = new THREE.Quaternion();
+
+  if (layout === 'coax') {
+    // Continuous Helical Pitch: Group 18 flows seamlessly into Group 1 on the next turn (zero stair-step seam)
+    const isF = (el.blk === 'f');
+    const isG = (el.blk === 'g');
+    const pitch = 2.90;
+    let theta, radius, y;
+    if (isF) {
+      const isLanth = (el.Z <= 70);
+      const idx = isLanth ? (el.Z - 57) : (el.Z - 89);
+      theta = (idx / 14.0) * Math.PI * 2.0 - Math.PI / 2;
+      radius = 7.6 + (reliefOn ? rel * 0.45 : 0);
+      y = (isLanth ? -4.4 : -7.3) - (idx / 14.0) * 2.2;
+    } else if (isG) {
+      const idx = el.Z - 121;
+      theta = (idx / 17.0) * Math.PI * 2.0 - Math.PI / 2;
+      radius = 16.5 + (reliefOn ? rel * 0.3 : 0);
+      y = -11.4 - (idx / 17.0) * 2.4;
+    } else {
+      const col = el.cx - 1;
+      theta = (col / 18.0) * Math.PI * 2.0 - Math.PI / 2;
+      radius = 13.8 + (reliefOn ? rel * 0.55 : 0);
+      const row = -el.cy;
+      y = 9.8 - ((row - 1) + col / 18.0) * pitch;
+    }
+    pos.set(radius * Math.cos(theta), y, radius * Math.sin(theta));
+    dummyObj.position.copy(pos);
+    dummyObj.lookAt(radius * 2 * Math.cos(theta), y, radius * 2 * Math.sin(theta));
+    quat.copy(dummyObj.quaternion);
+  }
+  else if (layout === 'throat') {
+    // Phase-Budget Throat Spiral: r = 3 + 44*sqrt(Z*alpha_1), smooth bounded depth y = 11 - 24*(1 - tau_1s)
+    const col32 = el.blk === 'g' ? (el.pos - 1) * (32.0 / 18.0) : (el.lx - 19);
+    const theta = (col32 / 32.0) * Math.PI * 2.0;
+    const radius = 3.0 + 44.0 * Math.sqrt(el.za);
+    const y = 11.0 - 24.0 * el.cdef + (reliefOn ? rel * 0.95 : 0.0);
+    pos.set(radius * Math.cos(theta), y, radius * Math.sin(theta));
+    // Tilt cards cleanly outward & slightly upward so symbols stay crisp from 3/4 view
+    dummyObj.position.copy(pos);
+    const nx = Math.cos(theta), nz = Math.sin(theta);
+    dummyObj.lookAt(pos.x + nx * 10.0, pos.y + 7.5 * (1.0 - 0.65 * el.cdef), pos.z + nz * 10.0);
+    quat.copy(dummyObj.quaternion);
+  }
+  else if (layout === 'torus') {
+    // Beltrami Horn Torus: 8-turn helical winding over (R_maj=18, R_min=13)
+    const s = (el.Z - 1) / 136.0;
+    const phi = (0.5 - s) * 1.76 * Math.PI;
+    const theta = s * 8.0 * Math.PI * 2.0;
+    const Rmaj = 18.0, Rmin = 13.0 + (reliefOn ? rel * 0.52 : 0.0);
+    const rad = Rmaj + Rmin * Math.cos(phi);
+    const y = Rmin * Math.sin(phi);
+    pos.set(rad * Math.cos(theta), y, rad * Math.sin(theta));
+    // Face outward along exact torus surface normal
+    const nx = Math.cos(phi) * Math.cos(theta);
+    const ny = Math.sin(phi);
+    const nz = Math.cos(phi) * Math.sin(theta);
+    dummyObj.position.copy(pos);
+    dummyObj.lookAt(pos.x + nx * 10, pos.y + ny * 10, pos.z + nz * 10);
+    quat.copy(dummyObj.quaternion);
+  }
+  else if (layout === 'rosette') {
+    // 4-Lobe Harmonic Rosette Tower: s(2), p(6), d(10), f(14), g(18) stacked by (n+l)
+    const cfg = ROSETTE_CFG[el.blk];
+    const th = ((el.pos - 0.5) / el.cap) * Math.PI * 2.0;
+    const R = cfg.R + (reliefOn ? rel * 0.42 : 0.0);
+    const x = cfg.cx + R * Math.cos(th);
+    const z = cfg.cz + R * Math.sin(th);
+    const y = (5.0 - el.npl) * 2.75;
+    pos.set(x, y, z);
+    // Face radially outward from this lobe's vertical axis
+    dummyObj.position.copy(pos);
+    dummyObj.lookAt(cfg.cx + (R + 10) * Math.cos(th), y, cfg.cz + (R + 10) * Math.sin(th));
+    quat.copy(dummyObj.quaternion);
+  }
+  else if (layout === 'radial') {
+    const col32 = el.blk === 'g' ? (el.pos - 1) * (32.0 / 18.0) : (el.lx - 19);
+    const theta = (col32 / 32.0) * Math.PI * 2.0;
+    const radius = 3.0 + 44.0 * Math.sqrt(el.za);
+    const y = reliefOn ? rel * 1.9 : 0.0;
+    pos.set(radius * Math.cos(theta), y, radius * Math.sin(theta));
+    dummyObj.position.set(0, 0, 0);
+    dummyObj.rotation.set(-Math.PI / 2 + 0.32, 0, 0);
+    quat.copy(dummyObj.quaternion);
+  }
+  else if (layout === 'leftstep') {
+    const x = el.blk === 'g' ? (el.pos - 9.0) * 1.92 : (el.lx - 34.5) * 1.92;
+    const y = (5.0 - el.npl) * 2.32;
+    const z = reliefOn ? rel * 1.1 : 0.0;
+    pos.set(x, y, z);
+    quat.identity();
+  }
+  else {
+    const x = (el.cx - 9.5) * 1.96;
+    const y = (el.cy + 5.5) * 2.32;
+    const z = reliefOn ? rel * 1.1 : 0.0;
+    pos.set(x, y, z);
+    quat.identity();
+  }
+  return { pos, quat };
+}
+
+function applyLayout(layout, animate = true) {
+  STATE.layout = layout;
+  updateGuidesForLayout(layout);
+  updateWhyPanel(layout);
+
+  cardMeshes.forEach(m => {
+    const el = m.userData.el;
+    m.visible = STATE.showHorizon || el.Z <= 118;
+    const { pos, quat } = computeTargetTransform(el, layout, STATE.relief);
+    if (!animate) {
+      m.position.copy(pos);
+      m.quaternion.copy(quat);
+      m.userData.startPos.copy(pos);
+      m.userData.targetPos.copy(pos);
+      m.userData.startQuat.copy(quat);
+      m.userData.targetQuat.copy(quat);
+    } else {
+      m.userData.startPos.copy(m.position);
+      m.userData.targetPos.copy(pos);
+      m.userData.startQuat.copy(m.quaternion);
+      m.userData.targetQuat.copy(quat);
+    }
+  });
+  STATE.morphT = animate ? 0.0 : 1.0;
+
+  if (animate) {
+    if (layout === 'coax')      flyCamera(0, 10, 34, 0, -1, 0);
+    if (layout === 'throat')    flyCamera(0, 32, 74, 0, 1, 0);
+    if (layout === 'torus')     flyCamera(0, 18, 56, 0, 0, 0);
+    if (layout === 'rosette')   flyCamera(22, 18, 34, 0, -1, 0);
+    if (layout === 'radial')    flyCamera(0, 68, 66, 0, 0, 2);
+    if (layout === 'leftstep')  flyCamera(0, 0, 56, 0, 0, 0);
+    if (layout === 'classic')   flyCamera(0, -1, 36, 0, -1, 0);
+  }
+  rebuildArcs();
+}
+
+// ============================================================================
+// 7. TOPOLOGICAL CONNECTION ARCS (SMART OUTWARD BOW PER 3D GEOMETRY)
+// ============================================================================
+const arcsGroup = new THREE.Group();
+scene.add(arcsGroup);
+
+const ARC_SETS = {
+  fm:  { color: 0xf59e0b, pairs: [[26,27],[27,28],[28,64],[64,65],[65,66],[66,67],[67,68],[68,69]] },
+  sc:  { color: 0x34d399, pairs: [[1,41],[41,43],[43,82],[82,73],[73,23],[23,57],[29,8],[8,57]] },
+  bio: { color: 0xe84cff, pairs: [[1,8],[6,7],[7,8],[8,15],[11,19],[54,8]] }
+};
+
+function rebuildArcs() {
+  while (arcsGroup.children.length > 0) {
+    const c = arcsGroup.children.pop();
+    c.geometry.dispose(); c.material.dispose();
+  }
+
+  if (STATE.arcs.spine) {
+    const pts = [];
+    const maxZ = STATE.showHorizon ? 137 : 118;
+    for (let z = 1; z <= maxZ; z++) {
+      pts.push(cardByZ[z].userData.targetPos.clone());
+    }
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.24 });
+    arcsGroup.add(new THREE.Line(geo, mat));
+  }
+
+  ['fm', 'sc', 'bio'].forEach(key => {
+    if (!STATE.arcs[key]) return;
+    const spec = ARC_SETS[key];
+    spec.pairs.forEach(([z1, z2]) => {
+      if (!STATE.showHorizon && (z1 > 118 || z2 > 118)) return;
+      const p1 = cardByZ[z1].userData.targetPos;
+      const p2 = cardByZ[z2].userData.targetPos;
+      const mid = p1.clone().add(p2).multiplyScalar(0.5);
+      const dist = p1.distanceTo(p2);
+
+      if (STATE.layout === 'torus' || STATE.layout === 'rosette') {
+        // Bow radially outward from origin so arcs clear torus/pillar interiors
+        const radialDir = mid.clone().normalize();
+        if (radialDir.lengthSq() < 0.01) radialDir.set(0, 1, 0);
+        mid.addScaledVector(radialDir, Math.min(7.5, dist * 0.34));
+      } else if (STATE.layout === 'coax' || STATE.layout === 'radial' || STATE.layout === 'throat') {
+        mid.y += Math.min(8.0, dist * 0.28);
+      } else {
+        mid.z += Math.min(5.0, dist * 0.35);
+      }
+      const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+      const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(32));
+      const mat = new THREE.LineBasicMaterial({ color: spec.color, transparent: true, opacity: 0.84 });
+      arcsGroup.add(new THREE.Line(geo, mat));
+    });
+  });
+}
+
+// ============================================================================
+// 8. SMOOTH CAMERA FLIGHT
+// ============================================================================
+let camAnim = null;
+function flyCamera(x, y, z, tx, ty, tz) {
+  camAnim = {
+    t: 0,
+    sPos: camera.position.clone(), ePos: new THREE.Vector3(x, y, z),
+    sTgt: controls.target.clone(), eTgt: new THREE.Vector3(tx, ty, tz)
+  };
+}
+
+// ============================================================================
+// 9. RAYCASTING (HOVER TOOLTIP + CLICK INSPECTOR)
+// ============================================================================
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const tipEl = document.getElementById('hover-tip');
+let pointerDownPos = { x: 0, y: 0 };
+
+renderer.domElement.addEventListener('pointerdown', e => {
+  pointerDownPos = { x: e.clientX, y: e.clientY };
+});
+
+renderer.domElement.addEventListener('pointermove', e => {
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+
+  const visibleMeshes = cardMeshes.filter(m => m.visible);
+  const hits = raycaster.intersectObjects(visibleMeshes, false);
+
+  if (hits.length > 0) {
+    const el = hits[0].object.userData.el;
+    if (STATE.hoveredZ !== el.Z) {
+      const prev = STATE.hoveredZ;
+      STATE.hoveredZ = el.Z;
+      if (prev) refreshSingleCard(prev);
+      refreshSingleCard(el.Z);
+    }
+    const tierCol = el.tier === 'Lean 4 []' ? '#34d399' : (el.tier === 'Horizon' ? '#e84cff' : '#38bdf8');
+    tipEl.innerHTML = `
+      <div class="ht-head">
+        <div><span class="ht-sym">${el.Z} ${el.sym}</span> <span style="color:#94a3b8">${el.name}</span></div>
+        <span class="ht-tier" style="color:${tierCol};border:1px solid ${tierCol}55;background:${tierCol}18">${el.tier}</span>
+      </div>
+      <div class="ht-row"><span>1s Clock &tau;<sub>1s</sub>:</span><b>${el.tau.toFixed(4)}</b></div>
+      <div class="ht-row"><span>Fractal Tail R<sub>1</sub>:</span><b>${el.R1.toFixed(4)}</b></div>
+      <div class="ht-row"><span>Tolmachev &mu;*(A):</span><b>${el.mu.toFixed(4)}</b></div>
+      <div class="ht-row"><span>Lattice / Uns&ouml;ld:</span><b>${el.cryst} (${el.unorm.toFixed(2)})</b></div>
+    `;
+    tipEl.style.display = 'block';
+    tipEl.style.left = Math.min(window.innerWidth - 230, e.clientX + 16) + 'px';
+    tipEl.style.top  = Math.min(window.innerHeight - 140, e.clientY + 14) + 'px';
+    renderer.domElement.style.cursor = 'pointer';
+  } else {
+    if (STATE.hoveredZ !== null) {
+      const prev = STATE.hoveredZ;
+      STATE.hoveredZ = null;
+      refreshSingleCard(prev);
+    }
+    tipEl.style.display = 'none';
+    renderer.domElement.style.cursor = 'grab';
+  }
+});
+
+renderer.domElement.addEventListener('pointerup', e => {
+  const dx = e.clientX - pointerDownPos.x, dy = e.clientY - pointerDownPos.y;
+  if (Math.hypot(dx, dy) > 6) return;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(cardMeshes.filter(m => m.visible), false);
+  if (hits.length > 0) {
+    selectElement(hits[0].object.userData.el.Z, false);
+  }
+});
+
+// ============================================================================
+// 10. INSPECTOR DRAWER RENDERING
+// ============================================================================
+const drawerEl = document.getElementById('inspector');
+
+function selectElement(z, focusCam = false) {
+  const el = BY_Z[z];
+  if (!el) return;
+  const prev = STATE.selectedZ;
+  STATE.selectedZ = z;
+  if (prev) refreshSingleCard(prev);
+  refreshSingleCard(z);
+  buildGimbalAtom(z);
+
+  const tierCol = el.tier === 'Lean 4 []' ? '#34d399' : (el.tier === 'Horizon' ? '#e84cff' : '#38bdf8');
+  document.getElementById('d-z').textContent = el.Z;
+  document.getElementById('d-sym').textContent = el.sym;
+  document.getElementById('d-badge').style.borderColor = tierCol;
+  document.getElementById('d-name').textContent = el.name;
+  document.getElementById('d-meta').textContent = `A = ${el.A} · N = ${el.N} · ${el.n}${el.blk} (n+ℓ = ${el.npl})${el.exc ? ' · Aufbau Exc' : ''}`;
+  const tChip = document.getElementById('d-tier');
+  tChip.textContent = `${el.tier} · ${el.ford}`;
+  tChip.style.color = tierCol;
+  tChip.style.background = tierCol + '20';
+  tChip.style.border = `1px solid ${tierCol}66`;
+
+  let html = '';
+
+  if (el.note) {
+    const cls = el.Z >= 120 ? 'cert-box horizon' : 'cert-box';
+    const modHtml = el.mods.length ? `<div class="mod-chips">${el.mods.map(m => {
+      const url = GITHUB_BASE + (LEAN_PATH_MAP[m] || m);
+      return `<a class="mod-chip" href="${url}" target="_blank" rel="noopener">${m} &nearr;</a>`;
+    }).join('')}</div>` : '';
+    html += `<div>
+      <div class="d-sec-title">${el.Z >= 120 ? 'TVE Horizon Boundary' : 'Lean 4 Certified Anchor'} <span>Zero Axioms</span></div>
+      <div class="${cls}">${el.note}${modHtml}</div>
+    </div>`;
+  }
+
+  html += `<div>
+    <div class="d-sec-title">Universal TVE State <span>Exact Kernel Analytic</span></div>
+    <div class="kv-grid">
+      <div class="kv-card"><div class="kv-k">Mode Fill Z&alpha;<sub>1</sub></div><div class="kv-v">${el.za.toFixed(5)}</div></div>
+      <div class="kv-card"><div class="kv-k">Residual Cap 1&minus;Z&alpha;<sub>1</sub></div><div class="kv-v">${el.rvc.toFixed(5)}</div></div>
+      <div class="kv-card"><div class="kv-k">1s Clock Rate &tau;<sub>1s</sub></div><div class="kv-v">${el.tau.toFixed(5)}</div></div>
+      <div class="kv-card"><div class="kv-k">1s PV Index K<sub>1s</sub></div><div class="kv-v">${el.K1s.toFixed(4)}</div></div>
+      <div class="kv-card"><div class="kv-k">Tolmachev &mu;*(A)</div><div class="kv-v">${el.mu.toFixed(5)}</div></div>
+      <div class="kv-card"><div class="kv-k">Fractal Tail R<sub>1</sub>(Z)</div><div class="kv-v">${el.R1.toFixed(4)}</div></div>
+    </div>
+  </div>`;
+
+  html += `<div>
+    <div class="d-sec-title">Hodge Lattice &amp; Spin Structure <span>Sweep V2</span></div>
+    <div class="kv-grid">
+      <div class="kv-card"><div class="kv-k">Crystal Hodge Cell</div><div class="kv-v">${el.cryst}</div></div>
+      <div class="kv-card"><div class="kv-k">Watson Integral W</div><div class="kv-v">${el.W !== null ? el.W.toFixed(5) : 'N/A'}</div></div>
+      <div class="kv-card"><div class="kv-k">Uns&ouml;ld Dist (0 = half)</div><div class="kv-v">${el.unorm.toFixed(2)} (${el.unorm <= 0.4 ? 'BCC Zone' : 'CP Zone'})</div></div>
+      <div class="kv-card"><div class="kv-k">Unpaired / M<sub>3</sub> Triad</div><div class="kv-v">${el.unp} / ${el.triad}</div></div>
+    </div>
+  </div>`;
+
+  if (el.Z <= 118) {
+    html += `<div>
+      <div class="d-sec-title">Empirical Ground Truth <span>CRC / NIST</span></div>
+      <div class="kv-grid">
+        <div class="kv-card"><div class="kv-k">1st Ionization IE<sub>1</sub></div><div class="kv-v">${el.ie1 !== null ? el.ie1.toFixed(3) + ' eV' : '—'}</div></div>
+        <div class="kv-card"><div class="kv-k">Covalent Radius</div><div class="kv-v">${el.rad !== null ? el.rad + ' pm' : '—'}</div></div>
+        <div class="kv-card"><div class="kv-k">Melting Point</div><div class="kv-v">${el.mp !== null ? el.mp + ' K' : '—'}</div></div>
+        <div class="kv-card"><div class="kv-k">Density</div><div class="kv-v">${el.den !== null ? el.den + ' g/cm³' : '—'}</div></div>
+        <div class="kv-card"><div class="kv-k">Ferromagnetic T<sub>C</sub></div><div class="kv-v">${el.fm !== null ? el.fm + ' K' : '—'}</div></div>
+        <div class="kv-card"><div class="kv-k">Ambient SC T<sub>c</sub></div><div class="kv-v">${el.sc !== null ? el.sc + ' K' : '—'}</div></div>
+      </div>
+    </div>`;
+  }
+
+  const jumps = [];
+  if (el.Z > 1) jumps.push(el.Z - 1);
+  if (el.Z < 137) jumps.push(el.Z + 1);
+  [26, 27, 28, 41, 64, 69, 82, 120, 137].forEach(k => { if (k !== el.Z && jumps.length < 7) jumps.push(k); });
+  html += `<div>
+    <div class="d-sec-title">Topological Anchors <span>Click to Jump</span></div>
+    <div class="jump-chips">${jumps.map(jz => `<button class="jump-chip" onclick="selectElement(${jz}, true)">${jz} ${BY_Z[jz].sym}</button>`).join('')}</div>
+  </div>`;
+
+  document.getElementById('drawer-body').innerHTML = html;
+  drawerEl.classList.add('open');
+
+  if (focusCam) {
+    if (z > 118 && !STATE.showHorizon) {
+      document.getElementById('chk-horizon').checked = true;
+      STATE.showHorizon = true;
+      applyLayout(STATE.layout, false);
+    }
+    const tp = cardByZ[z].userData.targetPos;
+    let offset;
+    if (STATE.layout === 'classic' || STATE.layout === 'leftstep') {
+      offset = new THREE.Vector3(0, 0, 11);
+    } else if (STATE.layout === 'radial' || STATE.layout === 'throat') {
+      offset = new THREE.Vector3(0, 14, 14);
+    } else if (STATE.layout === 'torus') {
+      offset = tp.clone().normalize().multiplyScalar(14).add(new THREE.Vector3(0, 4, 0));
+    } else {
+      offset = tp.clone().setY(0).normalize().multiplyScalar(12).add(new THREE.Vector3(0, 3, 0));
+    }
+    flyCamera(tp.x + offset.x, tp.y + offset.y, tp.z + offset.z, tp.x, tp.y, tp.z);
+  }
+}
+
+document.getElementById('btn-close-drawer').addEventListener('click', () => {
+  drawerEl.classList.remove('open');
+  if (STATE.selectedZ) {
+    const prev = STATE.selectedZ;
+    STATE.selectedZ = null;
+    refreshSingleCard(prev);
+  }
+});
+
+// ============================================================================
+// 11. UI CONTROLS & KEYBOARD NAVIGATION
+// ============================================================================
+
+const LAYOUT_GUIDES = {
+  coax: {
+    badge: 'Empirical Upgrade (#1 Score: 0.657)',
+    color: '#34d399',
+    fixes: 'Heals the Group 18 → Group 1 seam via a continuous helical screw, and nests 4f/5f coaxially inside outer valence shells — mirroring real inner-orbital shielding.',
+    bestFor: 'Continuous chemical family comparison, tracking buried f-block magnetism (Gd–Tm) alongside outer d-block ferromagnets, and live two-scale inspection with the central orbital gimbal.',
+    tradeoff: 'Rear side of the cylinder requires orbiting or toggling Billboard mode to read.'
+  },
+  throat: {
+    badge: 'Relativistic Physics Projection',
+    color: '#38bdf8',
+    fixes: 'Reveals where flat textbook periodicity breaks down by curving depth directly with Phase-Budget Clock Dilation (1 − τ₁ₛ) across Z = 1..137.',
+    bestFor: 'Seeing the calm light-atom rim, the Z = 69 (Tm) fractal bend, the relativistic shoulder (Au, Hg, Pb), the Z = 120 |2I| lip, and the Z = 137 mode-capacity wall.',
+    tradeoff: 'Wider radial footprint than the Coaxial Cylinder; best read from an elevated 3/4 orbit.'
+  },
+  torus: {
+    badge: 'TVE Topological Concept',
+    color: '#e84cff',
+    fixes: 'Embeds Z = 1..137 as a single closed Beltrami flux cell — opening at the top pinch (H), crossing the equator at Z = 69 (Tm), and closing into the bottom pinch (137).',
+    bestFor: 'Visualizing TVE soliton symmetry, continuous Z-spine winding, and Auto-Orbit presentation demos.',
+    tradeoff: 'Breaks vertical chemical group columns; intended as a conceptual projection, not a valence lookup chart.'
+  },
+  rosette: {
+    badge: 'Quantum-Block Screening Sculpture',
+    color: '#f59e0b',
+    fixes: 'Eliminates 32-column horizontal sprawl by giving each angular-momentum block (s=2, p=6, d=10, f=14, g=18) its own capacity-scaled vertical pillar stacked by (n+ℓ).',
+    bestFor: 'Block-isolated materials screening (e.g., all d-block superconductors or f-block magnets on one self-contained pillar) and teaching 2(2ℓ+1) harmonic branching.',
+    tradeoff: 'Separates s-block alkalis from neighboring d/p blocks across distinct pillars.'
+  },
+  radial: {
+    badge: 'Area-Preserving Polar Map',
+    color: '#38bdf8',
+    fixes: 'Allocates equal disk area per proton (A ∝ Zα₁) along 32 Janet harmonic meridians with zero inner-core card collisions.',
+    bestFor: 'Top-down poster views comparing radial harmonic families and proportional vacuum-capacity consumption out to Z = 120 and Z = 137.',
+    tradeoff: 'Flattens relativistic depth compared to the 3D Throat Spiral.'
+  },
+  leftstep: {
+    badge: 'Pure Quantum-Shell Symmetry',
+    color: '#34d399',
+    fixes: 'Restores unbroken f → d → p → s filling order with exact paired row lengths (2, 2, 8, 8, 18, 18, 32, 32) closing cleanly on TVE’s |2I| = 120 invariant.',
+    bestFor: 'Studying Madelung (n+ℓ) shell architecture and seeing why the first 8 shells terminate at Z = 120 rather than 118.',
+    tradeoff: 'Places inert Helium above reactive Beryllium/Magnesium and stretches into a wide 32-column ribbon.'
+  },
+  classic: {
+    badge: 'Standard IUPAC Reference (0.638)',
+    color: '#94a3b8',
+    fixes: 'Provides the familiar 18-column chemical baseline (with Lu/Lr cleanly placed in Group 3) for instant orientation when testing TVE color lenses.',
+    bestFor: 'Quick chemical reference and side-by-side comparison of TVE lenses against the textbook chart.',
+    tradeoff: 'Severs Noble Gases from Alkalis across opposite edges and detaches Lanthanides/Actinides into footnote rows.'
+  }
+};
+
+function updateWhyPanel(layout) {
+  const g = LAYOUT_GUIDES[layout];
+  const el = document.getElementById('why-panel');
+  if (!g || !el) return;
+  el.innerHTML = `
+    <span class="why-badge" style="color:${g.color};background:${g.color}1c;border:1px solid ${g.color}55">${g.badge}</span>
+    <div class="why-item"><strong>What it fixes:</strong> ${g.fixes}</div>
+    <div class="why-item"><strong>Best used for:</strong> ${g.bestFor}</div>
+    <div class="why-trade"><strong>Trade-off:</strong> ${g.tradeoff}</div>
+  `;
+}
+
+document.getElementById('lens-legend').innerHTML = LENS_LEGENDS[STATE.lens];
+updateWhyPanel(STATE.layout);
+
+document.querySelectorAll('#layout-buttons .ctrl-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#layout-buttons .ctrl-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyLayout(btn.dataset.layout, true);
+  });
+});
+
+document.querySelectorAll('#lens-buttons .ctrl-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#lens-buttons .ctrl-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    STATE.lens = btn.dataset.lens;
+    document.getElementById('lens-legend').innerHTML = LENS_LEGENDS[STATE.lens];
+    refreshAllCardTextures();
+    if (STATE.relief) applyLayout(STATE.layout, true);
+  });
+});
+
+document.getElementById('chk-relief').addEventListener('change', e => {
+  STATE.relief = e.target.checked;
+  applyLayout(STATE.layout, true);
+});
+document.getElementById('chk-billboard').addEventListener('change', e => {
+  STATE.billboard = e.target.checked;
+  if (!STATE.billboard) applyLayout(STATE.layout, true);
+});
+document.getElementById('chk-gimbal').addEventListener('change', e => {
+  STATE.showGimbal = e.target.checked;
+  gimbalRoot.visible = (STATE.layout === 'coax' && STATE.showGimbal);
+});
+document.getElementById('chk-orbit').addEventListener('change', e => {
+  STATE.autoOrbit = e.target.checked;
+  controls.autoRotate = STATE.autoOrbit;
+});
+document.getElementById('btn-inspect-core').addEventListener('click', () => {
+  if (!STATE.showGimbal) {
+    STATE.showGimbal = true;
+    document.getElementById('chk-gimbal').checked = true;
+  }
+  if (STATE.layout !== 'coax') {
+    document.querySelectorAll('#layout-buttons .ctrl-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('#layout-buttons .ctrl-btn[data-layout="coax"]').classList.add('active');
+    applyLayout('coax', true);
+  }
+  gimbalRoot.visible = true;
+  flyCamera(0, 3.0, 11.8, 0, 0.5, 0);
+});
+document.getElementById('chk-horizon').addEventListener('change', e => {
+  STATE.showHorizon = e.target.checked;
+  applyLayout(STATE.layout, true);
+});
+['spine', 'fm', 'sc', 'bio'].forEach(k => {
+  document.getElementById('chk-' + k).addEventListener('change', e => {
+    STATE.arcs[k] = e.target.checked;
+    rebuildArcs();
+  });
+});
+
+document.getElementById('btn-why-view').addEventListener('click', () => {
+  document.getElementById('btn-why-view').classList.toggle('open');
+  document.getElementById('why-panel').classList.toggle('open');
+});
+
+document.getElementById('btn-toggle-dock').addEventListener('click', () => {
+  document.getElementById('dock').classList.toggle('collapsed');
+});
+
+document.getElementById('btn-reset-cam').addEventListener('click', () => {
+  applyLayout(STATE.layout, true);
+});
+
+const searchInput = document.getElementById('search-input');
+searchInput.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) return;
+  const match = ELEMENTS.find(el => String(el.Z) === q || el.sym.toLowerCase() === q || el.name.toLowerCase().startsWith(q));
+  if (match) {
+    selectElement(match.Z, true);
+    searchInput.blur();
+  }
+});
+
+window.addEventListener('keydown', e => {
+  if (document.activeElement === searchInput) return;
+  const maxZ = STATE.showHorizon ? 137 : 118;
+  if (e.key === 'ArrowRight') {
+    const nextZ = STATE.selectedZ ? Math.min(maxZ, STATE.selectedZ + 1) : 1;
+    selectElement(nextZ, true);
+  } else if (e.key === 'ArrowLeft') {
+    const prevZ = STATE.selectedZ ? Math.max(1, STATE.selectedZ - 1) : 1;
+    selectElement(prevZ, true);
+  } else if (e.key === 'Escape') {
+    document.getElementById('btn-close-drawer').click();
+  }
+});
+
+// ============================================================================
+// 12. ANIMATION LOOP & RESIZE
+// ============================================================================
+buildGimbalAtom(26);
+applyLayout('coax', false);
+
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+
+  if (STATE.morphT < 1.0) {
+    STATE.morphT = Math.min(1.0, STATE.morphT + dt * 1.45);
+    const k = easeInOutCubic(STATE.morphT);
+    cardMeshes.forEach(m => {
+      m.position.lerpVectors(m.userData.startPos, m.userData.targetPos, k);
+      if (!STATE.billboard) {
+        THREE.Quaternion.slerp(m.userData.startQuat, m.userData.targetQuat, m.quaternion, k);
+      }
+    });
+  }
+
+  if (STATE.billboard) {
+    cardMeshes.forEach(m => {
+      if (m.visible) m.quaternion.copy(camera.quaternion);
+    });
+  }
+
+  if (camAnim) {
+    camAnim.t = Math.min(1.0, camAnim.t + dt * 1.35);
+    const k = easeInOutCubic(camAnim.t);
+    camera.position.lerpVectors(camAnim.sPos, camAnim.ePos, k);
+    controls.target.lerpVectors(camAnim.sTgt, camAnim.eTgt, k);
+    if (camAnim.t >= 1.0) camAnim = null;
+  }
+
+  // Animate live central orbital gimbal (precession + orbiting electrons + unpaired spin pulse)
+  if (gimbalRoot.visible) {
+    const tNow = clock.elapsedTime;
+    for (let i = 0; i < gimbalAnimItems.length; i++) {
+      const it = gimbalAnimItems[i];
+      it.pivot.rotation.y += dt * it.precessSpeed;
+      it.carrier.rotation.z += dt * it.orbitSpeed;
+    }
+    const pulse = 1.0 + 0.22 * Math.sin(tNow * 4.5);
+    for (let i = 0; i < gimbalUnpairedMeshes.length; i++) {
+      gimbalUnpairedMeshes[i].scale.setScalar(pulse);
+    }
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
